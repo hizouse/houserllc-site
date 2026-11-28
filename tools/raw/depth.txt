@@ -1,0 +1,868 @@
+#2026-11-28T17:21:17
+@orioles
+L||2B|Jackson Holliday|L|vsR|2B/3B
+L||1B|Pete Alonso|R||1B
+L||SS|Gunnar Henderson|L||SS
+L||3B|Christian Encarnacion-Strand|R||3B/1B
+L||C|Samuel Basallo|L|vsR|C/1B
+L||DH|Jordan Westburg|R||3B/2B/SS
+L||LF|Dylan Beavers|L|vsR|RF/LF/CF
+L||CF|Luis Robert|R||CF
+L||RF|Colton Cowser|L|vsR|CF/LF/RF
+B||C|Carlos Narvaez|R|vsL|C
+B||1B/3B|Coby Mayo|R|vsL|1B/3B
+B||INF/OF|Blaze Alexander|R|vsL|3B/2B/CF
+B||OF|Tyler O'Neill|R|vsL|RF/LF
+S|SP1||Freddy Peralta|R||SP
+S|SP2||Kyle Bradish|R||SP
+S|SP3||Shane Baz|R||SP
+S|SP4||Brandon Young|R||SP
+S|SP5||Cade Povich|L||SP
+R|CL||Ryan Helsley|R||RP
+R|CL||Felix Bautista|R||RP
+R|CL||Rico Garcia|R||RP
+R|MID||Yennier Cano|R||RP
+R|MID||Josh Walker|L||RP
+R|MID||Anthony Nunez|R||RP
+R|MID||Grant Wolfram|L||RP
+R|LR||Cam Sanders|R||RP
+@red-sox
+L||LF|Roman Anthony|L||LF/RF/CF
+L||C|Adley Rutschman|S||C
+L||1B|Willson Contreras|R||1B
+L||DH|Jake Bauers|L||1B/RF/LF
+L||2B|Curtis Mead|R||3B/1B/2B
+L||RF|Wilyer Abreu|L||RF/LF/CF
+L||CF|Ceddanne Rafaela|R||CF/2B/SS
+L||3B|Caleb Durbin|R||3B/2B/SS
+L||SS|Trevor Story|R||SS/2B
+B||C|Nick Fortes|R||C
+B||INF/OF|Nick Sogard|S||1B/SS/2B
+B||OF|Jarren Duran|L||LF/CF/RF
+B||OF|Jahmai Jones|R||RF/LF/CF
+S|SP1||Garrett Crochet|L||SP
+S|SP2||Payton Tolle|L||SP
+S|SP3||Ranger Suarez|L||SP
+S|SP4||Jake Bennett|L||SP
+S|SP5||Brayan Bello|R||SP
+R|CL||Aroldis Chapman|L||RP
+R|SU8||Garrett Whitlock|R||RP
+R|SU7||Erik Miller|L||RP
+R|MID||Tayron Guerrero|R||RP
+R|MID||Justin Slaten|R||RP
+R|MID||Greg Weissert|R||RP
+R|MID||Jovani Moran|L||RP
+R|LR||Tanner Houck|R||SP
+@yankees
+L||DH|Ben Rice|L||1B/C
+L||LF|Cody Bellinger|L||CF/LF/1B
+L||RF|Aaron Judge|R||RF/CF
+L||1B|Luis V. Garcia|L|vsR|2B/1B
+L||SS|George Lombard Jr.|R||SS/3B/2B
+L||CF|Spencer G. Jones|L||CF/LF/RF
+L||C|Austin Wells|L||C
+L||2B|Anthony Volpe|R||SS/2B/3B
+L||3B|Ryan McMahon|L|vsR|3B
+B||C|Ali Sanchez|R||C/1B
+B||DH|Giancarlo Stanton|R||RF/LF
+B||INF/OF|Jose Caballero|R|vsL|SS/3B/RF
+B||OF|Heliot Ramos|R|vsL|LF/RF
+S|SP1||Cam Schlittler|R||SP
+S|SP2||Max Fried|L||SP
+S|SP3||Gerrit Cole|R||SP
+S|SP4||Carlos Rodon|L||SP
+S|SP5||Will Warren|R||SP
+R|CL||David Bednar|R||RP
+R|SU8||Brent Headrick|L||RP
+R|SU7||Jonathan Loaisiga|R||RP
+R|MID||Brent Suter|L||RP
+R|MID||Tim Hill|L||RP
+R|MID||Yerry De Los Santos|R||RP
+R|MID||Ryan Weathers|L||SP
+R|LR||Clarke Schmidt|R||SP
+@rays
+L||DH|Yandy Diaz|R||1B
+L||1B|Jonathan Aranda|L||1B
+L||3B|Junior Caminero|R||3B
+L||C|Liam Hicks|L|vsR|C/1B
+L||LF|Chandler Simpson|L|vsR|CF/LF
+L||RF|Victor Mesa Jr.|L||RF/CF/LF
+L||CF|Jonny DeLuca|R||CF/RF/LF
+L||2B|Richard Palacios|L|vsR|RF/LF/2B
+L||SS|Taylor Walls|S||SS/2B/3B
+B||C|Kenny Piper|R|vsL|C
+B||INF|Ben Williamson|R|vsL|3B/2B/SS
+B||OF|Jack Suwinski|L||RF/LF/CF
+B||OF/INF|Ryan Vilade|R|vsL|RF/2B/1B
+S|SP1||Drew Rasmussen|R||SP
+S|SP2||Shane McClanahan|L||SP
+S|SP3||Griffin Jax|R||SP/RP
+S|SP4||Ian Seymour|L||SP
+S|SP5||Ryan Pepiot|R||SP
+R|CL||Bryan Baker|R||RP
+R|SU8||Tyler Wells|R||RP
+R|SU7||Kevin Kelly|R||RP
+R|MID||Cam Booser|L||RP
+R|MID||Manuel Rodriguez|R||RP
+R|MID||Garrett Cleavinger|L||RP
+R|MID||Casey Legumina|R||RP
+R|LR||Steven Matz|L||SP/RP
+IR|||Edwin Uceta|R||RP||Arthroscopic shoulder surgery
+@blue-jays
+L||CF|Brett Bateman|L||CF/RF/LF
+L||LF|Nathan Lukes|L|vsR|LF/RF/CF
+L||1B|Vladimir Guerrero Jr.|R||1B
+L||C|Alejandro Kirk|R||C
+L||2B|Jazz Chisholm|L||2B/3B
+L||3B|Kazuma Okamoto|R||3B/1B/LF
+L||RF|Addison Barger|L|vsR|3B/RF/LF
+L||DH|Anthony Santander|S||RF/LF/1B
+L||SS|Andres Gimenez|L||SS/2B
+B||C|Brandon Valenzuela|S||C/1B
+B||INF|Ernie Clement|R|vsL|3B/SS/2B
+B||INF/OF|Charles McAdoo|R|vsL|3B/1B/2B
+B||INF/OF|Josh H. Smith|L||2B/3B/1B
+S|SP1||Dylan Cease|R||SP
+S|SP2||Jose Soriano|R||SP
+S|SP3||Trey Yesavage|R||SP
+S|SP4||Cody Ponce|R||SP/RP
+S|SP5||Kaima Taira|R||SP
+R|CL||Louie Varland|R||RP
+R|CL||Adrian Morejon|L||RP
+R|SU7||Tyler Rogers|R||RP
+R|MID||Spencer Miles|R||SP
+R|MID||Mason Fluharty|L||RP
+R|MID||Braydon Fisher|R||RP
+R|MID||Brendon Little|L||RP
+R|LR||Chad Dallas|R||SP/RP
+IS|||Jose Berrios|R||SP||Tommy John surgery
+IS|||Bowden Francis|R||SP||Tommy John surgery
+@white-sox
+L||LF|Sam Antonacci|L||LF/2B/3B
+L||C|Kyle Teel|L||C
+L||3B|Miguel Vargas|R||3B/1B
+L||1B|Munetaka Murakami|L||1B/3B
+L||DH|Andrew Benintendi|L|vsR|LF/RF
+L||2B|Chase Meidroth|R||2B/SS
+L||CF|Tristan Peters|L|vsR|CF/RF/LF
+L||RF|Braden Montgomery|S|vsR|CF/RF
+L||SS|Colson Montgomery|L||SS/3B
+B||C|Edgar Quero|S||C
+B||INF/OF|Luisangel Acuna|R|vsL|2B/SS/CF
+B||OF|Brenton Doyle|R|vsL|CF
+B||OF|Tyrone Taylor|R|vsL|CF/LF/RF
+S|SP1||Nick Martinez|R||SP/RP
+S|SP2||Sean Burke|R||SP
+S|SP3||Dustin May|R||SP
+S|SP4||Grant Taylor|R||SP/RP
+S|SP5||Anthony Kay|L||SP
+R|CL||Bryan M. Hudson|L||RP
+R|CL||Jordan Hicks|R||SP/RP
+R|CL||Hagen Smith|L||SP
+R|MID||Huascar Brazoban|R||RP
+R|MID||Tyler D. Davis|R||RP
+R|MID||Chris Murphy|L||RP
+R|MID||Tyler Schweitzer|L||RP
+R|LR||Jonathan Cannon|R||SP
+IR|||Mike Vasil|R||RP||Tommy John surgery
+@guardians
+L||CF|Steven Kwan|L||LF
+L||3B|Jose Ramirez|S||3B
+L||RF|Chase DeLauter|L||RF/CF/LF
+L||DH|Jo Adell|R||RF/CF/LF
+L||2B|Travis Bazzana|L||2B
+L||LF|Angel Martinez|S||LF/RF/CF
+L||1B|Kyle Manzardo|L|vsR|1B
+L||C|Patrick Bailey|S||C
+L||SS|Brayan Rocchio|S||2B/SS
+B||C/INF|Kody Huff|R|vsL|C/1B/3B
+B||INF|Angel Genoa|S||SS/3B/2B
+B||INF/OF|Jose Tena|L||3B/2B/LF
+B||OF|Petey Halpin|L||CF/LF/RF
+S|SP1||Gavin Williams|R||SP
+S|SP2||Parker Messick|L||SP
+S|SP3||Foster Griffin|L||SP/RP
+S|SP4||Tanner Bibee|R||SP
+S|SP5||Joey Cantillo|L||SP
+S|SP6||Kris Bubic|L||SP/RP
+R|CL||Cade Smith|R||RP
+R|SU8||Hunter Gaddis|R||RP
+R|SU7||Erik Sabrowski|L||RP
+R|MID||Colin Holderman|R||RP
+R|MID||Tim Herrin|L||RP
+R|MID||Daniel Espino|R||RP
+R|LR||Matt Festa|R||RP
+IR|||Andrew Walters|R||RP||Tommy John surgery (internal brace)
+RL|||Luis L. Ortiz|R||SP||Restricted List (7/3/25)
+RL|||Emmanuel Clase|R||RP||Restricted List (7/28/25)
+@tigers
+L||3B|Kevin McGonigle|L||SS/3B/2B
+L||2B|Hao Yu Lee|R||2B/3B
+L||DH|Colt Keith|L|vsR|3B/2B/1B
+L||LF|Riley Greene|L||LF/RF/CF
+L||C|Dillon Dingler|R||C
+L||RF|Kerry Carpenter|L|vsR|LF/RF
+L||1B|Spencer Torkelson|R||1B
+L||CF|Max Clark|L||CF
+L||SS|Ha-Seong Kim|R||SS
+B||C|Eduardo Valencia|R|vsL|C/1B
+B||INF/OF|Javier Baez|R|vsL|SS/CF/3B
+B||INF/OF|Zach McKinstry|L||3B/SS/RF
+B||OF|Ben Malgeri|R||RF/LF/CF
+S|SP1||Kevin Gausman|R||SP
+S|SP2||Framber Valdez|L||SP
+S|SP3||Troy Melton|R||SP
+S|SP4||Keider Montero|R||SP
+S|SP5||Jackson Jobe|R||SP
+R|CL||Emilio Pagan|R||RP
+R|SU8||Tyler Holton|L||RP
+R|SU7||Drew Sommers|L||RP
+R|MID||Kyle Finnegan|R||RP
+R|MID||Will Vest|R||RP
+R|MID||Drew Anderson|R||SP/RP
+R|MID||Jacob Waguespack|R||RP
+R|LR||Luis Gil|R||SP
+IS|||Reese Olson|R||SP||Shoulder surgery
+@royals
+L||C|Carter Jensen|L||C
+L||SS|Bobby Witt Jr.|R||SS
+L||RF|Jac Caglianone|L||RF/1B
+L||1B|Vinnie Pasquantino|L|vsR|1B
+L||3B|Alec Bohm|R||3B/1B
+L||2B|Michael Massey|L||2B/LF
+L||DH|Salvador Perez|R||C/1B
+L||LF|John Rave|L|vsR|CF/LF/RF
+L||CF|Carson Roccaforte|L|vsR|CF/LF
+B||INF/OF|Nick Loftin|R|vsL|LF/1B/2B
+B||INF/OF|Tyler Tolbert|R|vsL|2B/SS/3B
+B||OF/INF|Isaac Collins|S||LF/RF
+B||OF|Matthew Lugo|R|vsL|RF/LF/CF
+S|SP1||Michael Wacha|R||SP
+S|SP2||Bryce Miller|R||SP
+S|SP3||Noah Cameron|L||SP
+S|SP4||Seth Lugo|R||SP
+S|SP5||Randy Dobnak|R||SP
+R|CL||Steven Cruz|R||RP
+R|CL||Jose A. Ferrer|L||RP
+R|CL||Lucas Erceg|R||RP
+R|MID||Nate Pearson|R||RP
+R|MID||Daniel Lynch|L||RP
+R|MID||Caleb Thielbar|L||RP
+R|MID||Jose Cuas|R||RP
+R|LR||Tony Gonsolin|R||SP
+IS|||Luinder Avila|R||SP||Tommy John surgery
+IS|||Ryan Bergert|R||SP||Tommy John surgery
+IS|||Logan Evans|R||SP||Tommy John surgery
+IS|||Stephen Kolek|R||SP||Tommy John surgery
+IS|||Ben Kudrna|R||SP||Elbow surgery (olecranon stress fracture)
+IS|||Cole Ragans|L||SP||Elbow surgery (UCL repair)
+@twins
+L||RF|Luke Keaschall|R||2B
+L||DH|Byron Buxton|R||CF
+L||1B|Kody Clemens|L||1B/2B/LF
+L||C|Ryan Jeffers|R||C
+L||3B|Brooks Lee|S||SS/3B/2B
+L||CF|Walker Jenkins|L||CF/LF/RF
+L||SS|Kaelen Culpepper|R||SS/3B/2B
+L||LF|Alan Roden|L|vsR|LF/RF/CF
+L||2B|Ryan Kreidler|R||3B/CF/SS
+B||C/1B|Victor Caratini|S||C/1B
+B||INF/OF|Ryan Fitzgerald|L||3B/LF/1B
+B||OF|Austin Martin|R|vsL|LF/CF/2B
+B||OF|Emmanuel Rodriguez (min)|L||CF/RF/LF
+S|SP1||Sonny Gray|R||SP
+S|SP2||Joe Ryan|R||SP
+S|SP3||Taj Bradley|R||SP
+S|SP4||Dean Kremer|R||SP
+S|SP5||Connor Prielipp|L||SP
+R|CL||Jeff Hoffman|R||RP
+R|SU8||Kevin Ginkel|R||RP
+R|SU7||Yoendrys Gomez|R||SP/RP
+R|MID||Andrew Morris|R||SP
+R|MID||Kody Funderburk|L||RP
+R|MID||Tommy Nance|R||RP
+R|MID||Cole Sands|R||RP
+R|LR||Travis Adams|R||RP
+IS|||David Festa|R||SP||Arthroscopic shoulder surgery/Thoracic outlet syndrome surgery
+IS|||Pablo Lopez|R||SP||Tommy John surgery (internal brace)
+@astros
+L||SS|Jeremy Pena|R||SS
+L||LF|Yordan Alvarez|L||LF
+L||DH|Isaac Paredes|R||3B/1B/2B
+L||C|Yainer Diaz|R||C/1B
+L||2B|Jose Altuve|R||2B
+L||3B|Carlos Correa|R||SS/3B
+L||1B|Christian Walker|R||1B
+L||CF|Lucas Spence|L||CF/RF/LF
+L||RF|Cam Smith|R||RF/3B
+B||C|Cesar Salazar|L||C
+B||INF|Nick Allen|R||SS/2B
+B||OF/INF|Brice Matthews|R||2B/SS/CF
+B||OF|Jorge Barrosa|S||CF/LF/RF
+S|SP1||Hunter Brown|R||SP
+S|SP2||Hayden Wesneski|R||SP
+S|SP3||Cristian Javier|R||SP/RP
+S|SP4||Peter Lambert|R||SP
+S|SP5||Tatsuya Imai|R||SP
+R|CL||Josh Hader|L||RP
+R|SU8||A.J. Blubaugh|R||SP
+R|SU7||Miguel Ullola|R||SP/RP
+R|MID||Bennett Sousa|L||RP
+R|MID||Logan VanWey|R||RP
+R|MID||Bryan King|L||RP
+R|MID||Roddery Munoz|R||RP
+R|LR||Ronel Blanco|R||SP
+IS|||Brandon Walter|L||SP||Tommy John surgery
+@angels
+L||SS|Zach Neto|R||SS
+L||LF|Mike Trout|R||CF/RF/LF
+L||RF|Wade Meckler|L||LF/RF/CF
+L||1B|Nolan Schanuel|L||1B
+L||2B|Vaughn Grissom|R||3B/1B/2B
+L||C|Moises Ballesteros|L|vsR|C/1B
+L||CF|Jose Siri|R||RF/CF
+L||DH|Josh Lowe|L|vsR|RF/LF/CF
+L||3B|Denzer Guzman|R||SS/3B
+B||C|Tyler Heineman|S|vsL|C
+B||INF|Jace Jung|L||1B/3B/2B
+B||INF|Oswald Peraza|R|vsL|3B/SS/2B
+B||OF|Bryce Teodosio|R||RF/CF/LF
+S|SP1||Reid Detmers|L||SP/RP
+S|SP2||Walbert Urena|R||SP
+S|SP3||Yusei Kikuchi|L||SP
+S|SP4||Ryan C. Johnson|R||SP
+S|SP5||Grayson Rodriguez|R||SP
+R|CL||Ben Joyce|R||RP
+R|SU8||Ryan Watson|R||RP
+R|SU7||Sammy Natera Jr.|L||RP
+R|MID||Tayler Saucedo|L||RP
+R|MID||Sam Bachman|R||RP
+R|MID||Jose M. Fermin|R||RP
+R|MID||Blake Weiman|L||RP
+R|LR||Mitch Farris|L||SP/RP
+IS|||Jack Kochanowicz|R||SP||Tommy John surgery
+@athletics
+L||CF|Henry Bolte|R||CF/RF/LF
+L||1B|Nick Kurtz|L||1B
+L||C|Shea Langeliers|R||C
+L||RF|Lawrence Butler|L||RF/CF/LF
+L||3B|Zack Gelof|R||2B/LF/CF
+L||LF|Tyler Soderstrom|L||LF/1B
+L||DH|Brent Rooker|R||LF/RF
+L||SS|Jacob Wilson (oak)|R||SS
+L||2B|Donnie Walton|L|vsR|2B/LF/3B
+B||C|Cole Conn|S||C/CF/RF
+B||INF|Alika Williams|R|vsL|SS/3B/2B
+B||OF|Carlos A. Cortes|L||LF/RF
+B||OF/INF|Nathan Eaton|R||CF/RF/LF
+S|SP1||Luis Severino|R||SP
+S|SP2||J.T. Ginn|R||SP
+S|SP3||Gage Jump|L||SP
+S|SP4||Jacob Lopez|L||SP
+S|SP5||Luis Medina|R||SP
+R|CL||Hogan Harris|L||RP
+R|CL||Elvis Alvarado|R||RP
+R|SU7||Scott Blewett|R||RP
+R|MID||Justin Sterner|R||RP
+R|MID||Brady Basso|L||RP
+R|MID||Chris Roycroft|R||RP
+R|MID||Seth Johnson|R||RP
+R|LR||Drew Rom|L||RP
+@mariners
+L||LF|Brendan Donovan|L|vsR|2B/LF/3B
+L||CF|Julio Rodriguez|R||CF
+L||DH|Dominic Canzone|L||RF/CF/LF
+L||C|Cal Raleigh|S||C
+L||1B|Josh Naylor|L||1B
+L||3B|Maikel Garcia|R||3B/2B/SS
+L||RF|Lazaro Montes|L|vsR|RF
+L||2B|Cole Young|L||2B/SS
+L||SS|Colt Emerson|L||SS/3B
+B||C|Jhonny Pereda|R||C
+B||INF|Leonardo Rivas|S||SS/3B/2B
+B||INF/OF|Ryan Bliss|R|vsL|2B/SS/3B
+B||OF|Brennen Davis|R|vsL|RF/LF/CF
+S|SP1||Logan Gilbert|R||SP
+S|SP2||Bryan Woo|R||SP
+S|SP3||George Kirby|R||SP
+S|SP4||Kade Anderson|L||SP
+S|SP5||Emerson Hancock|R||SP
+R|CL||Andres Muñoz|R||RP
+R|SU8||Matt Brash|R||RP
+R|SU7||Seranthony Dominguez|R||RP
+R|MID||Gabe Speier|L||RP
+R|MID||Eduard Bazardo|R||RP
+R|MID||Carlos M. Vargas|R||RP
+R|MID||Michael Rucker|R||RP
+R|LR||Cooper Criswell|R||SP/RP
+IP|||Michael Toglia|S||1B/RF||Shoulder surgery (torn labrum)
+IP|||Michael Arroyo|R||2B/LF||Arthroscopic elbow surgery/UCL brace
+@rangers
+L||CF|Wyatt Langford|R||LF/CF/RF
+L||SS|Corey Seager|L||SS
+L||3B|Josh Jung|R||3B
+L||RF|Brandon Nimmo|L||LF/CF/RF
+L||2B|Ezequiel Duran|R||SS/1B/RF
+L||1B|Jake Burger|R||1B
+L||LF|Alejandro Osuna|L|vsR|CF/RF/LF
+L||DH|Justin Foscue|R||2B/1B
+L||C|Danny Jansen|R||C
+B||C|Logan O'Hoppe|R||C
+B||INF/OF|Cameron Cauley|R||SS/CF/3B
+B||INF/OF|Cody Freeman|R|vsL|2B/3B/LF
+B||OF|Bryce Johnson|S||CF/RF/LF
+S|SP1||Jacob deGrom|R||SP
+S|SP2||Nathan Eovaldi|R||SP
+S|SP3||MacKenzie Gore|L||SP
+S|SP4||Kumar Rocker|R||SP
+S|SP5||Jack Leiter|R||SP
+R|CL||Jake Latz|L||SP/RP
+R|SU8||Robert Garcia|L||RP
+R|SU7||Chase Silseth|R||RP
+R|MID||Cole Winn|R||RP
+R|MID||Cody Bradford|L||SP/RP
+R|MID||Peyton Gray|R||RP
+R|MID||Robert Ahlstrom|L||RP
+R|LR||Jose Corniell|R||SP
+IP|||Evan Carter|L||CF/LF/RF||Arthroscopic hip surgery
+@braves
+L||C|Drake Baldwin|L||C
+L||RF|Ronald Acuña Jr.|R||RF
+L||1B|Matt Olson|L||1B
+L||CF|Michael Harris|L||CF
+L||SS|Mauricio Dubon|R||2B/SS/LF
+L||2B|Ozzie Albies|S||2B
+L||LF|Mike Yastrzemski|L|vsR|RF/CF/LF
+L||3B|Austin Riley|R||3B
+L||DH|Jurickson Profar|S||LF/RF
+B||C|Sean Murphy|R|vsL|C
+B||INF/OF|Brett Wisely|L||2B/SS/3B
+B||OF/INF|Tyler Freeman|R||RF/2B/CF
+B||OF|Brewer Hicklen|R||RF/CF/LF
+S|SP1||Chris Sale|L||SP
+S|SP2||Tyler Mahle|R||SP
+S|SP3||Grant Holmes|R||SP
+S|SP4||Bryce Elder|R||SP
+S|SP5||Spencer Strider|R||SP
+R|CL||Robert Suarez|R||RP
+R|SU8||Didier Fuentes|R||SP
+R|SU7||Evan Phillips|R||RP
+R|MID||Dylan Lee|L||RP
+R|MID||Dylan Dodd|L||RP
+R|MID||Reynaldo Lopez|R||SP
+R|MID||Raymond Kerr|L||RP
+R|LR||Joey Wentz|L||SP/RP
+IS|||Spencer Schwellenbach|R||SP||Elbow surgery (fracture)
+IS|||Hurston Waldrep|R||SP||Tommy John surgery
+IR|||Mitchell Parker|L||SP||Tommy John surgery
+@marlins
+L||SS|Otto Lopez|R||SS/2B/3B
+L||1B|Kyle Stowers|L||LF/RF/CF
+L||LF|Heriberto Hernandez|R||LF/RF
+L||RF|Griffin Conine|L|vsR|LF/RF
+L||3B|Javier Sanoja|R||2B/3B/LF
+L||2B|Xavier Edwards|S||2B/SS
+L||DH|Owen Caissie|L|vsR|RF/LF/CF
+L||CF|Esteury Ruiz|R||LF/CF/RF
+L||C|Joe Mack|L|vsR|C
+B||C/1B|Gary Sanchez|R|vsL|C
+B||C|Agustin Ramirez|R|vsL|C
+B||INF|Maximo Acosta|R|vsL|SS/2B/3B
+B||INF|Jared Serna|R||2B/SS
+S|SP1||Sandy Alcantara|R||SP
+S|SP2||Eury Perez|R||SP
+S|SP3||Max Meyer|R||SP
+S|SP4||Janson Junk|R||SP
+S|SP5||Ryan Gusto|R||SP
+R|CL||Calvin Faucher|R||RP
+R|CL||Michael Petersen|R||RP
+R|CL||Ronny Henriquez|R||RP
+R|MID||Anthony Bender|R||RP
+R|MID||Victor Vodnik|R||RP
+R|MID||Josh Ekness|R||RP
+R|MID||Cade Gibson|L||RP
+R|LR||Tyler Phillips|R||RP
+IP|||Jakob Marsee|L||CF/RF/LF||Tommy John surgery (internal brace)
+IS|||Adam Mazur|R||SP||Tommy John surgery (internal brace)
+IS|||Robby Snelling|L||SP||Tommy John surgery (internal brace)
+IR|||William Kempner|R||RP||Elbow surgery
+IR|||Andrew Nardi|L||RP||Elbow surgery
+@mets
+L||SS|Francisco Lindor|S||SS
+L||LF|Juan Soto|L||RF/LF
+L||3B|Bo Bichette|R||3B/SS/2B
+L||RF|Carson Benge|L||CF/RF/LF
+L||1B|Jared Young|L|vsR|LF/1B/RF
+L||DH|Jorge Polanco|S|vsR|1B
+L||2B|Brett Baty|L|vsR|3B/2B
+L||C|Francisco Alvarez|R||C
+L||CF|A.J. Ewing|L||CF/2B/RF
+B||C|Luis Torrens|R|vsL|C
+B||1B|Paul Goldschmidt|R|vsL|1B
+B||INF|Marcus Semien|R|vsL|2B
+B||OF|Nick Morabito|R||CF/LF/RF
+S|SP1||Tarik Skubal|L||SP
+S|SP2||Nolan J. McLean|R||SP
+S|SP3||Christian Scott|R||SP
+S|SP4||Sean Manaea|L||SP
+S|SP5||Kodai Senga|R||SP
+R|CL||Devin Williams|R||RP
+R|SU8||Alex Vesia|L||RP
+R|SU7||Dedniel Nunez|R||RP
+R|MID||Nathan Lavender|L||RP
+R|MID||Darwinzon Hernandez|L||RP
+R|MID||Tobias Myers|R||SP/RP
+R|MID||Cionel Perez|L||RP
+R|LR||Robert Stock|R||SP
+IS|||Tylor Megill|R||SP/RP||Tommy John surgery
+IS|||Pierson Ohl|R||SP/RP||Tommy John surgery
+@phillies
+L||SS|Trea Turner|R||SS
+L||DH|Kyle Schwarber|L||LF
+L||1B|Bryce Harper|L||1B/RF
+L||2B|Bryson Stott|L||2B/SS
+L||LF|Brandon Marsh|L|vsR|CF/LF/RF
+L||C|J.T. Realmuto|R||C
+L||CF|Justin Crawford|L|vsR|CF/LF
+L||3B|Otto Kemp|R||3B/LF/1B
+L||RF|Kameron Misner|L|vsR|CF/RF/LF
+B||C|Rafael Marchan|S||C
+B||INF/OF|Shay Whitcomb|R|vsL|SS/3B/LF
+B||OF|Derek Hill|R|vsL|CF/LF/RF
+B||OF/1B|Felix Reyes|R|vsL|LF/1B/RF
+S|SP1||Cristopher Sanchez|L||SP
+S|SP2||Zack Wheeler|R||SP
+S|SP3||Jesus Luzardo|L||SP
+S|SP4||Aaron Nola|R||SP
+S|SP5||Andrew Painter|R||SP
+R|CL||Jhoan Duran|R||RP
+R|SU8||Jonathan Bowlan|R||RP
+R|SU7||Alex McFarlane|R||RP
+R|MID||Caleb Kilian|R||RP
+R|MID||Tim Mayza|L||RP
+R|MID||Orion Kerkering|R||RP
+R|MID||Tanner Banks|L||RP
+R|LR||Chase Shugart|R||RP
+IP|||Johan Rojas|R||CF/LF||UCL surgery
+IR|||Brad Keller|R||RP||Elbow surgery (internal brace/flexor tendon repair)
+IR|||Jordan Leasure|R||RP||Tommy John surgery
+@nationals
+L||DH|James Wood|L||LF/RF
+L||LF|Daylen Lile|L|vsR|RF/LF/CF
+L||RF|Dylan Crews|R||CF/RF/LF
+L||2B|CJ Abrams|L||SS
+L||1B|Andres Chaparro|R||1B/3B
+L||3B|Brady House|R||3B
+L||C|Keibert Ruiz|S|vsR|C
+L||CF|Jacob Young|R||CF/LF/RF
+L||SS|Nasim Nunez|S||SS/2B
+B||C|Harry Ford|R|vsL|C
+B||1B/3B|Yohandy Morales|R|vsL|1B/3B
+B||INF|Jorbit Vivas|L||2B/3B
+B||OF|Andrew Pinckney|R||CF/LF/RF
+S|SP1||Cade Cavalli|R||SP
+S|SP2||Andrew Alvarez|L||SP
+S|SP3||Jake Irvin|R||SP
+S|SP4||Connelly Early|L||SP
+S|SP5||Brad Lord|R||SP
+R|CL||A.J. Puk|L||RP
+R|SU8||Orlando Ribalta|R||RP
+R|SU7||Erik Tolman (wsn)|L||RP
+R|MID||Yovanny Cruz|R||RP
+R|MID||Will Dion|L||RP
+R|MID||Jake Bird|R||RP
+R|MID||Reiver Sanmartin|L||RP
+R|LR||Matt Waldron|R||SP
+@cubs
+L||CF|Pete Crow-Armstrong|L||CF
+L||RF|Teruaki Sato|L||3B/RF
+L||3B|Alex Bregman|R||3B/2B
+L||1B|Michael Busch|L||1B
+L||2B|Nico Hoerner|R||2B/SS
+L||SS|Dansby Swanson|R||SS
+L||DH|Pedro Ramirez|S||3B/2B/LF
+L||C|Miguel Amaya|R||C
+L||LF|Matt Shaw|R||3B/2B/SS
+B||C|Joey Bart|R||C
+B||INF/OF|BJ Murray Jr.|S||1B/3B/LF
+B||INF/OF|James Triantos|R||2B/3B/CF
+B||OF|Kevin Alcantara|R||RF/CF/LF
+S|SP1||Trevor Rogers|L||SP
+S|SP2||Justin Steele|L||SP
+S|SP3||Edward Cabrera|R||SP
+S|SP4||Hiromi Itoh|R||SP
+S|SP5||Braxton Garrett|L||SP
+R|CL||Daniel Palencia|R||RP
+R|CL||Ryan Zeferjahn|R||RP
+R|CL||Shelby Miller|R||RP
+R|MID||Ryan Rolison|L||RP
+R|MID||Jacob Webb|R||RP
+R|MID||Phil Maton|R||RP
+R|MID||Ryan Yarbrough|L||SP/RP
+R|LR||Javier Assad|R||SP
+IS|||Ben Brown|R||SP/RP||Cervical spine surgery
+IS|||Cade Horton|R||SP||Tommy John surgery
+IR|||Porter Hodge|R||RP||Tommy John surgery
+@reds
+L||CF|Carlos Jorge|L|vsR|CF/LF/RF
+L||SS|Elly De La Cruz|S||SS
+L||1B|Sal Stewart|R||3B/2B/1B
+L||LF|J.J. Bleday|L||LF/RF
+L||C|Tyler Stephenson|R||C
+L||DH|Spencer Steer|R||1B/LF
+L||RF|Hector Rodriguez|L|vsR|RF/LF/CF
+L||3B|Oswaldo Cabrera|S|vsR|3B/SS/2B
+L||2B|Matt McLain|R||2B/SS
+B||C|Jose Trevino|R||C
+B||3B|Ke'Bryan Hayes|R|vsL|3B
+B||INF/OF|Juan Brito|S|vsL|2B/3B/1B
+B||OF|Dane Myers|R|vsL|CF/RF/LF
+S|SP1||Chase Burns|R||SP
+S|SP2||Nick Lodolo|L||SP
+S|SP3||Andrew Abbott|L||SP
+S|SP4||Rhett Lowder|R||SP
+S|SP5||Brandon Williamson|L||SP
+R|CL||Tejay Antone|R||RP
+R|SU8||Graham Ashcraft|R||RP
+R|SU7||Luis Mey|R||RP
+R|MID||Zach McCambley|R||RP
+R|MID||Julian Garcia|R||RP
+R|MID||Zach Maxwell|R||RP
+R|MID||Connor Phillips|R||RP
+R|LR||Carson Spiers|R||SP/RP
+IP|||Blake Dunn|R||CF/LF/RF||Tommy John surgery
+IS|||Hunter Greene|R||SP||Tommy John surgery
+IR|||Tony Santillan|R||RP||Hip surgery (labral tear)
+@brewers
+L||LF|Jackson Chourio|R||RF/LF/CF
+L||2B|Brice Turang|L||2B/SS
+L||C|William Contreras|R||C
+L||DH|Christian Yelich|L||LF/RF
+L||1B|Andrew Vaughn|R||1B
+L||CF|Garrett Mitchell|L||CF/RF/LF
+L||SS|Cooper Pratt|R||SS
+L||RF|Sal Frelick|L|vsR|RF/CF/LF
+L||3B|Joseph Ortiz|R||SS/3B/2B
+B||C|Bo Naylor|L||C
+B||INF|David Hamilton|L||2B/SS
+B||OF|Luis A. Lara|S|vsL|CF/RF
+B||OF|Brandon Lockridge|R||CF/RF/LF
+S|SP1||Jacob Misiorowski|R||SP
+S|SP2||Logan Henderson|R||SP
+S|SP3||Robert Gasser|L||SP
+S|SP4||Quinn Priester|R||SP
+S|SP5||Kyle Harrison|L||SP
+R|CL||Trevor Megill|R||RP
+R|SU8||Aaron Ashby|L||RP
+R|SU7||Abner Uribe (mil)|R||RP
+R|MID||Antonio Senzatela|R||RP
+R|MID||DL Hall|L||RP
+R|MID||Chad Patrick|R||SP
+R|MID||Grant Anderson|R||RP
+R|LR||Shane Drohan|L||SP
+IR|||Brian Fitzpatrick|L||RP||Tommy John surgery
+IR|||Angel Zerpa|L||RP||Tommy John surgery
+@pirates
+L||SS|Konnor Griffin|R||SS
+L||CF|Oneil Cruz|L||CF
+L||LF|Bryan Reynolds|S||RF/LF
+L||DH|Ryan O'Hearn|L||1B/RF/LF
+L||2B|Nick Gonzales|R||2B/SS
+L||1B|Spencer Horwitz|L|vsR|1B
+L||RF|Esmerlyn Valdez|R||RF/LF
+L||3B|Jacob J. Gonzalez|L|vsR|SS/1B/2B
+L||C|Rafael Flores|R||C/1B
+B||C|Derek Berg|R||C/1B
+B||INF|Jared Triolo|R|vsL|3B/SS/1B
+B||INF/OF|Tim Tawa|R||LF/3B/CF
+B||OF|Jake Mangum|S|vsL|CF/LF/RF
+S|SP1||Paul Skenes|R||SP
+S|SP2||Braxton Ashcraft|R||SP/RP
+S|SP3||Jared Jones|R||SP
+S|SP4||Mitch Keller|R||SP
+S|SP5||Bubba Chandler|R||SP
+R|CL||Mason Montgomery|L||RP
+R|SU8||Luke Weaver|R||RP
+R|SU7||Yohan Ramirez|R||RP
+R|MID||Carmen Mlodzinski|R||SP/RP
+R|MID||Brandon Eisert|L||RP
+R|MID||Lake Bachar|R||RP
+R|MID||Wilber Dotel|R||SP/RP
+R|LR||Antwone Kelly|R||SP
+IP|||Endy Rodriguez|S||C||Hip surgery
+@cardinals
+L||2B|JJ Wetherholt|L||SS/2B/3B
+L||DH|Ivan Herrera|R||C
+L||1B|Alec Burleson|L|vsR|LF/RF/1B
+L||RF|Jordan Walker|R||RF/LF
+L||C|Leonardo Bernal|S||C/1B
+L||LF|Joshua Baez|R||CF/RF/LF
+L||3B|Thomas Saggese|R||SS/LF/3B
+L||CF|Nathan Church|L|vsR|CF/RF/LF
+L||SS|Masyn Winn|R||SS
+B||C|Pedro Pages|R||C
+B||1B/3B|Blaze Jordan|R|vsL|3B/1B
+B||INF/OF|Jose Fermin|R|vsL|2B/3B/LF
+B||OF|Everson Pereira|R|vsL|RF/CF/LF
+S|SP1||Kyle Leahy|R||SP/RP
+S|SP2||Michael McGreevy|R||SP
+S|SP3||Quinn Mathews|L||SP
+S|SP4||Andre Pallante|R||SP
+S|SP5||Matthew Liberatore|L||SP
+R|CL||Riley O'Brien|R||RP
+R|SU8||Luis Gastelum|R||RP
+R|SU7||Gordon Graceffo|R||SP/RP
+R|MID||George Soriano|R||RP
+R|MID||Justin Bruihl|L||RP
+R|MID||Ryan Fernandez|R||RP
+R|MID||Cade Winquest|R||RP
+R|LR||Griffin Canning|R||SP
+IS|||Hunter Dobbins|R||SP||Tommy John surgery
+@diamondbacks
+L||DH|Lars Nootbaar|L|vsR|RF/LF/CF
+L||2B|Ketel Marte|S||2B
+L||C|Gabriel Moreno|R||C
+L||SS|Geraldo Perdomo|S||SS
+L||RF|Corbin Carroll|L||RF/CF/LF
+L||3B|Nolan Arenado|R||3B
+L||CF|Jordan Lawlar|R||LF/CF/SS
+L||1B|Tyler Locklear|R||1B/3B
+L||LF|Ryan Waldschmidt|R||CF/LF
+B||C|Henry Davis|R||C
+B||C|Adrian Del Castillo|L||C
+B||INF|Jose L. Fernandez|R||SS/3B
+B||INF/OF|Tommy Troy|R|vsL|2B/LF/CF
+S|SP1||Eduardo Rodriguez|L||SP
+S|SP2||Brandon Pfaadt|R||SP
+S|SP3||Corbin Burnes|R||SP
+S|SP4||Merrill Kelly|R||SP
+S|SP5||Ryne Nelson|R||SP
+R|CL||Justin Martinez|R||RP
+R|SU8||Brandyn Garcia|L||RP
+R|SU7||Juan Morillo|R||RP
+R|MID||Drey Jameson|R||RP
+R|MID||Gerardo Carrillo|R||RP
+R|MID||Kade Strowd|R||RP
+R|MID||Johan Oviedo|R||SP
+R|LR||Kona Takahashi|R||SP
+IS|||Cristian Mena|R||SP||Shoulder surgery
+@rockies
+L||LF|Jake McCarthy|L||LF/CF/RF
+L||CF|Cole Carrigg|S||CF/SS
+L||C|Hunter Goodman|R||C
+L||1B|T.J. Rumfield|L||1B
+L||2B|Connor Norby|R||3B/2B/LF
+L||RF|Mickey Moniak|L|vsR|CF/RF/LF
+L||3B|Kyle Karros|R||3B/1B
+L||DH|Adael Amador|S||2B/LF/SS
+L||SS|Ezequiel Tovar|R||SS
+B||C|Brett Sullivan|L||C/1B
+B||1B/OF|Troy Johnston|L||1B/LF/RF
+B||INF/OF|Willi Castro|S||2B/RF/3B
+B||OF|Jordan Beck|R|vsL|LF/RF/CF
+S|SP1||David Peterson|L||SP
+S|SP2||Davis Martin|R||SP
+S|SP3||Luis Castillo|R||SP
+S|SP4||Patrick Sandoval|L||SP
+S|SP5||Ryan Feltner|R||SP
+R|CL||Juan M. Mejia|R||RP
+R|SU8||Brennan Bernardino|L||RP
+R|SU7||Jaden Hill|R||RP
+R|MID||Nick Frasso|R||RP
+R|MID||Mark Manfredi|L||RP
+R|MID||Blas Castano|R||RP
+R|MID||Zach Agnos|R||SP/RP
+R|LR||Tanner Gordon|R||SP
+IP|||Kris Bryant|R||1B/RF/LF||Lumbar degenerative disc disease
+IS|||Chase Dollander|R||SP||Elbow surgery (internal brace)
+IR|||Welinton Herrera|L||RP||Tommy John surgery (internal brace)
+@dodgers
+L||DH|Shohei Ohtani|L||DH/SP
+L||SS|Mookie Betts|R||SS/RF
+L||1B|Freddie Freeman|L||1B
+L||RF|Kyle Tucker|L||RF/LF
+L||CF|Andy Pages|R||CF/RF/LF
+L||3B|Max Muncy|L||3B/1B
+L||C|Will D. Smith|R||C
+L||LF|Josue De La Paula|L|vsR|LF/RF
+L||2B|Tommy Edman|S||2B/CF/SS
+B||C|Hunter Feduccia|L||C
+B||INF|Royce Lewis|R||1B/2B/3B
+B||OF|Alex Call|R||RF/LF/CF
+B||OF|Teoscar Hernandez|R|vsL|LF/RF
+S|SP1||Yoshinobu Yamamoto|R||SP
+S|SP2||Blake Snell|L||SP
+S|SP3||Tyler Glasnow|R||SP
+S|SP4||Roki Sasaki|R||SP
+S|SP5||Emmet Sheehan|R||SP
+R|CL||Edwin Diaz|R||RP
+R|SU8||Tanner Scott|L||RP
+R|SU7||Edgardo Henriquez|R||RP
+R|MID||Brock Stewart|R||RP
+R|MID||Jack Dreyer|L||RP
+R|MID||Will Klein|R||RP
+R|MID||Justin Wrobleski|L||SP
+R|LR||Landon Knack|R||SP
+IP|||Dalton Rushing|L||C/1B/LF||Tommy John surgery (internal brace)
+IS|||Ben Casparius|R||SP/RP||Tommy John surgery
+IR|||Seth Halvorsen|R||RP||Tommy John surgery
+@padres
+L||RF|Fernando Tatis Jr.|R||RF
+L||CF|Jackson Merrill|L||CF
+L||3B|Manny Machado|R||3B
+L||1B|Gavin Sheets|L|vsR|1B/LF/RF
+L||SS|Xander Bogaerts|R||SS/2B
+L||C|Ethan Salas|L||C
+L||DH|Luis Campusano|R||C/1B
+L||LF|Dustin Harris|L|vsR|CF/RF/LF
+L||2B|Jake Cronenworth|L||2B/1B/SS
+B||C|Freddy Fermin|R||C
+B||INF|Sung Mun Song|L||SS/3B/2B
+B||OF|Jase Bowen|R|vsL|CF/RF/LF
+B||OF/INF|Samad Taylor|R|vsL|LF/RF/CF
+S|SP1||Joe Musgrove|R||SP
+S|SP2||Randy Vasquez|R||SP
+S|SP3||Jhony Brito|R||SP
+S|SP4||Ryan Weiss|R||SP
+S|SP5||Ian Koenig|R||SP
+R|CL||Mason Miller|R||RP
+R|SU8||Bradgley Rodriguez|R||RP
+R|SU7||JoJo Romero|L||RP
+R|MID||Jeremiah Estrada|R||RP
+R|MID||Yuki Matsui|L||RP
+R|MID||David Morgan|R||RP
+R|MID||Wandy Peralta|L||RP
+R|LR||Kyle Hart|L||RP
+IR|||Bryan Hoeing|R||RP||Flexor tendon surgery
+RL|||Yu Darvish|R||SP||Placed on Restricted List (3/25/26)
+@giants
+L||CF|Drew Gilbert|L|vsR|CF/LF/RF
+L||1B|Rafael Devers|L||1B
+L||DH|Bryce Eldridge|L||1B
+L||LF|Casey Schmitt|R||2B/3B/SS
+L||RF|Jung Hoo Lee|L|vsR|CF
+L||3B|Matt Chapman|R||3B
+L||SS|Willy Adames|R||SS
+L||2B|Marcelo Mayer|L||SS/3B/2B
+L||C|Daniel Susac|R||C
+B||C|Drew Cavanaugh|L||C
+B||OF|Harrison Bader|R|vsL|CF/LF/RF
+B||OF/INF|Jonah Cox|R|vsL|RF/CF/2B
+B||OF|Turner Hill|L||CF/LF/RF
+S|SP1||Logan Webb|R||SP
+S|SP2||Landen Roupp|R||SP/RP
+S|SP3||Adrian Houser|R||SP
+S|SP4||Anthony Molina|R||SP/RP
+S|SP5||Matt Wilkinson|L||SP
+R|CL||Trent Harris|R||SP/RP
+R|SU8||Camilo Doval|R||RP
+R|SU7||Sam Hentges|L||RP
+R|MID||Randy Rodriguez|R||RP
+R|MID||Dylan Smith|R||RP
+R|MID||Joe Peguero|R||RP
+R|MID||Keaton Winn|R||SP/RP
+R|LR||Carson Seymour|R||SP/RP
+IS|||Hayden Birdsong|R||SP||Tommy John surgery
+IS|||Trevor McDonald|R||SP||Tommy John surgery
+IS|||Blade Tidwell|R||SP||Tommy John surgery
+IS|||Carson Whisenhunt|L||SP||Tommy John surgery

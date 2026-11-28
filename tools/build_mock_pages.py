@@ -42,7 +42,7 @@ ph = open(f'{SITE}/projections_h.html', encoding='utf-8').read()
 PC, _ = grab(ph, 'C'); PD, _ = grab(ph, 'D'); PIX = {c['n']: i for i, c in enumerate(PC)}
 oldst = {(r[PIX['Player']], r[PIX['Team']] or ''): (r[PIX['Stmr OBP']], r[PIX['Stmr SLG']]) for r in PD}
 
-stat = {'both': 0, 'steamer only': 0, 'old steamer': 0}; nooops = []; oldlist = []
+stat = {'both': 0, 'steamer only': 0, 'old steamer': 0}; nooops = []; oldlist = []; HPIN = []
 for r in D:
     nm = r[IX['Player']].split(' ', 1)[1]; tm = r[IX['Team']] or ''
     c = bat[bat.k == norm(nm)]
@@ -53,13 +53,14 @@ for r in D:
         if len(cand) == 1 and int(cand.mlbam.iloc[0]) in byid.index:
             c = byid.loc[[int(cand.mlbam.iloc[0])]].reset_index()
     if len(c):
-        x = c.iloc[0]; so, ss = float(x.sOBP), float(x.sSLG)
+        x = c.iloc[0]; so, ss = float(x.sOBP), float(x.sSLG); HPIN.append(int(x.mlbam))
         if pd.notna(x.oOBP):
             ob = (so + x.oOBP + SH_OBP) / 2; sl = (ss + x.oSLG + SH_SLG) / 2; stat['both'] += 1
         else:
             ob, sl = so, ss; stat['steamer only'] += 1; nooops.append(nm)
     else:
         so, ss = oldst[(nm, tm)]; ob, sl = so, ss; stat['old steamer'] += 1; oldlist.append(nm)
+        cand = ids[ids.k == norm(nm)]; HPIN.append(int(cand.mlbam.iloc[0]) if len(cand) == 1 else None)
     ob, sl = round(ob, 3), round(sl, 3)
     r[IX['OBP']], r[IX['SLG']], r[IX['OPS']] = ob, sl, round(ob + sl, 3)
     # Adj OPS / VORP are recomputed by the page script; keep the stored values consistent anyway
@@ -71,9 +72,13 @@ C[IX['SLG']]['t'] = 'SLG: average of Steamer600 and OOPSY (OOPSY moved to Steame
 C[IX['OPS']]['t'] = 'OBP + SLG (50/50 Steamer600 and OOPSY)'
 C[IX['VORP 20']]['t'] = 'Adj OPS minus the Adj OPS of the 21st-ranked line at this position (61st for OF; DH uses 1B)'
 C[IX['Adj OPS']]['t'] = 'OPS + stolen-base value + defense (range/error or catcher), all in OPS points'
+SI = IX['Other Pos'] + 1
+C.insert(SI, {'n': 'Status', 'f': 'txt', 't': 'Available / Drafted (BL Mock Draft)', 'd': 'asc', 'g': False})
+for r in D: r.insert(SI, '')
+print('hitter lines without an MLBAM id (status can\'t be matched):', sum(p is None for p in HPIN))
 h = h[:md.start(1)] + json.dumps(D, ensure_ascii=False, separators=(',', ':')) + h[md.end(1):]
 C2, mc = grab(h, 'C')
-h = h[:mc.start(1)] + json.dumps(C, ensure_ascii=False, separators=(',', ':')) + h[mc.end(1):]
+h = h[:mc.start(1)] + json.dumps(C, ensure_ascii=False, separators=(',', ':')) + ';\nconst PIN=' + json.dumps(HPIN) + h[mc.end(1):]
 
 h = re.sub(r'<nav>.*?</nav>', lambda m: nav('index.html'), h, count=1, flags=re.S)
 h = rep(h, '<title>Scoresheet 2027 Rankings</title>', '<title>BL Mock Draft: Hitters</title>')
@@ -83,6 +88,8 @@ h = rep(h, '<p class="sub">Hitters projected for 1.0+ WAR by Steamer600 · one l
         '<p class="sub">OBP/SLG/OPS are a 50/50 blend of Steamer600 and OOPSY projections. Defensive ranges and errors are projected by Claude. See below for more details.</p>')
 h = rep(h, '<h1>Scoresheet 2027 Hitter Rankings</h1>', '<h1>BL Mock Draft: Hitter Rankings</h1>')
 h = rep(h, '<label>League <select id="mlb"><option value="MLB">MLB</option><option value="AL">AL</option><option value="NL">NL</option></select></label>', '')
+h = rep(h, '<label>Position <select id="lg">', '<label>Show <select id="st"><option value="">All</option><option value="A">Available</option><option value="D">Drafted</option></select></label>'
+        '<label>Age <select id="ag"><option value="">All</option><option value="26">Under 26</option><option value="29">Under 29</option><option value="32">Under 32</option></select></label><label>Position <select id="lg">')
 h = rep(h, '<span class="seg" role="radiogroup" aria-label="OBP weight">OBP weight <label><input type="radio" name="w" value="1"> 1.0</label><label><input type="radio" name="w" value="1.4"> 1.4</label></span>', '')
 # JS: fixed MLB / OBP weight 1.0
 h = rep(h, "let LG='MLB';try{const s=localStorage.getItem('ss_lg');if(s==='AL'||s==='NL')LG=s}catch(e){}", "let LG='MLB';")
@@ -91,13 +98,24 @@ h = rep(h, " document.getElementById('mlb').value=LG;\n document.querySelectorAl
 h = rep(h, "document.getElementById('mlb').addEventListener('change',e=>{LG=e.target.value;try{localStorage.setItem('ss_lg',LG)}catch(x){}applyW();render();});"
            "document.querySelectorAll('input[name=w]').forEach(x=>x.addEventListener('change',()=>{W=+x.value;try{localStorage.setItem('ss_obpw',String(W))}catch(e){}applyW();render();}));", "")
 h = rep(h, "+` (${nm[1]}${one?', '+LG+' only':''})`", "")
+h = rep(h, "const tb=document.querySelector('#t tbody')",
+        "const DR={};(window.MOCK_DRAFT||[]).forEach(d=>{DR[d.mlbam]=d});const STI=IX['Status'],AGI=IX['Age'];\n"
+        "const STD=D.map((r,i)=>PIN[i]!=null&&DR[PIN[i]]?'D':'A');D.forEach((r,i)=>{const d=DR[PIN[i]];r[STI]=STD[i]==='D'?`Drafted → ${d.to}${d.rd?' ('+d.rd+(d.pk?'.'+d.pk:'')+')':''}`:'Available'});\n"
+        "const RIX=new Map(D.map((r,i)=>[r,i]));\n"
+        "const tb=document.querySelector('#t tbody')")
+h = rep(h, "const rows=D.filter(r=>inLg(r)&&(!s||fold(r[NI]).includes(s))&&(!p||r[PI]===p))",
+        "const sv=document.getElementById('st').value,av=+document.getElementById('ag').value;\n const rows=D.filter(r=>inLg(r)&&(!s||fold(r[NI]).includes(s))&&(!p||r[PI]===p)&&(!sv||STD[RIX.get(r)]===sv)&&(!av||(r[AGI]!=null&&r[AGI]<av)))")
+h = rep(h, "tb.innerHTML=rows.map(r=>'<tr>'+", "tb.innerHTML=rows.map(r=>`<tr class=\"${STD[RIX.get(r)]==='D'?'drafted':''}\">`+")
+h = rep(h, "q.addEventListener('input',render);", "q.addEventListener('input',render);['st','ag'].forEach(id=>document.getElementById(id).addEventListener('change',render));")
+h = rep(h, '<script>const C=', '<script src="mock_draft.js"></script>\n<script>const C=')
+h = rep(h, '</style>', '.wrap{max-height:calc(100vh - 200px)}tr.drafted td{color:var(--muted)!important;text-decoration:line-through}tr.drafted td:nth-child(8){text-decoration:none}</style>')
 # explanation text
-h = rep(h, '<b>Adj OPS</b> = blend OPS (the average of Steamer600 and BDL on the <a href="scoresheet_defense.html">Defense</a> tab)',
+h = rep(h, '<b>Adj OPS</b> = blend OPS (the average of Steamer600 and BDL on the <a href="scoresheet_defense.html">Defense</a> tab) plus a defense adjustment and a stolen-base adjustment, both in OPS terms.',
         '<b>OBP and SLG</b> average Steamer600 and OOPSY (both FanGraphs, pulled Nov 28). OOPSY projects a lower league level than Steamer '
         '(about 5 points of OBP and 9 of SLG for regulars), so OOPSY is moved up to Steamer&rsquo;s level first; that leaves the ranking order '
         'to the two systems&rsquo; player-by-player differences and keeps hitters OOPSY doesn&rsquo;t project from being overrated. '
         'Hitters without an OOPSY line use Steamer600 alone.<br><b>Adj OPS</b> = OPS plus a defense adjustment and a stolen-base adjustment '
-        '(projected ranges on the <a href="defense.html">Defense</a> tab)')
+        '(both in OPS terms; projected ranges are on the <a href="defense.html">Defense</a> tab).')
 a = h.index('<br>\n<b>OBP weight.</b>'); b = h.index('Replacement levels: <span id="repl">')
 h = h[:a] + '<br>' + h[b:]
 f0 = h.index('<footer>'); f1 = h.index('<p class="credit">')
@@ -184,7 +202,7 @@ document.querySelectorAll('#t th').forEach(th=>th.addEventListener('click',()=>{
 render();
 ''')
 fh = fh[:a] + js + fh[b:]
-fh = fh.replace('<script src="ft_draft.js"></script>', '<script src="mock_draft.js"></script>')
+fh = fh.replace('<script src="ft_draft.js"></script>', '<script src="mock_draft.js"></script>').replace('tr.drafted td:nth-child(6){text-decoration:none}', 'tr.drafted td:nth-child(4){text-decoration:none}')
 fh = re.sub(r'<nav>.*?</nav><div class="subnav">.*?</div>', lambda m: nav('pitchers.html'), fh, count=1, flags=re.S)
 fh = rep(fh, '<title>FT Pitchers</title>', '<title>BL Mock Draft: Pitchers</title>') if '<title>FT Pitchers</title>' in fh else re.sub(r'<title>.*?</title>', '<title>BL Mock Draft: Pitchers</title>', fh, 1)
 a = fh.index('<h1>'); b = fh.index('<div class="controls">')
