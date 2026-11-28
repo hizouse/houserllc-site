@@ -13,7 +13,7 @@ NAV_TABS = [('index.html', 'Hitters'), ('pitchers.html', 'Pitchers'), ('depth.ht
 def nav(on):
     return ('<nav><span class="lvl">BL MOCK DRAFT</span>' + ''.join(
         f'<a href="{f}"{" class=\"on\"" if f == on else ""}>{t}</a>' for f, t in NAV_TABS) +
-        '<a class="jump" href="https://bdlight.net/scoresheet.html">bdlight.net &rarr;</a></nav>')
+        '</nav>')
 
 def grab(h, name):
     m = re.search(r'const ' + name + r'=(\[.*?\]);', h, re.S)
