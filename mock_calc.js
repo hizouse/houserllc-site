@@ -34,7 +34,7 @@ function hitters(){
  const best=[...BY.values()].map(a=>a.slice().sort((x,y)=>y.vorp-x.vorp)[0]);
  return {L,BY,best,rep};}
 function pitchers(){return MD.P.map(p=>({id:p[0],name:p[1],team:p[2],age:p[3],role:p[4],ip:p[5],era:p[6],ra9:p[7],r600:p[8],avg:p[9],drafted:isDrafted(p[0],p[1])}))}
-function prospects(){return MD.X.map(x=>({ba:x[0],id:x[1],name:x[2],pos:x[3],org:x[4],age:x[5],lvl:x[6],eta:x[7],drafted:isDrafted(x[1],x[2])}))}
+function prospects(){return MD.X.map(x=>({ba:x[0],id:x[1],name:x[2],pos:x[3],org:x[4],age:x[5],drafted:isDrafted(x[1],x[2])}))}
 // roster slots: fill C,1B,2B,3B,SS,OF,OF,OF,DH to maximize filled slots, then total VORP (so a SS/2B shifts to SS when a 2B-only player arrives)
 const SLOTS=['C','1B','2B','3B','SS','OF','OF','OF','DH'];
 function assign(players,BY){ // players: hitter ids in pick order

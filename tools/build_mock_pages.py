@@ -376,13 +376,29 @@ HDATA = [[HPIN[i], r[NI_].split(' ', 1)[1], r[TI_] or '', r[AI_], r[POI_], r[IX[
          for i, r in enumerate(D)]
 PDATA = [[int(r.mlbam), r.Player, r.Team or '', int(r.Age), r.Role, None if pd.isna(r.IP) else (0 if r.IP < 5 else int(r.IP)), r.ERA,
           round(float(r.RA9), 2), round(float(r.R600), 2), round(float(r.AVG), 2)] for r in X.itertuples()]
-fp = open(f'{SITE}/scoresheet_ft_prospects.html', encoding='utf-8').read()
-FC, _ = grab(fp, 'C'); FD, _ = grab(fp, 'D'); FPIN, _ = grab(fp, 'PIN'); FIX = {c['n']: i for i, c in enumerate(FC)}
-ss2mlb = pd.read_csv(f'{RAW}/bl26.tsv', sep='\t').drop_duplicates('SSBB').set_index('SSBB').MLBAM.to_dict()
-PROS = sorted([[r[FIX['BA']], ss2mlb.get(FPIN[i]) if FPIN[i] else None, r[FIX['Player']], r[FIX['Pos']], r[FIX['Org']], r[FIX['Age']], r[FIX['Level']],
-                int(r[FIX['ETA']]) if r[FIX['ETA']] else None] for i, r in enumerate(FD) if r[FIX['BA']]])
-PROS = [[a, None if b is None or pd.isna(b) else int(b)] + c for a, b, *c in PROS]
-print('BA prospects:', len(PROS), 'without MLBAM:', sum(p[1] is None for p in PROS))
+# BA Top 100 (pasted by Matt Nov 30, 2026: raw/ba_top100_2026-11-30.txt). IDs/ages: Scoresheet 2026 list (age+1), else MLB Stats API birthdates (raw/ba_lookup.txt)
+BAL = open(f'{RAW}/ba_top100_2026-11-30.txt', encoding='utf-8').read().split('\n')
+BA = [[int(m.group(1)), m.group(2).strip(), BAL[i + 1].strip(), BAL[i + 2].strip()] for i, l in enumerate(BAL) if (m := re.match(r'^(\d+)\. (.+)$', l.strip()))]
+LK = {l.split('|')[0]: (int(l.split('|')[1]), l.split('|')[2]) for l in open(f'{RAW}/ba_lookup.txt', encoding='utf-8').read().strip().split('\n')}
+t26 = pd.read_csv(f'{RAW}/bl26.tsv', sep='\t').dropna(subset=['MLBAM']); t26['k'] = (t26.firstName.fillna('') + t26.lastName.fillna('')).map(norm)
+K26 = {}
+for r in t26.itertuples(): K26.setdefault(r.k, []).append((int(r.MLBAM), None if pd.isna(r.age) else int(r.age) + 1))
+ORG = {'Milwaukee Brewers': 'MIL', 'Boston Red Sox': 'BOS', 'Athletics': 'ATH', 'Los Angeles Dodgers': 'LAD', 'Tampa Bay Rays': 'TBR', 'Seattle Mariners': 'SEA',
+       'Chicago White Sox': 'CHW', 'Pittsburgh Pirates': 'PIT', 'Minnesota Twins': 'MIN', 'Texas Rangers': 'TEX', 'San Diego Padres': 'SDP', 'Washington Nationals': 'WSN',
+       'New York Yankees': 'NYY', 'Detroit Tigers': 'DET', 'San Francisco Giants': 'SFG', 'Cleveland Guardians': 'CLE', 'Atlanta Braves': 'ATL', 'St. Louis Cardinals': 'STL',
+       'Chicago Cubs': 'CHC', 'Los Angeles Angels': 'LAA', 'Miami Marlins': 'MIA', 'Kansas City Royals': 'KCR', 'Baltimore Orioles': 'BAL', 'Cincinnati Reds': 'CIN',
+       'Philadelphia Phillies': 'PHI', 'Toronto Blue Jays': 'TOR', 'Colorado Rockies': 'COL', 'Arizona Diamondbacks': 'ARI', 'New York Mets': 'NYM', 'Houston Astros': 'HOU'}
+def age27(bd):
+    d = datetime.date.fromisoformat(bd); ref = datetime.date(2027, 6, 30)
+    return ref.year - d.year - ((ref.month, ref.day) < (d.month, d.day))
+PROS = []
+for rk, nm, org, pos in BA:
+    if nm in LK: mid, ag = LK[nm][0], age27(LK[nm][1])
+    else:
+        c = K26.get(norm(nm), []); ids_ = sorted(set(x[0] for x in c)); mid = ids_[0] if len(ids_) == 1 else None; ag = next((x[1] for x in c if x[1]), None)
+    PROS.append([rk, mid, nm, pos.replace(' / ', '/'), ORG.get(org, org), ag])
+assert len(PROS) == 100
+print('BA prospects:', len(PROS), 'without MLBAM:', sum(p[1] is None for p in PROS), 'without age:', [p[2] for p in PROS if p[5] is None])
 open(f'{OUT}/data.js', 'w', encoding='utf-8').write(
     f'// BL Mock Draft data, built {BUILT}\nwindow.MD={{LG:[.3200,.4098],SH:[{SH_OBP:.4f},{SH_SLG:.4f}],\n'
     'H:' + json.dumps(HDATA, ensure_ascii=False, separators=(',', ':')) + ',\nHP:' + json.dumps(HPROJ, separators=(',', ':')) +
@@ -424,7 +440,7 @@ function hitters(){
  const best=[...BY.values()].map(a=>a.slice().sort((x,y)=>y.vorp-x.vorp)[0]);
  return {L,BY,best,rep};}
 function pitchers(){return MD.P.map(p=>({id:p[0],name:p[1],team:p[2],age:p[3],role:p[4],ip:p[5],era:p[6],ra9:p[7],r600:p[8],avg:p[9],drafted:isDrafted(p[0],p[1])}))}
-function prospects(){return MD.X.map(x=>({ba:x[0],id:x[1],name:x[2],pos:x[3],org:x[4],age:x[5],lvl:x[6],eta:x[7],drafted:isDrafted(x[1],x[2])}))}
+function prospects(){return MD.X.map(x=>({ba:x[0],id:x[1],name:x[2],pos:x[3],org:x[4],age:x[5],drafted:isDrafted(x[1],x[2])}))}
 // roster slots: fill C,1B,2B,3B,SS,OF,OF,OF,DH to maximize filled slots, then total VORP (so a SS/2B shifts to SS when a 2B-only player arrives)
 const SLOTS=['C','1B','2B','3B','SS','OF','OF','OF','DH'];
 function assign(players,BY){ // players: hitter ids in pick order
@@ -474,7 +490,7 @@ def page(fname, title, h1, sub, body, js, foot):
 DASHJS = r'''document.getElementById('pm').value=PM;document.getElementById('pm').addEventListener('change',e=>{setPM(e.target.value);redraw()});
 const HCOLS=[['','',l=>STAR(l.id)],['Player','l nm',l=>l.name],['Pos','l',l=>l.pos],['Team','l',l=>l.team],['Age','',l=>l.age],['VORP','',l=>fmtV(l.vorp)],['WAR','',l=>f1(l.war)]];
 const PCOLS=[['','',p=>STAR(p.id)],['Player','l nm',p=>p.name],['Team','l',p=>p.team],['Age','',p=>p.age],['IP','',p=>p.ip],['ERA','',p=>f2(p.era)],['Avg RA9','',p=>f2(p.avg)]];
-const XCOLS=[['BA','',x=>x.ba],['','',x=>STAR(x.id)],['Player','l nm',x=>x.name],['Pos','l',x=>x.pos],['Org','l',x=>x.org],['Age','',x=>x.age],['Lvl','l',x=>x.lvl||''],['ETA','',x=>x.eta||'']];
+const XCOLS=[['BA','',x=>x.ba],['','',x=>STAR(x.id)],['Player','l nm',x=>x.name],['Pos','l',x=>x.pos],['Org','l',x=>x.org],['Age','',x=>x.age]];
 const card=(t,cols,rows,cls='')=>`<div class="card ${cls}"><h3>${t}</h3><table><thead><tr>${cols.map(c=>`<th class="${c[1]}">${c[0]}</th>`).join('')}</tr></thead><tbody>`+
  (rows.length?rows.map(r=>`<tr class="${FL.has(r.id)?'flag':''}">`+cols.map(c=>`<td class="${c[1]}">${c[2](r)}</td>`).join('')+'</tr>').join(''):`<tr><td class="l empty" colspan="${cols.length}">none available</td></tr>`)+'</tbody></table></div>';
 function myPicks(){const out=[];for(let r=1;r<=16;r++)out.push((r-1)*NT+(r%2?ME:NT+1-ME));return out}
@@ -508,8 +524,7 @@ dash = page('index.html', 'BL Mock Draft: Dashboard', 'BL Mock Draft: Dashboard'
             'Best available players, drafted counts, and position dropoffs, updated as picks come in. Hitters rank by VORP 20 (one line per player, at his best position); pitchers by Avg RA9-WAR. Click ☆ to flag a player.',
             f'<div class="controls">{PMSEL}<span class="status" id="dstat"></span></div><div class="grid" id="dash"></div>\n'
             '<div class="explain"><b>Hitters</b> use the Hitters page numbers for the selected projections: VORP 20 at the player&rsquo;s best position, and WAR with Steamer playing time. '
-            '<b>Pitchers</b> use the Pitchers page: Avg RA9-WAR (the average of RA9-WAR with playing time and full-workload RA9-WAR). <b>Prospects</b> are Baseball America&rsquo;s latest Top 100 '
-            f'(the top 50, as on bdlight.net&rsquo;s prospect page). <b>Drafted by position</b> counts each drafted hitter once, at his best-VORP position. <b>Dropoffs</b> compare the best available player at each position '
+            '<b>Pitchers</b> use the Pitchers page: Avg RA9-WAR (the average of RA9-WAR with playing time and full-workload RA9-WAR). <b>Prospects</b> are Baseball America&rsquo;s current Top 100 (as of Nov 30, 2026). <b>Drafted by position</b> counts each drafted hitter once, at his best-VORP position. <b>Dropoffs</b> compare the best available player at each position '
             'with the 2nd, 3rd, and 6th best still available (hitters in VORP points, pitchers in Avg RA9-WAR); a big number means the position thins out fast, and the two biggest drops among hitter positions in each column are highlighted. <b>Best available overall</b> mixes hitters and pitchers by WAR with projected playing time: Scoresheet WAR for hitters (at the position where it&rsquo;s highest) and RA9-WAR for pitchers. A player eligible at several positions counts at each. '
             'The snake order puts team 16 at picks 16, 33, 64, 81, 112, 129, 160, 177, and so on.</div>',
             DASHJS, 'Sources: the Hitters and Pitchers pages (Steamer and OOPSY via FanGraphs), Baseball America Top 100.')
