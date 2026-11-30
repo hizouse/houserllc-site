@@ -6,7 +6,7 @@ import pandas as pd
 
 SITE, OUT = sys.argv[1], sys.argv[2]
 RAW = '/home/claude/mock/raw'
-BUILT = 'Nov 28, 2026'
+BUILT = 'Nov 30, 2026'
 norm = lambda s: re.sub(r'[^a-z]', '', unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower())
 
 NAV_TABS = [('index.html', 'Hitters'), ('pitchers.html', 'Pitchers'), ('depth.html', 'Depth Charts'), ('defense.html', 'Defense')]
@@ -67,14 +67,40 @@ for r in D:
     r[IX['Adj OPS']] = round(r[IX['OPS']] + (r[IX['SB adj']] or 0) + (r[IX['Def adj']] or 0), 3)
 print('hitter lines', len(D), stat); print('  no OOPSY:', nooops); print('  not in fresh pull (Nov Steamer kept):', oldlist)
 
-C[IX['OBP']]['t'] = 'OBP: average of Steamer600 and OOPSY (OOPSY moved to Steamer\'s league level)'
-C[IX['SLG']]['t'] = 'SLG: average of Steamer600 and OOPSY (OOPSY moved to Steamer\'s league level)'
-C[IX['OPS']]['t'] = 'OBP + SLG (50/50 Steamer600 and OOPSY)'
+C[IX['OBP']]['t'] = 'OBP: average of Steamer and OOPSY (OOPSY moved to Steamer\'s league level)'
+C[IX['SLG']]['t'] = 'SLG: average of Steamer and OOPSY (OOPSY moved to Steamer\'s league level)'
+C[IX['OPS']]['t'] = 'OBP + SLG (50/50 Steamer and OOPSY)'
 C[IX['VORP 20']]['t'] = 'Adj OPS minus the Adj OPS of the 21st-ranked line at this position (61st for OF; DH uses 1B)'
 C[IX['Adj OPS']]['t'] = 'OPS + stolen-base value + defense (range/error or catcher), all in OPS points'
 SI = IX['Other Pos'] + 1
 C.insert(SI, {'n': 'Status', 'f': 'txt', 't': 'Available / Drafted (BL Mock Draft)', 'd': 'asc', 'g': False})
 for r in D: r.insert(SI, '')
+# ---- Scoresheet WAR (hitters). Runs from Scoresheet's own run environment (2,700 team-seasons of 20+ team BLs, 2022-26):
+# team runs/game = 14.7 x OBP + 10.4 x SLG, so a hitter's runs = (14.7 dOBP + 10.4 dSLG) x PA / 38 (team PA per game).
+# SB adj and Def adj are already in OPS points (split evenly between OBP and SLG): runs = 12.55 x adj x PA / 38.
+LG_OBP, LG_SLG, TPG, RPW, REPL = .3200, .4098, 38.0, 9.4, 20.0   # Steamer PA-weighted league; RPW from Pythagenpat at 4.36 R/G
+PAT = open(f'{RAW}/pa.txt').read().split('\n', 1)[1].split()
+PA = dict(tuple(map(int, t.split(','))) for t in PAT)
+IX = {c['n']: i for i, c in enumerate(C)}
+W = pd.DataFrame({'pos': [r[IX['Pos']] for r in D], 'adj': [r[IX['Adj OPS']] for r in D],
+                  'bat': [600 / TPG * (14.7 * (r[IX['OBP']] - LG_OBP) + 10.4 * (r[IX['SLG']] - LG_SLG)) for r in D],
+                  'sb': [600 / TPG * 12.55 * (r[IX['SB adj']] or 0) for r in D], 'df': [600 / TPG * 12.55 * (r[IX['Def adj']] or 0) for r in D],
+                  'pa': [PA.get(p) for p in HPIN]})
+W['off'] = W.bat + W.sb
+# positional adjustment: average offense of the starter pool (top 24 lines at each position by Adj OPS, top 72 OF) minus that position's
+pool = {p: W[W.pos == p].nlargest(72 if p == 'OF' else 24, 'adj') for p in ['C', '1B', '2B', '3B', 'SS', 'OF']}
+ALLM = pd.concat(pool.values()).off.mean()
+PADJ = {p: ALLM - pool[p].off.mean() for p in pool}; PADJ['DH'] = PADJ['1B']
+W['w600'] = (W.off + W.df + W.pos.map(PADJ) + REPL) / RPW
+W['war'] = W.w600 * W.pa / 600
+print('positional adj (runs/600):', {k: round(v, 1) for k, v in PADJ.items()}, 'missing PA:', int(W.pa.isna().sum()))
+PI_ = IX['Status'] + 1
+C.insert(PI_, {'n': 'PA', 'f': 'int', 't': 'Steamer projected 2027 PA (FanGraphs playing time; OOPSY uses the same)', 'd': 'desc', 'g': True})
+for r, v in zip(D, W.pa): r.insert(PI_, None if pd.isna(v) else int(v))
+IX = {c['n']: i for i, c in enumerate(C)}; WI = IX['VORP 20'] + 1
+C.insert(WI, {'n': 'WAR', 'f': 'f1', 't': 'Scoresheet WAR with Steamer playing time: batting, stolen-base, and defense runs from Scoresheet run values, plus a positional adjustment and replacement level (see below)', 'd': 'desc', 'g': True})
+C.insert(WI + 1, {'n': 'WAR/600', 'f': 'f1', 't': 'Scoresheet WAR per 600 PA (rate version, no playing-time effect)', 'd': 'desc', 'g': False})
+for r, a, b in zip(D, W.war, W.w600): r[WI:WI] = [None if pd.isna(a) else round(float(a), 2), round(float(b), 2)]
 print('hitter lines without an MLBAM id (status can\'t be matched):', sum(p is None for p in HPIN))
 h = h[:md.start(1)] + json.dumps(D, ensure_ascii=False, separators=(',', ':')) + h[md.end(1):]
 C2, mc = grab(h, 'C')
@@ -85,7 +111,7 @@ h = rep(h, '<title>Scoresheet 2027 Rankings</title>', '<title>BL Mock Draft: Hit
 h = rep(h, '<p class="sub">Hitters projected for 1.0+ WAR by Steamer600 · one line per eligible position · 651 lines</p>\n'
            '<p class="sub">OBP/SLG/OPS are a 50/50 blend of Steamer600 and BDL projections. Defensive ranges and errors are projected by Claude. See below for more details.</p>',
         f'<p class="sub">Hitters projected for 1.0+ WAR by Steamer600 · one line per eligible position · {len(D)} lines</p>\n'
-        '<p class="sub">OBP/SLG/OPS are a 50/50 blend of Steamer600 and OOPSY projections. Defensive ranges and errors are projected by Claude. See below for more details.</p>')
+        '<p class="sub">OBP/SLG/OPS are a 50/50 blend of Steamer and OOPSY projections. Defensive ranges and errors are projected by Claude. See below for more details.</p>')
 h = rep(h, '<h1>Scoresheet 2027 Hitter Rankings</h1>', '<h1>BL Mock Draft: Hitter Rankings</h1>')
 h = rep(h, '<label>League <select id="mlb"><option value="MLB">MLB</option><option value="AL">AL</option><option value="NL">NL</option></select></label>', '')
 h = rep(h, '<label>Position <select id="lg">', '<label>Show <select id="st"><option value="">All</option><option value="A">Available</option><option value="D">Drafted</option></select></label>'
@@ -111,17 +137,28 @@ h = rep(h, '<script>const C=', '<script src="mock_draft.js"></script>\n<script>c
 h = rep(h, '</style>', '.wrap{max-height:calc(100vh - 200px)}tr.drafted td{color:var(--muted)!important;text-decoration:line-through}tr.drafted td:nth-child(8){text-decoration:none}</style>')
 # explanation text
 h = rep(h, '<b>Adj OPS</b> = blend OPS (the average of Steamer600 and BDL on the <a href="scoresheet_defense.html">Defense</a> tab) plus a defense adjustment and a stolen-base adjustment, both in OPS terms.',
-        '<b>OBP and SLG</b> average Steamer600 and OOPSY (both FanGraphs, pulled Nov 28). OOPSY projects a lower league level than Steamer '
+        '<b>OBP and SLG</b> average Steamer and OOPSY (both FanGraphs, pulled Nov 28). OOPSY projects a lower league level than Steamer '
         '(about 5 points of OBP and 9 of SLG for regulars), so OOPSY is moved up to Steamer&rsquo;s level first; that leaves the ranking order '
         'to the two systems&rsquo; player-by-player differences and keeps hitters OOPSY doesn&rsquo;t project from being overrated. '
-        'Hitters without an OOPSY line use Steamer600 alone.<br><b>Adj OPS</b> = OPS plus a defense adjustment and a stolen-base adjustment '
+        'Hitters without an OOPSY line use Steamer alone.<br><b>Adj OPS</b> = OPS plus a defense adjustment and a stolen-base adjustment '
         '(both in OPS terms; projected ranges are on the <a href="defense.html">Defense</a> tab).')
 a = h.index('<br>\n<b>OBP weight.</b>'); b = h.index('Replacement levels: <span id="repl">')
-h = h[:a] + '<br>' + h[b:]
+WARTXT = (f'<b>WAR</b> is a Scoresheet version of FanGraphs WAR, using Steamer playing time (the <b>PA</b> column). Runs come from Scoresheet&rsquo;s own sim, measured on '
+        f'2,700 team-seasons of 20+ team BLs (2022&ndash;26): team runs per game rise 14.7 per point of OBP and 10.4 per point of SLG, so OBP counts about 1.4&times; SLG here, '
+        f'unlike Adj OPS. Batting runs compare blended OBP/SLG with the Steamer league average (.320/.410). Stolen-base and defense runs replace FanGraphs&rsquo; baserunning and '
+        f'UZR with the SB adj and Def adj columns (projected Scoresheet range and errors, or catcher arm). The <b>positional adjustment</b> is recalculated for Scoresheet, '
+        f'because FanGraphs&rsquo; values reflect MLB fielding, which Scoresheet&rsquo;s ranges already capture: it is how far each position&rsquo;s starter pool '
+        f'(top 24 lines at each position by Adj OPS, top 72 in the OF) falls short of the overall starter average on offense, in runs per 600 PA: '
+        + ', '.join(f'{p} {v:+.1f}'.replace('-', '&minus;') for p, v in PADJ.items() if p != 'DH') + f' (DH uses 1B, as VORP does; FanGraphs uses C +12.5, SS +7.5, 2B/3B/CF +2.5, LF/RF &minus;7.5, '
+        f'1B &minus;12.5, DH &minus;17.5). Replacement level is FanGraphs&rsquo; 20 runs per 600 PA below average, and {RPW} runs = 1 win (Scoresheet&rsquo;s 4.36 runs per team-game). '
+        f'<b>WAR/600</b> is the same thing per 600 PA. Compared with VORP, WAR/600 ranks players almost the same way; it moves high-OBP hitters up (the 1.4 OBP weight) '
+        f'and outfielders down a little (VORP&rsquo;s OF baseline is the 61st outfielder, deeper than the average-starter baseline). Most of the difference in WAR comes from '
+        f'playing time, which drops prospects and part-timers.<br>')
+h = h[:a] + '<br>' + WARTXT + h[b:]
 f0 = h.index('<footer>'); f1 = h.index('<p class="credit">')
 h = h[:f0] + ('<footer>Click a header to sort; click again to reverse. Sources: Steamer600 and OOPSY 2027 projections (FanGraphs, Nov 28), '
               'FanGraphs fielding and catcher data 2024&ndash;26, Scoresheet player files and 2022&ndash;26 league results; range, error, and catcher '
-              f'models fitted to Scoresheet\'s published 2026 ratings. Stolen bases are Steamer600 from the Nov 18 build. Built {BUILT}.') + h[f1:]
+              f'models fitted to Scoresheet\'s published 2026 ratings. Stolen bases are Steamer600 from the Nov 18 build; PA are Steamer (Nov 30). Built {BUILT}.') + h[f1:]
 assert 'BDL' not in h and 'id="mlb"' not in h, [m.start() for m in re.finditer('BDL', h)][:5]
 open(f'{OUT}/index.html', 'w', encoding='utf-8').write(h)
 
@@ -213,7 +250,7 @@ a = fh.index('<div class="explain">'); b = fh.index('<footer>')
 nO = int((~X.oops).sum())
 fh = fh[:a] + (
     '<div class="explain"><b>BL Mock Draft.</b> Scoresheet&rsquo;s offseason mock league drafts 16 rounds. <b>Available</b> = not yet drafted; '
-    'drafted players show the drafting owner and pick as picks come in, and Matt&rsquo;s team (pick 16) is shaded green. <b>Age</b> filters use 2027 season age.<br>'
+    'drafted players show the drafting owner and pick as picks come in, and Matt&rsquo;s team is shaded green (snake draft from slot 16: picks 16, 33, 64, 81, 112, 129, 160, 177, ...). <b>Age</b> filters use 2027 season age.<br>'
     '<b>Projections.</b> Every column is a 50/50 average of Steamer and OOPSY (FanGraphs, pulled Nov 28). The two systems use the same FanGraphs '
     'playing time, so IP is nearly always identical. <b>600 RA9-WAR</b> is a full-workload value: <b>200 IP for starters and 65 for relievers</b>, '
     'the same workloads Steamer600 uses. OOPSY has no Steamer600 equivalent, so its RA9-WAR per inning is scaled to the pitcher&rsquo;s workload '
@@ -260,6 +297,7 @@ window.MOCK_ORDER = ["Eric Sutz", "Peter Antoni", "Jeff Erickson", "Michael Voge
   "Martin Pigg/Mark Haupt", "Doug Carter", "Andy Cleary", "Matt Houser/Andrew Guagenti/Stephen Shelby", "John Mayne/Nate Stephens",
   "Valentino Ganacias", "Kraig Smith", "Bill Sanders", "Nathan Marcou", "Max Fawcett", "Ben Zalmen", "Hunter Taylor"];
 window.MOCK_ME = 16;
+window.MOCK_SNAKE = true;   // pick 16 = overall 16, 33, 64, 81, 112, 129, 160, 177, 208, 225, 256, 273, 304, 321, 352, 369
 // picks: {mlbam, name, to: draft slot (1-24), rd, pk}
 window.MOCK_DRAFT = [];
 '''
