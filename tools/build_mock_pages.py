@@ -513,7 +513,10 @@ ROSJS = r'''function teamCard(t,H,PI,X){const R=teamRoster(t,H,PI,X);
  const row=(slot,name,id,age,v,w,rng,pk,cls='')=>`<tr class="${cls}${FL.has(id)?' flag':''}"><td class="l big">${slot}</td><td class="l nm">${id!=null?STAR(id):''}${name}</td><td>${age??''}</td><td>${v}</td><td>${w}</td><td>${rng==null?'':f2(rng)}</td><td class="l">${pk}</td></tr>`;
  let rows=R.slot.map(s=>s.line?row(s.slot,s.line.name,s.line.id,s.line.age,fmtV(s.line.vorp),f1(s.line.war),s.line.rng,PICKTXT(s.pick)):row(s.slot,'<span class="empty">&mdash;</span>',null,'','','',null,'')).join('');
  rows+=R.extra.map(e=>row('Ex '+e.line.pos,e.line.name,e.line.id,e.line.age,fmtV(e.line.vorp),f1(e.line.war),e.line.rng,PICKTXT(e.pick))).join('');
- rows+=R.pit.map(e=>row(e.p.role,e.p.name,e.p.id,e.p.age,'',f2(e.p.avg),null,PICKTXT(e.pick))).join('');
+ const sps=R.pit.filter(e=>e.p.role==='SP'),rps=R.pit.filter(e=>e.p.role==='RP');
+ const prow=(lab,e)=>e?row(lab,e.p.name,e.p.id,e.p.age,'',f2(e.p.avg),null,PICKTXT(e.pick)):row(lab,'<span class="empty">&mdash;</span>',null,'','','',null,'');
+ rows+=[0,1,2,3,4].map(i=>prow('SP',sps[i])).join('')+prow('RP',rps[0]);
+ rows+=sps.slice(5).map(e=>prow('Ex SP',e)).join('')+rps.slice(1).map(e=>prow('Ex RP',e)).join('');
  rows+=R.other.map(e=>row(e.x?e.x.pos:'?',e.x?e.x.name:(e.pick.name||e.pick.mlbam),e.pick.mlbam,e.x?e.x.age:'','','',null,PICKTXT(e.pick))).join('');
  return `<div class="card${t===ME?' wide':''}"><h3>${t}. ${OWN(t)} <span class="sub">· ${R.picks.length} pick${R.picks.length===1?'':'s'}</span></h3><table><thead><tr><th class="l">Slot</th><th class="l">Player</th><th>Age</th><th>VORP</th><th>WAR</th><th>Rng</th><th class="l">Pick</th></tr></thead><tbody>${rows}</tbody></table></div>`}
 function redraw(){const H=hitters(),PI=pitchers(),X=prospects();const order=[ME].concat(Array.from({length:NT},(_, i)=>i+1).filter(t=>t!==ME));
@@ -525,7 +528,7 @@ ros = page('rosters.html', 'BL Mock Draft: Rosters', 'BL Mock Draft: Rosters',
            f'<div class="controls">{PMSEL}</div><div class="grid" id="teams"></div>\n'
            '<div class="explain"><b>Slots.</b> Each team&rsquo;s hitters are placed to fill as many of C, 1B, 2B, 3B, SS, OF, OF, OF, and DH as possible, then to maximize total VORP 20, '
            'so a multi-position player starts at the position where his VORP is highest and moves when a later pick fits only that spot (a SS/2B in the 2B slot shifts to SS when the team drafts a 2B-only player). '
-           'Anyone can fill DH; DH value is the player&rsquo;s OPS and stolen-base value against the 1B replacement level, as on the Hitters page. Hitters who don&rsquo;t fit a slot are listed as extras (Ex) at their best position. '
+           'Anyone can fill DH; DH value is the player&rsquo;s OPS and stolen-base value against the 1B replacement level, as on the Hitters page. Hitters who don&rsquo;t fit a slot are listed as extras (Ex) at their best position. Pitchers fill five SP lines and one RP line in order of Avg RA9-WAR; any others are listed as extras. '
            '<b>VORP</b> and <b>Rng</b> are for the slot shown. <b>WAR</b> is Scoresheet WAR for hitters and Avg RA9-WAR for pitchers. <b>Pick</b> is round.pick (overall), snake order.</div>',
            ROSJS, 'Sources: the Hitters and Pitchers pages; picks from the BL Mock Draft.')
 open(f'{OUT}/rosters.html', 'w', encoding='utf-8').write(ros)
