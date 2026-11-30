@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BL Mock Draft: Rosters</title><style>
+:root{--bg:#fbfaf7;--fg:#1d2433;--muted:#6b7280;--line:#e5e2da;--head:#1f3864;--headfg:#fff;--good:#1a7f4b;--bad:#b42318;--row:#f3f1eb}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--fg:#e8e6e1;--muted:#9aa0a8;--line:#2b3038;--head:#2c4a7c;--headfg:#fff;--good:#5cc98f;--bad:#f28b82;--row:#1b1f26}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1400px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.6rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 16px}
+.explain{border-left:3px solid var(--head);padding:4px 12px;margin:0 0 16px;font-size:.92rem}
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:.92rem}
+input[type=search]{padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--fg);min-width:200px}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--head);color:var(--headfg);font-weight:600;font-size:.8rem;padding:8px 8px;text-align:right;cursor:pointer;user-select:none;white-space:nowrap}
+th.l,td.l{text-align:left}
+th[aria-sort=ascending]::after{content:" ▲"}
+th[aria-sort=descending]::after{content:" ▼"}
+td{padding:6px 8px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+tbody tr:nth-child(even){background:var(--row)}
+.pos{color:var(--good);font-weight:600}.neg{color:var(--bad);font-weight:600}
+.small td{opacity:.6}
+footer{color:var(--muted);font-size:.82rem;margin-top:16px}
+nav{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:0 0 18px;border-bottom:1px solid var(--line)}
+nav .lvl{font-size:.75rem;font-weight:700;letter-spacing:.06em;color:var(--muted);padding:8px 2px 8px 10px}
+nav .lvl:first-child{padding-left:0}
+nav a.jump{margin-left:auto;font-weight:600;color:var(--fg)}
+nav a{padding:8px 12px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px;font-size:.92rem}
+nav a:hover{color:var(--fg)} nav a.on{color:var(--fg);border-bottom-color:var(--head);font-weight:600}
+th.grp{border-left:2px solid rgba(255,255,255,.35)} td.grp{border-left:2px solid var(--line)}
+.dense th,.dense td{padding-left:6px;padding-right:6px;font-size:.84rem}
+th{white-space:normal;min-width:56px}
+a.def{display:inline-block;margin-left:3px;width:14px;height:14px;line-height:14px;border-radius:50%;background:rgba(255,255,255,.25);color:#fff;font-size:10px;text-align:center;text-decoration:none;vertical-align:1px}
+a.def:hover{background:rgba(255,255,255,.5)}
+.explain a{color:inherit}
+.credit{margin-top:10px;font-style:italic}
+.credit a{color:inherit}
+.custom{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px;font-size:.92rem;padding:8px 10px;border:1px dashed var(--line);border-radius:8px}
+.custom input{width:56px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--fg)}
+.wrap{max-height:calc(100vh - 24px);overflow:auto;position:relative}
+#t thead th{position:sticky;top:0;z-index:2}
+#t th:nth-child(1),#t td:nth-child(1){position:sticky;left:0;width:48px;min-width:48px;max-width:48px;z-index:1}
+#t th:nth-child(2),#t td:nth-child(2){position:sticky;left:48px;min-width:150px;z-index:1;box-shadow:inset -1px 0 0 var(--line)}
+#t thead th:nth-child(1),#t thead th:nth-child(2){z-index:3}
+#t td:nth-child(1),#t td:nth-child(2){background:var(--bg)}
+#t tbody tr:nth-child(even) td:nth-child(1),#t tbody tr:nth-child(even) td:nth-child(2){background:var(--row)}
+.small td:nth-child(1),.small td:nth-child(2){opacity:1;color:var(--muted)}
+.controls select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--fg)}
+.custom button{padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--fg);cursor:pointer}:root{--protbg:#e4e4e4;--minebg:#d6f0d6;--mineprot:#a9dbb0;--minebd:#2e8b57}@media (prefers-color-scheme:dark){:root{--protbg:#383b40;--minebg:#1e3a27;--mineprot:#2c5a3a;--minebd:#5cc98f}}.subnav{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:-10px 0 18px}.subnav .lvl{font-size:.72rem;font-weight:700;letter-spacing:.06em;color:var(--muted);padding:6px 6px 6px 0}.subnav a{padding:4px 12px;border:1px solid var(--line);border-radius:999px;color:var(--muted);text-decoration:none;font-size:.86rem}.subnav a:hover{color:var(--fg)}.subnav a.on{background:var(--head);border-color:var(--head);color:#fff;font-weight:600}tr.prot td{background:var(--protbg)!important}tr.mine td{background:var(--minebg)!important}tr.mine.mp td{background:var(--mineprot)!important}tr.drafted td{color:var(--muted)!important;text-decoration:line-through}tr.drafted td:nth-child(4){text-decoration:none}.key{display:inline-flex;gap:12px;flex-wrap:wrap;font-size:.84rem;color:var(--muted)}.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c);border:1px solid var(--line)}#t th:nth-child(1),#t td:nth-child(1){position:sticky;left:0;width:44px;min-width:44px;z-index:1;background:var(--bg)}#t th:nth-child(2),#t td:nth-child(2){position:sticky;left:44px;min-width:170px;z-index:1;text-align:left;box-shadow:inset -1px 0 0 var(--line);background:var(--bg)}#t thead th:nth-child(1),#t thead th:nth-child(2){z-index:3;background:var(--head)}#t tbody tr:nth-child(even) td:nth-child(1),#t tbody tr:nth-child(even) td:nth-child(2){background:var(--row)}#t td:nth-child(5){font-size:.78rem}.wrap+.explain{margin-top:18px}/*ftlook*/#t tbody tr:nth-child(even){background:none}#t tbody tr td,#t tbody tr:nth-child(even) td,#t tbody tr:nth-child(even) td:nth-child(1),#t tbody tr:nth-child(even) td:nth-child(2),#t tbody tr:nth-child(even) td:nth-child(3){background:#fff}@media (prefers-color-scheme:dark){#t tbody tr td,#t tbody tr:nth-child(even) td,#t tbody tr:nth-child(even) td:nth-child(1),#t tbody tr:nth-child(even) td:nth-child(2),#t tbody tr:nth-child(even) td:nth-child(3){background:var(--bg)}}tr.prot td{background:#cbcbcb!important}@media (prefers-color-scheme:dark){tr.prot td{background:#4a4e55!important}}.wrap{max-height:calc(100vh - 200px)}/*ftsticky*/#t tbody tr td:nth-child(1),#t tbody tr td:nth-child(2),#t tbody tr td:nth-child(3){background:#fff}@media (prefers-color-scheme:dark){#t tbody tr td:nth-child(1),#t tbody tr td:nth-child(2),#t tbody tr td:nth-child(3){background:var(--bg)}}.fl{cursor:pointer;color:var(--muted);margin-right:4px;font-size:.95em}.fl.on{color:#d4a017}tr.flag td{background:#fff6d6}@media (prefers-color-scheme:dark){tr.flag td{background:#3a3417}}#flbtn{font:inherit;font-size:.85rem;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:none;color:var(--fg);cursor:pointer}#flnote{font-size:.8rem;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px;margin:12px 0}.card{border:1px solid var(--line);border-radius:8px;padding:8px 10px 10px;background:var(--bg);overflow-x:auto}.card.wide{grid-column:1/-1}.card h3{font-size:.9rem;margin:2px 0 6px}.card table{width:100%;border-collapse:collapse;font-size:.8rem}.card th{background:none;color:var(--muted);font-weight:600;text-align:right;padding:2px 4px;border-bottom:1px solid var(--line);position:static;white-space:nowrap}.card td{padding:2px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}.card .l{text-align:left}.card tr.mine td{background:var(--minebg)}.card tr.flag td{background:#fff6d6}.card td.nm{max-width:132px;overflow:hidden;text-overflow:ellipsis}.card td.empty{color:var(--muted)}.big{font-weight:700}.gap{color:var(--bad);font-weight:600}.status{font-size:.9rem;margin:4px 0 0}@media (prefers-color-scheme:dark){.card tr.flag td{background:#3a3417}}</style></head>
+<body><main>
+<nav><span class="lvl">BL MOCK DRAFT</span><a href="index.html">Dashboard</a><a href="hitters.html">Hitters</a><a href="pitchers.html">Pitchers</a><a href="rosters.html" class="on">Rosters</a><a href="depth.html">Depth Charts</a><a href="defense.html">Defense</a></nav>
+<h1>BL Mock Draft: Rosters</h1><p class="sub">All 24 mock-draft rosters, team 16 first, with hitters in Scoresheet lineup order (C, 1B, 2B, 3B, SS, three OF, DH) and the draft pick on the right.</p>
+<div class="controls"><label>Projections <select id="pm"><option value="B">50/50 blend</option><option value="S">Steamer</option><option value="O">OOPSY</option></select></label></div><div class="grid" id="teams"></div>
+<div class="explain"><b>Slots.</b> Each team&rsquo;s hitters are placed to fill as many of C, 1B, 2B, 3B, SS, OF, OF, OF, and DH as possible, then to maximize total VORP 20, so a multi-position player starts at the position where his VORP is highest and moves when a later pick fits only that spot (a SS/2B in the 2B slot shifts to SS when the team drafts a 2B-only player). Anyone can fill DH; DH value is the player&rsquo;s OPS and stolen-base value against the 1B replacement level, as on the Hitters page. Hitters who don&rsquo;t fit a slot are listed as extras (Ex) at their best position. <b>VORP</b> and <b>Rng</b> are for the slot shown. <b>WAR</b> is Scoresheet WAR for hitters and Avg RA9-WAR for pitchers. <b>Pick</b> is round.pick (overall), snake order.</div>
+<footer>Sources: the Hitters and Pitchers pages; picks from the BL Mock Draft. Ages are 2027 season ages (age on June 30, 2027). Built Nov 30, 2026.<p class="credit">Built with help from Claude (Anthropic).</p></footer>
+<script src="mock_draft.js"></script><script src="data.js"></script><script src="mock_calc.js"></script>
+<script>function teamCard(t,H,PI,X){const R=teamRoster(t,H,PI,X);
+ const row=(slot,name,id,age,v,w,rng,pk,cls='')=>`<tr class="${cls}${FL.has(id)?' flag':''}"><td class="l big">${slot}</td><td class="l nm">${id!=null?STAR(id):''}${name}</td><td>${age??''}</td><td>${v}</td><td>${w}</td><td>${rng==null?'':f2(rng)}</td><td class="l">${pk}</td></tr>`;
+ let rows=R.slot.map(s=>s.line?row(s.slot,s.line.name,s.line.id,s.line.age,fmtV(s.line.vorp),f1(s.line.war),s.line.rng,PICKTXT(s.pick)):row(s.slot,'<span class="empty">&mdash;</span>',null,'','','',null,'')).join('');
+ rows+=R.extra.map(e=>row('Ex '+e.line.pos,e.line.name,e.line.id,e.line.age,fmtV(e.line.vorp),f1(e.line.war),e.line.rng,PICKTXT(e.pick))).join('');
+ rows+=R.pit.map(e=>row(e.p.role,e.p.name,e.p.id,e.p.age,'',f2(e.p.avg),null,PICKTXT(e.pick))).join('');
+ rows+=R.other.map(e=>row(e.x?e.x.pos:'?',e.x?e.x.name:(e.pick.name||e.pick.mlbam),e.pick.mlbam,e.x?e.x.age:'','','',null,PICKTXT(e.pick))).join('');
+ return `<div class="card${t===ME?' wide':''}"><h3>${t}. ${OWN(t)} <span class="sub">· ${R.picks.length} pick${R.picks.length===1?'':'s'}</span></h3><table><thead><tr><th class="l">Slot</th><th class="l">Player</th><th>Age</th><th>VORP</th><th>WAR</th><th>Rng</th><th class="l">Pick</th></tr></thead><tbody>${rows}</tbody></table></div>`}
+function redraw(){const H=hitters(),PI=pitchers(),X=prospects();const order=[ME].concat(Array.from({length:NT},(_, i)=>i+1).filter(t=>t!==ME));
+ document.getElementById('teams').innerHTML=order.map(t=>teamCard(t,H,PI,X)).join('');}
+document.getElementById('pm').value=PM;document.getElementById('pm').addEventListener('change',e=>{setPM(e.target.value);redraw()});
+window.redraw=redraw;redraw();</script></main></body></html>
