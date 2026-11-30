@@ -42,7 +42,7 @@ ph = open(f'{SITE}/projections_h.html', encoding='utf-8').read()
 PC, _ = grab(ph, 'C'); PD, _ = grab(ph, 'D'); PIX = {c['n']: i for i, c in enumerate(PC)}
 oldst = {(r[PIX['Player']], r[PIX['Team']] or ''): (r[PIX['Stmr OBP']], r[PIX['Stmr SLG']]) for r in PD}
 
-stat = {'both': 0, 'steamer only': 0, 'old steamer': 0}; nooops = []; oldlist = []; HPIN = []
+stat = {'both': 0, 'steamer only': 0, 'old steamer': 0}; nooops = []; oldlist = []; HPIN = []; HPROJ = []
 for r in D:
     nm = r[IX['Player']].split(' ', 1)[1]; tm = r[IX['Team']] or ''
     c = bat[bat.k == norm(nm)]
@@ -54,13 +54,14 @@ for r in D:
             c = byid.loc[[int(cand.mlbam.iloc[0])]].reset_index()
     if len(c):
         x = c.iloc[0]; so, ss = float(x.sOBP), float(x.sSLG); HPIN.append(int(x.mlbam))
+        HPROJ.append([round(so, 3), round(ss, 3)] + ([round(float(x.oOBP), 3), round(float(x.oSLG), 3)] if pd.notna(x.oOBP) else [None, None]))
         if pd.notna(x.oOBP):
             ob = (so + x.oOBP + SH_OBP) / 2; sl = (ss + x.oSLG + SH_SLG) / 2; stat['both'] += 1
         else:
             ob, sl = so, ss; stat['steamer only'] += 1; nooops.append(nm)
     else:
         so, ss = oldst[(nm, tm)]; ob, sl = so, ss; stat['old steamer'] += 1; oldlist.append(nm)
-        cand = ids[ids.k == norm(nm)]; HPIN.append(int(cand.mlbam.iloc[0]) if len(cand) == 1 else None)
+        cand = ids[ids.k == norm(nm)]; HPIN.append(int(cand.mlbam.iloc[0]) if len(cand) == 1 else None); HPROJ.append([so, ss, None, None])
     ob, sl = round(ob, 3), round(sl, 3)
     r[IX['OBP']], r[IX['SLG']], r[IX['OPS']] = ob, sl, round(ob + sl, 3)
     # Adj OPS / VORP are recomputed by the page script; keep the stored values consistent anyway
@@ -145,11 +146,11 @@ h = rep(h, '<b>Adj OPS</b> = blend OPS (the average of Steamer600 and BDL on the
 a = h.index('<br>\n<b>OBP weight.</b>'); b = h.index('Replacement levels: <span id="repl">')
 WARTXT = (f'<b>WAR</b> is a Scoresheet version of FanGraphs WAR, using Steamer playing time (the <b>PA</b> column). Runs come from Scoresheet&rsquo;s own sim, measured on '
         f'2,700 team-seasons of 20+ team BLs (2022&ndash;26): team runs per game rise 14.7 per point of OBP and 10.4 per point of SLG, so OBP counts about 1.4&times; SLG here, '
-        f'unlike Adj OPS. Batting runs compare blended OBP/SLG with the Steamer league average (.320/.410). Stolen-base and defense runs replace FanGraphs&rsquo; baserunning and '
-        f'UZR with the SB adj and Def adj columns (projected Scoresheet range and errors, or catcher arm). The <b>positional adjustment</b> is recalculated for Scoresheet, '
+        f'unlike Adj OPS. Batting runs compare OBP/SLG with the Steamer league average (.320/.410; for OOPSY alone, OOPSY&rsquo;s own level, 5 and 9 points lower). Stolen-base and defense runs replace FanGraphs&rsquo; baserunning and '
+        f'Statcast fielding runs (OAA-based, which FanGraphs adopted in place of UZR) with the SB adj and Def adj columns (projected Scoresheet range and errors, or catcher arm). The <b>positional adjustment</b> is recalculated for Scoresheet, '
         f'because FanGraphs&rsquo; values reflect MLB fielding, which Scoresheet&rsquo;s ranges already capture: it is how far each position&rsquo;s starter pool '
         f'(top 24 lines at each position by Adj OPS, top 72 in the OF) falls short of the overall starter average on offense, in runs per 600 PA: '
-        + ', '.join(f'{p} {v:+.1f}'.replace('-', '&minus;') for p, v in PADJ.items() if p != 'DH') + f' (DH uses 1B, as VORP does; FanGraphs uses C +12.5, SS +7.5, 2B/3B/CF +2.5, LF/RF &minus;7.5, '
+        + '<span id="padj">' + ', '.join(f'{p} {v:+.1f}'.replace('-', '&minus;') for p, v in PADJ.items() if p != 'DH') + f'</span> with the projections selected above (DH uses 1B, as VORP does; FanGraphs uses C +12.5, SS +7.5, 2B/3B/CF +2.5, LF/RF &minus;7.5, '
         f'1B &minus;12.5, DH &minus;17.5). Replacement level is FanGraphs&rsquo; 20 runs per 600 PA below average, and {RPW} runs = 1 win (Scoresheet&rsquo;s 4.36 runs per team-game). '
         f'<b>WAR/600</b> is the same thing per 600 PA. Compared with VORP, WAR/600 ranks players almost the same way; it moves high-OBP hitters up (the 1.4 OBP weight) '
         f'and outfielders down a little (VORP&rsquo;s OF baseline is the 61st outfielder, deeper than the average-starter baseline). Most of the difference in WAR comes from '
@@ -302,3 +303,66 @@ window.MOCK_SNAKE = true;   // pick 16 = overall 16, 33, 64, 81, 112, 129, 160, 
 window.MOCK_DRAFT = [];
 '''
 open(f'{OUT}/mock_draft.js', 'w', encoding='utf-8').write(MJS)
+
+# ------------------------------------------------------------------ projection switch (hitters) + player flags (both pages)
+FLAGJS = ("const FKEY='mock_flags';let FL=new Set();try{FL=new Set(JSON.parse(localStorage.getItem(FKEY)||'[]'))}catch(e){}"
+          "const saveFL=()=>{try{localStorage.setItem(FKEY,JSON.stringify([...FL]))}catch(e){}};window.addEventListener('hashchange',()=>{if(/flags=/.test(location.hash))location.reload()});"
+          "(()=>{const m=location.hash.match(/flags=([0-9,]+)/);if(m){const ids=m[1].split(',').filter(Boolean).map(Number);let n=0;ids.forEach(i=>{if(!FL.has(i)){FL.add(i);n++}});saveFL();"
+          "history.replaceState(null,'',location.pathname);setTimeout(()=>{const e=document.getElementById('flnote');if(e)e.textContent=`Added ${n} flag${n===1?'':'s'} from the link.`},0)}})();"
+          "const STAR=id=>id==null?'':`<span class=\"fl${FL.has(id)?' on':''}\" data-id=\"${id}\" title=\"Flag this player (saved in this browser)\">${FL.has(id)?'★':'☆'}</span>`;"
+          "function shareFL(){const u=location.origin+location.pathname+'#flags='+[...FL].join(',');const e=document.getElementById('flnote');"
+          "(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{e.textContent=`Link with ${FL.size} flags copied. Send it to your co-owners; opening it adds your flags to theirs.`},"
+          "()=>{e.innerHTML='Copy this link: <input readonly style=\"width:22em\" value=\"'+u+'\">'})}\n")
+FLAGCSS = ('.fl{cursor:pointer;color:var(--muted);margin-right:4px;font-size:.95em}.fl.on{color:#d4a017}'
+           'tr.flag td{background:#fff6d6}@media (prefers-color-scheme:dark){tr.flag td{background:#3a3417}}'
+           '#flbtn{font:inherit;font-size:.85rem;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:none;color:var(--fg);cursor:pointer}'
+           '#flnote{font-size:.8rem;color:var(--muted)}')
+FLAGCTL = '<button id="flbtn" type="button">Share flags</button><span id="flnote"></span>'
+SHOWOPT = '<option value="D">Drafted</option></select></label>'
+SHOWNEW = '<option value="D">Drafted</option><option value="F">Flagged</option></select></label>'
+
+t = open(f'{OUT}/index.html', encoding='utf-8').read()
+t = rep(t, 'const C=', 'const PROJ=' + json.dumps(HPROJ) + f';const SHO={SH_OBP:.4f},SHS={SH_SLG:.4f};\n' + FLAGJS + 'const C=')
+t = rep(t, SHOWOPT, SHOWNEW)
+t = rep(t, '<label>Position <select id="lg">', '<label>Projections <select id="pm"><option value="B">50/50 blend</option><option value="S">Steamer</option><option value="O">OOPSY</option></select></label><label>Position <select id="lg">')
+t = rep(t, '<span id="count"></span>', '<span id="count"></span>' + FLAGCTL)
+t = rep(t, '</style>', FLAGCSS + '</style>')
+t = rep(t, 'left:86px;width:150px;min-width:150px;max-width:150px', 'left:86px;width:168px;min-width:168px;max-width:168px')
+t = rep(t, "(!sv||STD[RIX.get(r)]===sv)", "(!sv||(sv==='F'?FL.has(PIN[RIX.get(r)]):STD[RIX.get(r)]===sv))")
+t = rep(t, "`<tr class=\"${STD[RIX.get(r)]==='D'?(MINE(DR[PIN[RIX.get(r)]])?'mine':'drafted'):''}\">`",
+        "`<tr class=\"${STD[RIX.get(r)]==='D'?(MINE(DR[PIN[RIX.get(r)]])?'mine':'drafted'):''}${FL.has(PIN[RIX.get(r)])?' flag':''}\">`")
+t = rep(t, "${c.f==='txt'?v:fmt(v,c.f)}</td>", "${i===NI?STAR(PIN[RIX.get(r)]):''}${c.f==='txt'?v:fmt(v,c.f)}</td>")
+t = rep(t, "applyW();render();</script>", r"""
+let PM='B';try{const s=localStorage.getItem('mock_pm');if(s==='S'||s==='O')PM=s}catch(e){}
+document.getElementById('pm').value=PM;
+function setProj(){const o=IX['OBP'],sl=IX['SLG'],op=IX['OPS'];
+ B0.forEach((b,i)=>{const p=PROJ[i],hasO=p[2]!=null;let x,y;
+  if(PM==='S'||(PM==='B'&&!hasO)){x=p[0];y=p[1]}else if(PM==='O'){x=hasO?p[2]:p[0]-SHO;y=hasO?p[3]:p[1]-SHS}else{x=(p[0]+p[2]+SHO)/2;y=(p[1]+p[3]+SHS)/2}
+  x=Math.round(x*1000)/1000;y=Math.round(y*1000)/1000;b[o]=x;b[sl]=y;b[op]=Math.round((x+y)*1000)/1000;D[i][o]=x;D[i][sl]=y;});}
+function calcWAR(){const lo=PM==='O'?.3200-SHO:.3200,ls=PM==='O'?.4098-SHS:.4098,a=IX['Adj OPS'],po=IX['Pos'],pa=IX['PA'],w=IX['WAR'],w6=IX['WAR/600'],K=600/38;
+ const off=D.map(r=>K*(14.7*(r[IX['OBP']]-lo)+10.4*(r[IX['SLG']]-ls))+K*12.55*(r[IX['SB adj']]||0));
+ const P={};let all=[];['C','1B','2B','3B','SS','OF'].forEach(p=>{const v=D.map((r,i)=>i).filter(i=>D[i][po]===p).sort((x,y)=>D[y][a]-D[x][a]).slice(0,p==='OF'?72:24).map(i=>off[i]);
+  P[p]=v.reduce((s,x)=>s+x,0)/v.length;all=all.concat(v)});
+ const m=all.reduce((s,x)=>s+x,0)/all.length,PA={};for(const p in P)PA[p]=m-P[p];PA.DH=PA['1B'];
+ D.forEach((r,i)=>{const v=(off[i]+K*12.55*(r[IX['Def adj']]||0)+PA[r[po]]+20)/9.4;r[w6]=Math.round(v*100)/100;r[w]=r[pa]==null?null:Math.round(v*r[pa]/600*100)/100});
+ const e=document.getElementById('padj');if(e)e.innerHTML=['C','1B','2B','3B','SS','OF'].map(p=>`${p} ${PA[p]<0?'&minus;':'+'}${Math.abs(PA[p]).toFixed(1)}`).join(', ');}
+function recalc(){setProj();applyW();calcWAR();render()}
+document.getElementById('pm').addEventListener('change',e=>{PM=e.target.value;try{localStorage.setItem('mock_pm',PM)}catch(x){}recalc()});
+tb.addEventListener('click',e=>{const s=e.target.closest('.fl');if(!s)return;const id=+s.dataset.id;FL.has(id)?FL.delete(id):FL.add(id);saveFL();render()});
+document.getElementById('flbtn').addEventListener('click',shareFL);
+recalc();</script>""")
+t = t.replace("OBP/SLG/OPS are a 50/50 blend of Steamer and OOPSY projections.",
+              "OBP/SLG/OPS are a 50/50 blend of Steamer and OOPSY projections by default; use the Projections menu to switch to either one. Click the ☆ by a name to flag a player.")
+open(f'{OUT}/index.html', 'w', encoding='utf-8').write(t)
+
+t = open(f'{OUT}/pitchers.html', encoding='utf-8').read()
+t = rep(t, 'const C=', FLAGJS + 'const C=')
+t = rep(t, SHOWOPT, SHOWNEW)
+t = rep(t, '<span id="count"></span>', '<span id="count"></span>' + FLAGCTL)
+t = rep(t, '</style>', FLAGCSS + '</style>')
+t = rep(t, "(!sv||ST[i]===sv)", "(!sv||(sv==='F'?FL.has(PIN[i]):ST[i]===sv))")
+t = rep(t, "return `<tr class=\"${tc}\">`", "return `<tr class=\"${tc}${FL.has(PIN[k])?' flag':''}\">`")
+t = rep(t, "`<td class=\"${c.f==='txt'?'l':''} ${c.g?'grp':''}\">${fmt(r[i],c.f)}</td>`", "`<td class=\"${c.f==='txt'?'l':''} ${c.g?'grp':''}\">${i===NI?STAR(PIN[k]):''}${fmt(r[i],c.f)}</td>`")
+t = rep(t, "\nrender();\n", "\ntb.addEventListener('click',e=>{const s=e.target.closest('.fl');if(!s)return;const id=+s.dataset.id;FL.has(id)?FL.delete(id):FL.add(id);saveFL();render()});\ndocument.getElementById('flbtn').addEventListener('click',shareFL);\nrender();\n")
+t = t.replace("<b>Age</b> filters use 2027 season age.", "<b>Age</b> filters use 2027 season age. Click the ☆ by a name to flag a player; flags are saved in your browser and shared with the Hitters page, and <b>Share flags</b> copies a link that adds your flags for whoever opens it.")
+open(f'{OUT}/pitchers.html', 'w', encoding='utf-8').write(t)
