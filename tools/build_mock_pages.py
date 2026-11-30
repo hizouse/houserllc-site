@@ -477,7 +477,7 @@ PAGECSS = (BASECSS + '.grid{display:grid;grid-template-columns:repeat(auto-fill,
            '.card th{background:none;color:var(--muted);font-weight:600;text-align:right;padding:2px 4px;border-bottom:1px solid var(--line);position:static;white-space:nowrap}'
            '.card td{padding:2px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}.card .l{text-align:left}'
            '.card tr.mine td{background:var(--minebg)}.card tr.flag td{background:#fff6d6}.card td.nm{max-width:132px;overflow:hidden;text-overflow:ellipsis}'
-           '.card td.empty{color:var(--muted)}.big{font-weight:700}.gap{color:var(--bad);font-weight:600}.gap.hi{background:#ffe08a;color:#7a2600;font-weight:700}@media (prefers-color-scheme:dark){.gap.hi{background:#6b4e00;color:#ffe3b3}}.status{font-size:.9rem;margin:4px 0 0}'
+           '.card td.empty{color:var(--muted)}.big{font-weight:700}.card th.srt{cursor:pointer;text-decoration:underline dotted}.card th.srt.on{color:var(--fg)}.gap{color:var(--bad);font-weight:600}.gap.hi{background:#ffe08a;color:#7a2600;font-weight:700}@media (prefers-color-scheme:dark){.gap.hi{background:#6b4e00;color:#ffe3b3}}.status{font-size:.9rem;margin:4px 0 0}'
            '@media (prefers-color-scheme:dark){.card tr.flag td{background:#3a3417}}')
 PMSEL = '<label>Projections <select id="pm"><option value="B">50/50 blend</option><option value="S">Steamer</option><option value="O">OOPSY</option></select></label>'
 def page(fname, title, h1, sub, body, js, foot):
@@ -488,14 +488,18 @@ def page(fname, title, h1, sub, body, js, foot):
             f'<script>{js}</script></main></body></html>')
 
 DASHJS = r'''document.getElementById('pm').value=PM;document.getElementById('pm').addEventListener('change',e=>{setPM(e.target.value);redraw()});
-const HCOLS=[['','',l=>STAR(l.id)],['Player','l nm',l=>l.name],['Pos','l',l=>l.pos],['Team','l',l=>l.team],['Age','',l=>l.age],['VORP','',l=>fmtV(l.vorp)],['WAR','',l=>f1(l.war)]];
+const HCOLS=[['','',l=>STAR(l.id)],['Player','l nm',l=>l.name],['Pos','l',l=>l.pos],['Team','l',l=>l.team],['Age','',l=>l.age],['VORP','',l=>fmtV(l.vorp),'vorp'],['WAR','',l=>f1(l.war),'war']];
+const SORT={};try{Object.assign(SORT,JSON.parse(localStorage.getItem('mock_dsort')||'{}'))}catch(e){}
+document.addEventListener('click',e=>{const th=e.target.closest('th[data-s]');if(!th)return;SORT[th.dataset.p]=th.dataset.s;try{localStorage.setItem('mock_dsort',JSON.stringify(SORT))}catch(x){}redraw()});
 const PCOLS=[['','',p=>STAR(p.id)],['Player','l nm',p=>p.name],['Team','l',p=>p.team],['Age','',p=>p.age],['IP','',p=>p.ip],['ERA','',p=>f2(p.era)],['Avg RA9','',p=>f2(p.avg)]];
 const XCOLS=[['BA','',x=>x.ba],['','',x=>STAR(x.id)],['Player','l nm',x=>x.name],['Pos','l',x=>x.pos],['Org','l',x=>x.org],['Age','',x=>x.age]];
-const card=(t,cols,rows,cls='')=>`<div class="card ${cls}"><h3>${t}</h3><table><thead><tr>${cols.map(c=>`<th class="${c[1]}">${c[0]}</th>`).join('')}</tr></thead><tbody>`+
+const card=(t,cols,rows,cls='',pk='')=>`<div class="card ${cls}"><h3>${t}</h3><table><thead><tr>${cols.map(c=>c[3]&&pk?`<th class="${c[1]} srt${(SORT[pk]||'vorp')===c[3]?' on':''}" data-p="${pk}" data-s="${c[3]}" title="Rank this list by ${c[0]}">${c[0]}${(SORT[pk]||'vorp')===c[3]?' ▾':''}</th>`:`<th class="${c[1]}">${c[0]}</th>`).join('')}</tr></thead><tbody>`+
  (rows.length?rows.map(r=>`<tr class="${FL.has(r.id)?'flag':''}">`+cols.map(c=>`<td class="${c[1]}">${c[2](r)}</td>`).join('')+'</tr>').join(''):`<tr><td class="l empty" colspan="${cols.length}">none available</td></tr>`)+'</tbody></table></div>';
 function myPicks(){const out=[];for(let r=1;r<=16;r++)out.push((r-1)*NT+(r%2?ME:NT+1-ME));return out}
 function redraw(){const H=hitters(),PI=pitchers(),X=prospects();
- const av=H.best.filter(l=>!l.drafted).sort((a,b)=>b.vorp-a.vorp),top=f=>av.filter(f).slice(0,10);
+ // one row per player at the line that is best by the chosen measure (VORP or WAR), undrafted only
+ const bestBy=k=>[...H.BY.values()].map(a=>a.filter(l=>l[k]!=null).sort((x,y)=>y[k]-x[k])[0]).filter(l=>l&&!l.drafted).sort((a,b)=>b[k]-a[k]);
+ const AV={vorp:bestBy('vorp'),war:bestBy('war')},top=(pk,f)=>AV[SORT[pk]||'vorp'].filter(f).slice(0,10);
  const sp=PI.filter(p=>!p.drafted&&p.role==='SP').sort((a,b)=>b.avg-a.avg),rp=PI.filter(p=>!p.drafted&&p.role==='RP').sort((a,b)=>b.avg-a.avg);
  const n=PICKS.length,mine=myPicks(),nx=mine.find(p=>p>n);
  document.getElementById('dstat').innerHTML=`${n} pick${n===1?'':'s'} made.`+(nx?` Next pick for team ${ME}: <b>round ${Math.ceil(nx/NT)}, pick ${(nx-1)%NT+1} (#${nx})</b>, ${nx-n-1} pick${nx-n-1===1?'':'s'} away.`:' Team '+ME+' is done.');
@@ -510,20 +514,21 @@ function redraw(){const H=hitters(),PI=pitchers(),X=prospects();
  const K_=(d,k)=>k*d.m,g=(d,k)=>d.v.length>K_(d,k)?d.f(d.v[0]-d.v[K_(d,k)]).replace('+',''):'';
  const HI={};[1,2,5].forEach(k=>{const a=drops.slice(0,7).filter(d=>d.v.length>K_(d,k)).map(d=>[d.p,d.v[0]-d.v[K_(d,k)]]).sort((x,y)=>y[1]-x[1]).slice(0,2);HI[k]=new Set(a.map(x=>x[0]))});
  const gc=(d,k)=>`<td class="gap${HI[k].has(d.p)?' hi':''}">${d.m>1?`<span class="sub">1&minus;${K_(d,k)+1}</span> `:''}${g(d,k)}</td>`;
- const dH='<div class="card wide"><h3>Dropoffs: best available minus the 2nd, 3rd, and 6th best at each position <span class="sub">(OF: 4th, 7th, and 16th, for three OF slots)</span></h3><table><thead><tr><th class="l">Pos</th><th class="l">Best available</th><th>Value</th><th>1&minus;2</th><th>1&minus;3</th><th>1&minus;6</th><th class="l">Scale</th></tr></thead><tbody>'+
+ const dH='<div class="card wide"><h3>Dropoffs: best available minus the 2nd, 3rd, and 6th best at each position <span class="sub">(OF: 4th, 7th, and 16th for three OF slots)</span></h3><table><thead><tr><th class="l">Pos</th><th class="l">Best available</th><th>Value</th><th>1&minus;2</th><th>1&minus;3</th><th>1&minus;6</th><th class="l">Scale</th></tr></thead><tbody>'+
   drops.map(d=>`<tr><td class="l big">${d.p}</td><td class="l">${d.n||''}</td><td>${d.v.length?d.f(d.v[0]):''}</td>${gc(d,1)}${gc(d,2)}${gc(d,5)}<td class="l">${d.u}</td></tr>`).join('')+'</tbody></table></div>';
  const OV=H.L.filter(l=>!l.drafted&&l.war!=null).sort((a,b)=>b.war-a.war);const seen=new Set(),ov=[];
  OV.forEach(l=>{if(!seen.has(l.id)){seen.add(l.id);ov.push({id:l.id,name:l.name,pos:l.pos,team:l.team,age:l.age,war:l.war})}});
  PI.filter(p=>!p.drafted).forEach(p=>ov.push({id:p.id,name:p.name,pos:p.role,team:p.team,age:p.age,war:p.ra9}));ov.sort((a,b)=>b.war-a.war);
  const OCOLS=[['','',x=>STAR(x.id)],['Player','l nm',x=>x.name],['Pos','l',x=>x.pos],['Team','l',x=>x.team],['Age','',x=>x.age],['WAR','',x=>f1(x.war)]];
- document.getElementById('dash').innerHTML=cH+dH+card('Best available overall, by WAR',OCOLS,ov.slice(0,10))+card('Top hitters available',HCOLS,top(()=>true))+card('Hitters under 25',HCOLS,top(l=>l.age<25))+card('Hitters under 28',HCOLS,top(l=>l.age<28))+
-  card('Hitters under 31',HCOLS,top(l=>l.age<31))+card('Top SP available',PCOLS,sp.slice(0,10))+card('SP under 30',PCOLS,sp.filter(p=>p.age<30).slice(0,10))+card('Top RP available',PCOLS,rp.slice(0,10))+
+ document.getElementById('dash').innerHTML=cH+dH+card('Best available overall, by WAR',OCOLS,ov.slice(0,10))+card('Top hitters available',HCOLS,top('h_all',()=>true),'','h_all')+card('Hitters under 25',HCOLS,top('h25',l=>l.age<25),'','h25')+card('Hitters under 28',HCOLS,top('h28',l=>l.age<28),'','h28')+
+  card('Hitters under 31',HCOLS,top('h31',l=>l.age<31),'','h31')+card('Top SP available',PCOLS,sp.slice(0,10))+card('SP under 30',PCOLS,sp.filter(p=>p.age<30).slice(0,10))+card('Top RP available',PCOLS,rp.slice(0,10))+
   card('Top prospects available (Baseball America)',XCOLS,X.filter(x=>!x.drafted).slice(0,10));}
 window.redraw=redraw;redraw();'''
 dash = page('index.html', 'BL Mock Draft: Dashboard', 'BL Mock Draft: Dashboard',
-            'Best available players, drafted counts, and position dropoffs, updated as picks come in. Hitters rank by VORP 20 (one line per player, at his best position); pitchers by Avg RA9-WAR. Click ☆ to flag a player.',
+            'Best available players, drafted counts, and position dropoffs, updated as picks come in. VORP and WAR for hitters below are based on similar calculations, except VORP is a rate stat and WAR has projected PA factored in. '
+            'Hitter lists rank by VORP 20 by default; click VORP or WAR in a list&rsquo;s header to rank it by the other. Pitchers rank by Avg RA9-WAR. Click ☆ to flag a player.',
             f'<div class="controls">{PMSEL}<span class="status" id="dstat"></span></div><div class="grid" id="dash"></div>\n'
-            '<div class="explain"><b>Hitters</b> use the Hitters page numbers for the selected projections: VORP 20 at the player&rsquo;s best position, and WAR with Steamer playing time. '
+            '<div class="explain"><b>Hitters</b> use the Hitters page numbers for the selected projections: VORP 20 and WAR with Steamer playing time, one row per player at the position where the chosen measure is highest. '
             '<b>Pitchers</b> use the Pitchers page: Avg RA9-WAR (the average of RA9-WAR with playing time and full-workload RA9-WAR). <b>Prospects</b> are Baseball America&rsquo;s current Top 100 (as of Nov 30, 2026). <b>Drafted by position</b> counts each drafted hitter once, at his best-VORP position. <b>Dropoffs</b> compare the best available player at each position '
             'with the 2nd, 3rd, and 6th best still available (hitters in VORP points, pitchers in Avg RA9-WAR); a big number means the position thins out fast. The two biggest drops among hitter positions in each column are highlighted. <b>OF:</b> because each team starts three outfielders, the OF row compares the best available outfielder with the 4th, 7th, and 16th best (three times as deep as the other positions), so its gaps line up with a single-slot position&rsquo;s. <b>Best available overall</b> mixes hitters and pitchers by WAR with projected playing time: Scoresheet WAR for hitters (at the position where it&rsquo;s highest) and RA9-WAR for pitchers. A player eligible at several positions counts at each. '
             'The snake order puts team 16 at picks 16, 33, 64, 81, 112, 129, 160, 177, and so on.</div>',
