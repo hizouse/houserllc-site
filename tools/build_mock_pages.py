@@ -455,13 +455,13 @@ open(f'{OUT}/mock_calc.js', 'w', encoding='utf-8').write(CALCJS)
 
 pz = open(f'{OUT}/pitchers.html', encoding='utf-8').read()
 BASECSS = pz[pz.index('<style>') + 7:pz.index('</style>')]
-PAGECSS = (BASECSS + '.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px;margin:12px 0}'
+PAGECSS = (BASECSS + '.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(460px,1fr));gap:14px;margin:12px 0}'
            '.card{border:1px solid var(--line);border-radius:8px;padding:8px 10px 10px;background:var(--bg);overflow-x:auto}.card.wide{grid-column:1/-1}'
            '.card h3{font-size:.9rem;margin:2px 0 6px}.card table{width:100%;border-collapse:collapse;font-size:.8rem}'
            '.card th{background:none;color:var(--muted);font-weight:600;text-align:right;padding:2px 4px;border-bottom:1px solid var(--line);position:static;white-space:nowrap}'
            '.card td{padding:2px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}.card .l{text-align:left}'
            '.card tr.mine td{background:var(--minebg)}.card tr.flag td{background:#fff6d6}.card td.nm{max-width:132px;overflow:hidden;text-overflow:ellipsis}'
-           '.card td.empty{color:var(--muted)}.big{font-weight:700}.gap{color:var(--bad);font-weight:600}.status{font-size:.9rem;margin:4px 0 0}'
+           '.card td.empty{color:var(--muted)}.big{font-weight:700}.gap{color:var(--bad);font-weight:600}.gap.hi{background:#ffe08a;color:#7a2600;font-weight:700}@media (prefers-color-scheme:dark){.gap.hi{background:#6b4e00;color:#ffe3b3}}.status{font-size:.9rem;margin:4px 0 0}'
            '@media (prefers-color-scheme:dark){.card tr.flag td{background:#3a3417}}')
 PMSEL = '<label>Projections <select id="pm"><option value="B">50/50 blend</option><option value="S">Steamer</option><option value="O">OOPSY</option></select></label>'
 def page(fname, title, h1, sub, body, js, foot):
@@ -492,9 +492,15 @@ function redraw(){const H=hitters(),PI=pitchers(),X=prospects();
  const drops=[];['C','1B','2B','3B','SS','OF','DH'].forEach(p=>{const v=H.L.filter(l=>l.pos===p&&!l.drafted).sort((a,b)=>b.vorp-a.vorp);drops.push({p,u:'VORP',v:v.map(l=>l.vorp),n:v[0]&&v[0].name,f:fmtV})});
  [['SP',sp],['RP',rp]].forEach(([p,a])=>drops.push({p,u:'Avg RA9',v:a.map(x=>x.avg),n:a[0]&&a[0].name,f:f2}));
  const g=(d,k)=>d.v.length>k?d.f(d.v[0]-d.v[k]).replace('+',''):'';
+ const HI={};[1,2,5].forEach(k=>{const a=drops.slice(0,7).filter(d=>d.v.length>k).map(d=>[d.p,d.v[0]-d.v[k]]).sort((x,y)=>y[1]-x[1]).slice(0,2);HI[k]=new Set(a.map(x=>x[0]))});
+ const gc=(d,k)=>`<td class="gap${HI[k].has(d.p)?' hi':''}">${g(d,k)}</td>`;
  const dH='<div class="card wide"><h3>Dropoffs: best available minus the 2nd, 3rd, and 6th best at each position</h3><table><thead><tr><th class="l">Pos</th><th class="l">Best available</th><th>Value</th><th>1&minus;2</th><th>1&minus;3</th><th>1&minus;6</th><th class="l">Scale</th></tr></thead><tbody>'+
-  drops.map(d=>`<tr><td class="l big">${d.p}</td><td class="l">${d.n||''}</td><td>${d.v.length?d.f(d.v[0]):''}</td><td class="gap">${g(d,1)}</td><td class="gap">${g(d,2)}</td><td class="gap">${g(d,5)}</td><td class="l">${d.u}</td></tr>`).join('')+'</tbody></table></div>';
- document.getElementById('dash').innerHTML=cH+dH+card('Top hitters available',HCOLS,top(()=>true))+card('Hitters under 25',HCOLS,top(l=>l.age<25))+card('Hitters under 28',HCOLS,top(l=>l.age<28))+
+  drops.map(d=>`<tr><td class="l big">${d.p}</td><td class="l">${d.n||''}</td><td>${d.v.length?d.f(d.v[0]):''}</td>${gc(d,1)}${gc(d,2)}${gc(d,5)}<td class="l">${d.u}</td></tr>`).join('')+'</tbody></table></div>';
+ const OV=H.L.filter(l=>!l.drafted&&l.war!=null).sort((a,b)=>b.war-a.war);const seen=new Set(),ov=[];
+ OV.forEach(l=>{if(!seen.has(l.id)){seen.add(l.id);ov.push({id:l.id,name:l.name,pos:l.pos,team:l.team,age:l.age,war:l.war})}});
+ PI.filter(p=>!p.drafted).forEach(p=>ov.push({id:p.id,name:p.name,pos:p.role,team:p.team,age:p.age,war:p.ra9}));ov.sort((a,b)=>b.war-a.war);
+ const OCOLS=[['','',x=>STAR(x.id)],['Player','l nm',x=>x.name],['Pos','l',x=>x.pos],['Team','l',x=>x.team],['Age','',x=>x.age],['WAR','',x=>f1(x.war)]];
+ document.getElementById('dash').innerHTML=cH+dH+card('Best available overall, by WAR',OCOLS,ov.slice(0,10))+card('Top hitters available',HCOLS,top(()=>true))+card('Hitters under 25',HCOLS,top(l=>l.age<25))+card('Hitters under 28',HCOLS,top(l=>l.age<28))+
   card('Hitters under 31',HCOLS,top(l=>l.age<31))+card('Top SP available',PCOLS,sp.slice(0,10))+card('SP under 30',PCOLS,sp.filter(p=>p.age<30).slice(0,10))+card('Top RP available',PCOLS,rp.slice(0,10))+
   card('Top prospects available (Baseball America)',XCOLS,X.filter(x=>!x.drafted).slice(0,10));}
 window.redraw=redraw;redraw();'''
@@ -504,7 +510,7 @@ dash = page('index.html', 'BL Mock Draft: Dashboard', 'BL Mock Draft: Dashboard'
             '<div class="explain"><b>Hitters</b> use the Hitters page numbers for the selected projections: VORP 20 at the player&rsquo;s best position, and WAR with Steamer playing time. '
             '<b>Pitchers</b> use the Pitchers page: Avg RA9-WAR (the average of RA9-WAR with playing time and full-workload RA9-WAR). <b>Prospects</b> are Baseball America&rsquo;s latest Top 100 '
             f'(the top 50, as on bdlight.net&rsquo;s prospect page). <b>Drafted by position</b> counts each drafted hitter once, at his best-VORP position. <b>Dropoffs</b> compare the best available player at each position '
-            'with the 2nd, 3rd, and 6th best still available (hitters in VORP points, pitchers in Avg RA9-WAR); a big number means the position thins out fast. A player eligible at several positions counts at each. '
+            'with the 2nd, 3rd, and 6th best still available (hitters in VORP points, pitchers in Avg RA9-WAR); a big number means the position thins out fast, and the two biggest drops among hitter positions in each column are highlighted. <b>Best available overall</b> mixes hitters and pitchers by WAR with projected playing time: Scoresheet WAR for hitters (at the position where it&rsquo;s highest) and RA9-WAR for pitchers. A player eligible at several positions counts at each. '
             'The snake order puts team 16 at picks 16, 33, 64, 81, 112, 129, 160, 177, and so on.</div>',
             DASHJS, 'Sources: the Hitters and Pitchers pages (Steamer and OOPSY via FanGraphs), Baseball America Top 100.')
 open(f'{OUT}/index.html', 'w', encoding='utf-8').write(dash)
