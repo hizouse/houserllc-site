@@ -213,7 +213,7 @@ a = fh.index('<div class="explain">'); b = fh.index('<footer>')
 nO = int((~X.oops).sum())
 fh = fh[:a] + (
     '<div class="explain"><b>BL Mock Draft.</b> Scoresheet&rsquo;s offseason mock league drafts 16 rounds. <b>Available</b> = not yet drafted; '
-    'drafted players will be marked with their mock team and pick as picks come in. <b>Age</b> filters use 2027 season age.<br>'
+    'drafted players show the drafting owner and pick as picks come in, and Matt&rsquo;s team (pick 16) is shaded green. <b>Age</b> filters use 2027 season age.<br>'
     '<b>Projections.</b> Every column is a 50/50 average of Steamer and OOPSY (FanGraphs, pulled Nov 28). The two systems use the same FanGraphs '
     'playing time, so IP is nearly always identical. <b>600 RA9-WAR</b> is a full-workload value: <b>200 IP for starters and 65 for relievers</b>, '
     'the same workloads Steamer600 uses. OOPSY has no Steamer600 equivalent, so its RA9-WAR per inning is scaled to the pitcher&rsquo;s workload '
@@ -234,3 +234,33 @@ for src, dst in (('scoresheet_depth.html', 'depth.html'), ('scoresheet_defense.h
     t = t.replace('href="scoresheet.html"', 'href="index.html"').replace('href="scoresheet_defense.html"', 'href="defense.html"').replace('href="scoresheet_depth.html"', 'href="depth.html"')
     open(f'{OUT}/{dst}', 'w', encoding='utf-8').write(t)
 open(f'{OUT}/mock_draft.js', 'w').write('// BL Mock Draft picks: {mlbam, name, to, rd, pk}\nwindow.MOCK_DRAFT=[];\n')
+
+# ------------------------------------------------------------------ team labels + Matt's team highlight (both pages)
+# mock_draft.js holds MOCK_ORDER (draft slots 1-24), MOCK_ME (Matt's slot) and the picks. A pick's `to` may be a slot number or an owner string.
+HELP = ("const MO=window.MOCK_ORDER||[],ME=window.MOCK_ME||0;"
+        "const SLOT=t=>typeof t==='number'?t:(MO.findIndex(o=>o===t)+1)||0;"
+        "const SHORT=t=>{const o=typeof t==='number'?(MO[t-1]||('#'+t)):String(t);const a=o.split(/[\\/,]/)[0].trim().split(' ');return a[a.length-1]};"
+        "const MINE=d=>!!d&&!!ME&&SLOT(d.to)===ME;\n")
+for f in ('index.html', 'pitchers.html'):
+    t = open(f'{OUT}/{f}', encoding='utf-8').read()
+    t = rep(t, "Drafted → ${d.to}${d.rd?' ('+d.rd+(d.pk?'.'+d.pk:'')+')':''}`",
+            "Drafted → ${SHORT(d.to)}${d.rd?' ('+d.rd+(d.pk?'.'+d.pk:'')+')':''}`")
+    t = rep(t, '<script>const C=', '<script>' + HELP + 'const C=')
+    if f == 'index.html':
+        t = rep(t, "`<tr class=\"${STD[RIX.get(r)]==='D'?'drafted':''}\">`",
+                "`<tr class=\"${STD[RIX.get(r)]==='D'?(MINE(DR[PIN[RIX.get(r)]])?'mine':'drafted'):''}\">`")
+        t = rep(t, '</style>', ':root{--minebg:#d6f0d6}@media (prefers-color-scheme:dark){:root{--minebg:#1e3a27}}tr.mine td{background:var(--minebg)!important}</style>')
+    else:
+        t = rep(t, "const tc=ST[k]==='D'?'drafted':'';", "const tc=ST[k]==='D'?(MINE(DR[PIN[k]])?'mine':'drafted'):'';")
+    open(f'{OUT}/{f}', 'w', encoding='utf-8').write(t)
+
+MJS = '''// BL Mock Draft (Scoresheet "BL Mockdraft"), 24 teams, first-round order from the league email (Nov 30, 2026)
+window.MOCK_ORDER = ["Eric Sutz", "Peter Antoni", "Jeff Erickson", "Michael Vogel/Carl Brownson", "Eric Moyer", "Bret Sayre",
+  "John Jones/George Joyce", "Tom Cunningham/Kenny Chng", "Andy Rasor", "Joey Terrell", "John Mueller/Tom Wyliehart", "Jeremy Blachman",
+  "Martin Pigg/Mark Haupt", "Doug Carter", "Andy Cleary", "Matt Houser/Andrew Guagenti/Stephen Shelby", "John Mayne/Nate Stephens",
+  "Valentino Ganacias", "Kraig Smith", "Bill Sanders", "Nathan Marcou", "Max Fawcett", "Ben Zalmen", "Hunter Taylor"];
+window.MOCK_ME = 16;
+// picks: {mlbam, name, to: draft slot (1-24), rd, pk}
+window.MOCK_DRAFT = [];
+'''
+open(f'{OUT}/mock_draft.js', 'w', encoding='utf-8').write(MJS)
