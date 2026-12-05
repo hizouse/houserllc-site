@@ -6,7 +6,7 @@ import pandas as pd
 
 SITE, OUT = sys.argv[1], sys.argv[2]
 RAW = '/home/claude/mock/raw'
-BUILT = 'Nov 30, 2026'
+BUILT = 'Dec 5, 2026'
 norm = lambda s: re.sub(r'[^a-z]', '', unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower())
 
 NAV_TABS = [('index.html', 'Dashboard'), ('hitters.html', 'Hitters'), ('pitchers.html', 'Pitchers'), ('rosters.html', 'Rosters'), ('depth.html', 'Depth Charts'), ('defense.html', 'Defense')]
@@ -477,7 +477,7 @@ PAGECSS = (BASECSS + '.grid{display:grid;grid-template-columns:repeat(auto-fill,
            '.card th{background:none;color:var(--muted);font-weight:600;text-align:right;padding:2px 4px;border-bottom:1px solid var(--line);position:static;white-space:nowrap}'
            '.card td{padding:2px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}.card .l{text-align:left}'
            '.card tr.mine td{background:var(--minebg)}.card tr.flag td{background:#fff6d6}.card td.nm{max-width:132px;overflow:hidden;text-overflow:ellipsis}'
-           '.card td.empty{color:var(--muted)}.big{font-weight:700}.card h3 select{font:inherit;font-size:.85rem;padding:1px 4px;margin-left:2px}.card th.srt{cursor:pointer;text-decoration:underline dotted}.card th.srt.on{color:var(--fg)}.gap{color:var(--bad);font-weight:600}.gap.hi{background:#ffe08a;color:#7a2600;font-weight:700}@media (prefers-color-scheme:dark){.gap.hi{background:#6b4e00;color:#ffe3b3}}.status{font-size:.9rem;margin:4px 0 0}'
+           '.card td.empty{color:var(--muted)}.big{font-weight:700}.card h3 select{font:inherit;font-size:.85rem;padding:1px 4px;margin-left:2px}.card th.srt{cursor:pointer;text-decoration:underline dotted}.card th.srt.on{color:var(--fg)}.cdown{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent,#1a5fb4)}.gap{color:var(--bad);font-weight:600}.gap.hi{background:#ffe08a;color:#7a2600;font-weight:700}@media (prefers-color-scheme:dark){.gap.hi{background:#6b4e00;color:#ffe3b3}}.status{font-size:.9rem;margin:4px 0 0}'
            '@media (prefers-color-scheme:dark){.card tr.flag td{background:#3a3417}}')
 PMSEL = '<label>Projections <select id="pm"><option value="B">50/50 blend</option><option value="S">Steamer</option><option value="O">OOPSY</option></select></label>'
 def page(fname, title, h1, sub, body, js, foot):
@@ -506,7 +506,10 @@ function redraw(){const H=hitters(),PI=pitchers(),X=prospects();
  const AV={vorp:bestBy('vorp'),war:bestBy('war')},top=(pk,f)=>AV[SORT[pk]||'vorp'].filter(f).slice(0,10);
  const sp=PI.filter(p=>!p.drafted&&p.role==='SP').sort((a,b)=>b.avg-a.avg),rp=PI.filter(p=>!p.drafted&&p.role==='RP').sort((a,b)=>b.avg-a.avg);
  const n=PICKS.length,mine=myPicks(),nx=mine.find(p=>p>n);
- document.getElementById('dstat').innerHTML=`${n} pick${n===1?'':'s'} made.`+(nx?` Next pick for team ${ME}: <b>round ${Math.ceil(nx/NT)}, pick ${(nx-1)%NT+1} (#${nx})</b>, ${nx-n-1} pick${nx-n-1===1?'':'s'} away.`:' Team '+ME+' is done.');
+ const tm=k=>window.SS_PICKTIME?SS_PICKTIME(k):NaN,ft=ms=>isNaN(ms)?'':new Date(ms).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+ window.NEXT_MS=nx?tm(nx):NaN;const first=n===0&&!isNaN(tm(1))?` Draft begins ${ft(tm(1))}.`:'';
+ document.getElementById('dstat').innerHTML=`${n} pick${n===1?'':'s'} made.${first}`+(nx?` Next pick for team ${ME}: <b>round ${Math.ceil(nx/NT)}, pick ${(nx-1)%NT+1} (#${nx})</b>, ${nx-n-1} pick${nx-n-1===1?'':'s'} away`+(isNaN(window.NEXT_MS)?'.':`, at <b>${ft(window.NEXT_MS)}</b> <span id="cdown" class="cdown"></span>`):' Team '+ME+' is done.')+(window.SS_NOTE?` <span class="sub">${SS_NOTE}</span>`:'');
+ tick();
  // position counts: each drafted hitter at his best-VORP position; pitchers by role; others by prospect position
  const cnt={C:0,'1B':0,'2B':0,'3B':0,SS:0,OF:0,DH:0,SP:0,RP:0,Other:0};const PB=new Map(PI.map(p=>[p.id,p]));
  PICKS.forEach(d=>{const L=H.BY.get(d.mlbam);if(L){cnt[L.slice().sort((a,b)=>b.vorp-a.vorp)[0].pos]++}else if(PB.has(d.mlbam))cnt[PB.get(d.mlbam).role]++;else cnt.Other++});
@@ -529,7 +532,8 @@ function redraw(){const H=hitters(),PI=pitchers(),X=prospects();
  document.getElementById('dash').innerHTML=cH+dH+card('Best available overall, by WAR',OCOLS,ov.slice(0,10))+card('Top hitters available',HCOLS,top('h_all',()=>true),'','h_all')+card('Top OPS available',OCOLS2,AV.vorp.slice().sort((a,b)=>b.ops-a.ops).slice(0,10))+posCard+card('Hitters under 25',HCOLS,top('h25',l=>l.age<25),'','h25')+card('Hitters under 28',HCOLS,top('h28',l=>l.age<28),'','h28')+
   card('Hitters under 31',HCOLS,top('h31',l=>l.age<31),'','h31')+card('Top SP available',PCOLS,sp.slice(0,10))+card('SP under 30',PCOLS,sp.filter(p=>p.age<30).slice(0,10))+card('Top RP available',PCOLS,rp.slice(0,10))+
   card('Top prospects available (Baseball America)',XCOLS,X.filter(x=>!x.drafted).slice(0,10));}
-window.redraw=redraw;redraw();'''
+function tick(){const e=document.getElementById('cdown');if(!e||isNaN(window.NEXT_MS))return;let d=Math.max(0,Math.round((window.NEXT_MS-Date.now())/1000));const D=Math.floor(d/86400),H=Math.floor(d%86400/3600),M=Math.floor(d%3600/60),S=d%60;e.textContent=d===0?'(due now)':'(in '+(D?D+'d ':'')+(D||H?H+'h ':'')+M+'m'+(D?'':' '+S+'s')+')'}
+setInterval(tick,1000);window.redraw=redraw;redraw();'''
 dash = page('index.html', 'BL Mock Draft: Dashboard', 'BL Mock Draft: Dashboard',
             'Best available players, drafted counts, and position dropoffs, updated as picks come in. VORP and WAR for hitters below are based on similar calculations, except VORP is a rate stat and WAR has projected PA factored in. '
             'Hitter lists rank by VORP 20 by default; click VORP or WAR in a list&rsquo;s header to rank it by the other. Pitchers rank by Avg RA9-WAR. Click ☆ to flag a player.',
@@ -564,3 +568,32 @@ ros = page('rosters.html', 'BL Mock Draft: Rosters', 'BL Mock Draft: Rosters',
            '<b>VORP</b> and <b>Rng</b> are for the slot shown. <b>WAR</b> is Scoresheet WAR for hitters and Avg RA9-WAR for pitchers. <b>Pick</b> is round.pick (overall), snake order.</div>',
            ROSJS, 'Sources: the Hitters and Pitchers pages; picks from the BL Mock Draft.')
 open(f'{OUT}/rosters.html', 'w', encoding='utf-8').write(ros)
+
+# ------------------------------------------------------------------ live picks + schedule straight from Scoresheet
+# Each page loads Scoresheet's league file (FOR_WWW1/BL_Mockdraft.js: rosters as Scoresheet player numbers, and the pick schedule),
+# maps player numbers to MLBAM ids (pins.js, from Scoresheet's 2026 player list; the league uses 2026 numbers, pn_year_=2026),
+# and adds those picks to MOCK_DRAFT. Pick times use Scoresheet's own formula (pick_ms1970 in sport-etc.min.js).
+t26 = pd.read_csv(f'{RAW}/bl26.tsv', sep='\t').dropna(subset=['SSBB', 'MLBAM'])
+PINS = {int(r.SSBB): [int(r.MLBAM), f'{r.firstName} {r.lastName}'.strip()] for r in t26.itertuples()}
+open(f'{OUT}/pins.js', 'w', encoding='utf-8').write('// Scoresheet 2026 player number -> [MLBAM id, name]\nwindow.SS_PINS=' + json.dumps(PINS, ensure_ascii=False, separators=(',', ':')) + ';\n')
+LIVEJS = r"""// Merge picks from Scoresheet's live league file into MOCK_DRAFT, and expose the pick schedule.
+(function(){const L=window.lg_;if(!L||!L.rosters){window.SS_NOTE='(Scoresheet league file not loaded; showing saved picks only.)';return}
+ const NT=L.rosters.length||24;
+ if(window.pn_year_!==2026){window.SS_NOTE='(Scoresheet changed player numbering; picks need a site update.)'}
+ else{const have=new Set((window.MOCK_DRAFT||[]).map(d=>d.mlbam));
+  L.rosters.forEach((r,t)=>{const slot=t+1;(r.pins||[]).forEach((pin,i)=>{const m=(window.SS_PINS||{})[pin];const id=m?m[0]:'ss'+pin;if(have.has(id))return;
+   const rd=i+1;window.MOCK_DRAFT.push({mlbam:id,name:m?m[1]:'Scoresheet #'+pin,to:slot,rd,pk:rd%2?slot:NT+1-slot,ss:pin});have.add(id)})})}
+ const sc=L.picks_sched;if(!sc)return;const R=sc.last_r1,mg=e=>e-25200*Math.floor((e-43200)/86400),pg=e=>e+25200*Math.floor((e-43200)/61200);
+ // time of overall pick k (1-based), as Scoresheet computes it
+ window.SS_PICKTIME=k=>{const e=Math.min((k-1+(sc.n_skips_todo||0)+1)/(R*NT),1);return 1000*pg(mg(sc.last_pt)-17/24*sc.total_pt*(1-e))};
+})();
+"""
+open(f'{OUT}/ss_live.js', 'w', encoding='utf-8').write(LIVEJS)
+LIVETAGS = ('<script src="mock_draft.js"></script>'
+            '<script>document.write(\'<script src="https://www.scoresheet.com/FOR_WWW1/BL_Mockdraft.js?\'+Date.now()+\'"><\\/script>\')</script>'
+            '<script src="pins.js"></script><script src="ss_live.js"></script>')
+for f in ('index.html', 'hitters.html', 'pitchers.html', 'rosters.html'):
+    t = open(f'{OUT}/{f}', encoding='utf-8').read()
+    assert t.count('<script src="mock_draft.js"></script>') == 1, f
+    t = t.replace('<script src="mock_draft.js"></script>', LIVETAGS)
+    open(f'{OUT}/{f}', 'w', encoding='utf-8').write(t)
