@@ -1,12 +1,12 @@
 """Build the BL Mock Draft pages (houserllc.com) from the bdlight.net Scoresheet pages plus fresh FanGraphs
-Steamer/Steamer600/OOPSY pulls (raw/bat.txt, raw/pit.txt; pulled Nov 28, 2026 through the browser).
+Steamer/Steamer600/OOPSY pulls (raw/bat.txt, raw/pit.txt; pulled Nov 28 and Dec 11, 2026 through the browser).
 Usage: python3 -I build.py <bdlight-site dir> <out dir>"""
 import re, json, sys, unicodedata, datetime
 import pandas as pd
 
 SITE, OUT = sys.argv[1], sys.argv[2]
 RAW = '/home/claude/mock/raw'
-BUILT = 'Dec 5, 2026'
+BUILT = 'Dec 11, 2026'
 norm = lambda s: re.sub(r'[^a-z]', '', unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower())
 
 NAV_TABS = [('index.html', 'Dashboard'), ('hitters.html', 'Hitters'), ('pitchers.html', 'Pitchers'), ('rosters.html', 'Rosters'), ('depth.html', 'Depth Charts'), ('defense.html', 'Defense')]
@@ -24,14 +24,23 @@ def rep(h, a, b, n=1):
     return h.replace(a, b, n)
 
 # ------------------------------------------------------------------ hitters
-bat = pd.DataFrame([l.split('|') for l in open(f'{RAW}/bat.txt', encoding='utf-8').read().strip().split('\n')],
+# Names/teams from the Nov 28 pull (raw/bat.txt); projections from the Dec 11 pull (raw/bat_dec11.txt: mlbam,S600 OBP,SLG,OOPSY OBP,SLG,Steamer PA)
+old = pd.DataFrame([l.split('|') for l in open(f'{RAW}/bat.txt', encoding='utf-8').read().strip().split('\n')],
                    columns=['mlbam', 'name', 'team', 'sOBP', 'sSLG', 'oOBP', 'oSLG'])
-for c in ['sOBP', 'sSLG', 'oOBP', 'oSLG']:
-    bat[c] = pd.to_numeric(bat[c], errors='coerce') / 1000
-bat['mlbam'] = bat.mlbam.astype(int); bat['k'] = bat.name.map(norm)
+old['mlbam'] = old.mlbam.astype(int)
+NEWB = [t.split(',') for t in open(f'{RAW}/bat_dec11.txt').read().split('\n', 1)[1].split()]
+nb = pd.DataFrame(NEWB, columns=['mlbam', 'sOBP', 'sSLG', 'oOBP', 'oSLG', 'PA'])
+for c in nb.columns: nb[c] = pd.to_numeric(nb[c], errors='coerce')
+nb['mlbam'] = nb.mlbam.astype(int)
+for c in ['sOBP', 'sSLG', 'oOBP', 'oSLG']: nb[c] = nb[c] / 1000
+_nm = pd.read_csv(f'{SITE}/tools/bdl/bdl_site_values.csv').drop_duplicates('mlbam').set_index('mlbam').Player.to_dict()
+nb = nb.merge(old[['mlbam', 'name', 'team']], on='mlbam', how='left')
+nb['name'] = nb.name.fillna(nb.mlbam.map(_nm)); nb['team'] = nb.team.fillna('')
+bat = nb[['mlbam', 'name', 'team', 'sOBP', 'sSLG', 'oOBP', 'oSLG']].dropna(subset=['name']).copy()
+bat['k'] = bat.name.map(norm)
 # OOPSY runs below Steamer's league level (PA-weighted, 263 hitters with 350+ Steamer PA and both projections:
-# Steamer600 .3308/.4286, OOPSY .3260/.4200), so OOPSY is moved to Steamer's level before averaging, as BDL was.
-SH_OBP, SH_SLG = 0.3308 - 0.3260, 0.4286 - 0.4200
+# Dec 11 pull, 252 hitters: OOPSY .0045 OBP and .0078 SLG below Steamer600), so OOPSY is moved to Steamer's level before averaging, as BDL was.
+SH_OBP, SH_SLG = 0.0045, 0.0078
 ids = pd.read_csv(f'{SITE}/tools/bdl/bdl_site_values.csv')
 ids['k'] = ids.Player.map(norm)
 byid = bat.set_index('mlbam')
@@ -79,9 +88,8 @@ for r in D: r.insert(SI, '')
 # ---- Scoresheet WAR (hitters). Runs from Scoresheet's own run environment (2,700 team-seasons of 20+ team BLs, 2022-26):
 # team runs/game = 14.7 x OBP + 10.4 x SLG, so a hitter's runs = (14.7 dOBP + 10.4 dSLG) x PA / 38 (team PA per game).
 # SB adj and Def adj are already in OPS points (split evenly between OBP and SLG): runs = 12.55 x adj x PA / 38.
-LG_OBP, LG_SLG, TPG, RPW, REPL = .3200, .4098, 38.0, 9.4, 20.0   # Steamer PA-weighted league; RPW from Pythagenpat at 4.36 R/G
-PAT = open(f'{RAW}/pa.txt').read().split('\n', 1)[1].split()
-PA = dict(tuple(map(int, t.split(','))) for t in PAT)
+LG_OBP, LG_SLG, TPG, RPW, REPL = .3203, .4104, 38.0, 9.4, 20.0   # Steamer PA-weighted league; RPW from Pythagenpat at 4.36 R/G
+PA = {int(r.mlbam): int(r.PA) for r in nb.itertuples() if pd.notna(r.PA)}
 IX = {c['n']: i for i, c in enumerate(C)}
 W = pd.DataFrame({'pos': [r[IX['Pos']] for r in D], 'adj': [r[IX['Adj OPS']] for r in D],
                   'bat': [600 / TPG * (14.7 * (r[IX['OBP']] - LG_OBP) + 10.4 * (r[IX['SLG']] - LG_SLG)) for r in D],
@@ -109,11 +117,10 @@ h = h[:mc.start(1)] + json.dumps(C, ensure_ascii=False, separators=(',', ':')) +
 
 h = re.sub(r'<nav>.*?</nav>', lambda m: nav('hitters.html'), h, count=1, flags=re.S)
 h = rep(h, '<title>Scoresheet 2027 Rankings</title>', '<title>BL Mock Draft: Hitters</title>')
-h = rep(h, '<p class="sub">Hitters projected for 1.0+ WAR by Steamer600 · one line per eligible position · 651 lines</p>\n'
-           '<p class="sub">OBP/SLG/OPS are a 50/50 blend of Steamer600 and BDL projections. Defensive ranges and errors are projected by Claude. See below for more details.</p>',
+h, _n = re.subn(r'<p class="sub">Hitters projected for 1\.0\+ WAR by Steamer600[^<]*</p>\n<p class="sub">OBP/SLG/OPS are a 50/50 blend of Steamer600 and BDL projections\.[^<]*</p>', lambda m:
         f'<p class="sub">Hitters projected for 1.0+ WAR by Steamer600 · one line per eligible position · {len(D)} lines</p>\n'
         '<p class="sub">OBP/SLG/OPS are a 50/50 blend of Steamer and OOPSY projections. Defensive ranges and errors are projected by Claude. '
-        'WAR is a Scoresheet version of FanGraphs WAR, using Steamer playing time (the PA column). See below for more details.</p>')
+        'WAR is a Scoresheet version of FanGraphs WAR, using Steamer playing time (the PA column). See below for more details.</p>', h, count=1); assert _n == 1
 h = rep(h, '<h1>Scoresheet 2027 Hitter Rankings</h1>', '<h1>BL Mock Draft: Hitter Rankings</h1>')
 h = rep(h, '<label>League <select id="mlb"><option value="MLB">MLB</option><option value="AL">AL</option><option value="NL">NL</option></select></label>', '')
 h = rep(h, '<label>Position <select id="lg">', '<label>Show <select id="st"><option value="">All</option><option value="A">Available</option><option value="D">Drafted</option></select></label>'
@@ -139,15 +146,15 @@ h = rep(h, '<script>const C=', '<script src="mock_draft.js"></script>\n<script>c
 h = rep(h, '</style>', '.wrap{max-height:calc(100vh - 200px)}tr.drafted td{color:var(--muted)!important;text-decoration:line-through}tr.drafted td:nth-child(8){text-decoration:none}</style>')
 # explanation text
 h = rep(h, '<b>Adj OPS</b> = blend OPS (the average of Steamer600 and BDL on the <a href="scoresheet_defense.html">Defense</a> tab) plus a defense adjustment and a stolen-base adjustment, both in OPS terms.',
-        '<b>OBP and SLG</b> average Steamer and OOPSY (both FanGraphs, pulled Nov 28). OOPSY projects a lower league level than Steamer '
-        '(about 5 points of OBP and 9 of SLG for regulars), so OOPSY is moved up to Steamer&rsquo;s level first; that leaves the ranking order '
+        '<b>OBP and SLG</b> average Steamer and OOPSY (both FanGraphs, pulled Dec 11). OOPSY projects a lower league level than Steamer '
+        '(about 5 points of OBP and 8 of SLG for regulars), so OOPSY is moved up to Steamer&rsquo;s level first; that leaves the ranking order '
         'to the two systems&rsquo; player-by-player differences and keeps hitters OOPSY doesn&rsquo;t project from being overrated. '
         'Hitters without an OOPSY line use Steamer alone.<br><b>Adj OPS</b> = OPS plus a defense adjustment and a stolen-base adjustment '
         '(both in OPS terms; projected ranges are on the <a href="defense.html">Defense</a> tab).')
 a = h.index('<br>\n<b>OBP weight.</b>'); b = h.index('Replacement levels: <span id="repl">')
 WARTXT = (f'<b>WAR</b> is a Scoresheet version of FanGraphs WAR, using Steamer playing time (the <b>PA</b> column). Runs come from Scoresheet&rsquo;s own sim, measured on '
         f'2,700 team-seasons of 20+ team BLs (2022&ndash;26): team runs per game rise 14.7 per point of OBP and 10.4 per point of SLG, so OBP counts about 1.4&times; SLG here, '
-        f'unlike Adj OPS. Batting runs compare OBP/SLG with the Steamer league average (.320/.410; for OOPSY alone, OOPSY&rsquo;s own level, 5 and 9 points lower). Stolen-base and defense runs replace FanGraphs&rsquo; baserunning and '
+        f'unlike Adj OPS. Batting runs compare OBP/SLG with the Steamer league average (.320/.410; for OOPSY alone, OOPSY&rsquo;s own level, about 5 and 8 points lower). Stolen-base and defense runs replace FanGraphs&rsquo; baserunning and '
         f'Statcast fielding runs (OAA-based, which FanGraphs adopted in place of UZR) with the SB adj and Def adj columns (projected Scoresheet range and errors, or catcher arm). The <b>positional adjustment</b> is recalculated for Scoresheet, '
         f'because FanGraphs&rsquo; values reflect MLB fielding, which Scoresheet&rsquo;s ranges already capture: it is how far each position&rsquo;s starter pool '
         f'(top 24 lines at each position by Adj OPS, top 72 in the OF) falls short of the overall starter average on offense, in runs per 600 PA: '
@@ -159,46 +166,64 @@ WARTXT = (f'<b>WAR</b> is a Scoresheet version of FanGraphs WAR, using Steamer p
 RL = 'Replacement levels: <span id="repl"></span>.'
 h = h[:a] + '<br>' + RL + '<br>' + WARTXT[:-4] + h[b + len(RL):]
 f0 = h.index('<footer>'); f1 = h.index('<p class="credit">')
-h = h[:f0] + ('<footer>Click a header to sort; click again to reverse. Sources: Steamer600 and OOPSY 2027 projections (FanGraphs, Nov 28), '
+h = h[:f0] + ('<footer>Click a header to sort; click again to reverse. Sources: Steamer600 and OOPSY 2027 projections (FanGraphs, Dec 11), '
               'FanGraphs fielding and catcher data 2024&ndash;26, Scoresheet player files and 2022&ndash;26 league results; range, error, and catcher '
-              f'models fitted to Scoresheet\'s published 2026 ratings. Stolen bases are Steamer600 from the Nov 18 build; PA are Steamer (Nov 30). Ages are 2027 season ages (age on June 30, 2027). Built {BUILT}.') + h[f1:]
+              f'models fitted to Scoresheet\'s published 2026 ratings. Stolen bases are Steamer600, from the bdlight.net rankings; PA are Steamer (Dec 11). Ages are 2027 season ages (age on June 30, 2027). Built {BUILT}.') + h[f1:]
 assert 'BDL' not in h and 'id="mlb"' not in h, [m.start() for m in re.finditer('BDL', h)][:5]
 open(f'{OUT}/hitters.html', 'w', encoding='utf-8').write(h)
 
 # ------------------------------------------------------------------ pitchers
-cols = ['mlbam', 'name', 'team', 'GS', 'G', 'SV', 'IP', 'ERA', 'FIP', 'WHIP', 'K', 'BB', 'WAR', 'sR', 'oR', 's6IP', 's6R', 'o100']
-P = pd.DataFrame([l.split('|') for l in open(f'{RAW}/pit.txt', encoding='utf-8').read().strip().split('\n')], columns=cols)
-for c in cols[3:]:
-    P[c] = pd.to_numeric(P[c], errors='coerce')
-P['mlbam'] = P.mlbam.astype(int)
+# Dec 11 pull (raw/pit_dec11.txt): id|name|team|GS|G|SV|Steamer IP,ERA,FIP,WHIP,K%,BB%,WAR,RA9-WAR|Steamer600 IP,RA9-WAR|OOPSY (same 8)
+SK = ['IP', 'ERA', 'FIP', 'WHIP', 'K', 'BB', 'WAR', 'RA9']
+def _sys(t):
+    v = [None if x == '' else float(x) for x in t.split(',')] if t else None
+    return dict(zip(SK, v)) if v else None
+PR = []
+for l in open(f'{RAW}/pit_dec11.txt', encoding='utf-8').read().strip().split('\n'):
+    f = l.split('|') + [''] * 9
+    s6 = [float(x) for x in f[7].split(',')] if f[7] else None
+    PR.append(dict(mlbam=int(f[0]), name=f[1], team=f[2], GS=float(f[3]), G=float(f[4]), SV=float(f[5]), S=_sys(f[6]), s6IP=s6[0] if s6 else None,
+                   s6R=s6[1] if s6 else None, O=_sys(f[8])))
 tsv = pd.read_csv(f'{RAW}/bl26.tsv', sep='\t').drop_duplicates('MLBAM').set_index('MLBAM')
 BD = {838343: '1999-11-15', 804267: '2002-01-17', 690279: '2000-02-23', 663567: '1997-04-18', 666205: '1997-10-07', 800600: '2003-02-10',
-      593423: '1993-03-21', 814490: '2002-08-25', 641482: '1994-12-10', 805345: '1999-01-22', 824620: '2001-11-19', 808955: '1997-08-31'}
+      593423: '1993-03-21', 594027: '1991-01-09', 814490: '2002-08-25', 641482: '1994-12-10', 805345: '1999-01-22', 824620: '2001-11-19', 808955: '1997-08-31'}
 def age(i):
-    if i in tsv.index: return int(tsv.loc[i, 'age']) + 1          # Scoresheet 2026 age + 1 = 2027 season age (checked on 190 FT pitchers)
+    if i in tsv.index and pd.notna(tsv.loc[i, 'age']): return int(tsv.loc[i, 'age']) + 1   # Scoresheet 2026 age + 1 = 2027 season age
+    if i not in BD: return None
     d = datetime.date.fromisoformat(BD[i]); ref = datetime.date(2027, 6, 30)
     return ref.year - d.year - ((ref.month, ref.day) < (d.month, d.day))
 def role(r):
     # RP = Scoresheet SR, or projected in relief by Steamer600 (65 IP); SP otherwise. Scoresheet's P covers every non-SR pitcher.
-    if r.mlbam in tsv.index and tsv.loc[r.mlbam, 'pos'] == 'SR': return 'RP'
-    if pd.notna(r.s6IP): return 'SP' if r.s6IP > 100 else 'RP'
-    return 'SP' if r.G > 0 and r.GS / r.G > 0.5 else 'RP'
-rows = []
-for r in P.itertuples():
+    if r['mlbam'] in tsv.index and tsv.loc[r['mlbam'], 'pos'] == 'SR': return 'RP'
+    if r['s6IP'] is not None: return 'SP' if r['s6IP'] > 100 else 'RP'
+    return 'SP' if r['G'] > 0 and r['GS'] / r['G'] > 0.5 else 'RP'
+def sysvals(d, r600):
+    v = [d[k] for k in SK] + [r600]
+    v.append(None if v[7] is None or r600 is None else (v[7] + r600) / 2)
+    return v
+rows = []; PSYS = {}
+for r in PR:
     ro = role(r); full = 200 if ro == 'SP' else 65
-    s6 = None if pd.isna(r.s6R) else r.s6R * full / r.s6IP          # Steamer600 at the full workload for his Scoresheet role
-    o6 = None if pd.isna(r.o100) else r.o100 * full / 100            # OOPSY RA9-WAR per IP x full workload
-    w6 = [v for v in (s6, o6) if v is not None]; v6 = sum(w6) / len(w6)
-    wr = [v for v in (r.sR, r.oR) if pd.notna(v)]; vr = sum(wr) / len(wr)
-    avg = (vr + v6) / 2
-    rows.append(dict(mlbam=r.mlbam, Player=r.name, Team=r.team, Age=age(r.mlbam), Role=ro, IP=r.IP, ERA=r.ERA, FIP=r.FIP, WHIP=r.WHIP,
-                     K=r.K, BB=r.BB, WAR=r.WAR, RA9=round(vr, 2), R600=round(v6, 2), AVG=round(avg, 2), SV=r.SV, oops=pd.notna(r.oR),
-                     s6adj=pd.notna(r.s6IP) and r.s6IP != full))
+    S = O = None
+    if r['S']:
+        s600 = None if r['s6R'] is None else r['s6R'] * full / r['s6IP']           # Steamer600 at the full workload for the role
+        S = sysvals(r['S'], s600)
+    if r['O'] and r['O']['IP']:
+        O = sysvals(r['O'], r['O']['RA9'] / r['O']['IP'] * full)                  # OOPSY RA9-WAR per IP x full workload
+    have = [x for x in (S, O) if x]
+    B = [None if all(h[j] is None for h in have) else sum(h[j] for h in have if h[j] is not None) / sum(1 for h in have if h[j] is not None) for j in range(10)]
+    B[9] = (B[7] + B[8]) / 2
+    ipS = r['S']['IP'] if r['S'] else r['O']['IP']
+    if ipS < 20 and not (r['s6R'] or 0) >= 2.8: continue                         # tiny-IP minor leaguers; keeps injured aces (Ragans, Greene)
+    rnd = lambda v: [None if x is None else round(x, 2) for x in v]
+    PSYS[r['mlbam']] = [rnd(B), rnd(S or B), rnd(O or (S or B))]
+    rows.append(dict(mlbam=r['mlbam'], Player=r['name'], Team=r['team'], Age=age(r['mlbam']), Role=ro, IP=B[0], ERA=B[1], FIP=B[2], WHIP=B[3],
+                     K=B[4], BB=B[5], WAR=B[6], RA9=round(B[7], 2), R600=round(B[8], 2), AVG=round(B[9], 2), SV=r['SV'], oops=O is not None, s6adj=False))
 X = pd.DataFrame(rows)
 keep = (X.AVG >= 1.0) | ((X.Role == 'RP') & (X.R600 >= 0.7))
 X = X[keep].sort_values('AVG', ascending=False).reset_index(drop=True)
-print('pitchers', len(X), X.Role.value_counts().to_dict(), 'no OOPSY:', (~X.oops).sum(), 'S600 rescaled:', X.s6adj.sum(),
-      X[X.s6adj].Player.tolist())
+print('pitchers', len(X), X.Role.value_counts().to_dict(), 'no OOPSY:', (~X.oops).sum(), 'no age:', X[X.Age.isna()].Player.tolist())
+X['Age'] = X.Age.fillna(0)
 assert X.mlbam.is_unique
 
 fh = open(f'{SITE}/scoresheet_ft_pitchers.html', encoding='utf-8').read()
@@ -218,7 +243,7 @@ PDAT = [[i + 1, r.Player, r.Team, '', int(r.Age), r.Role, None if pd.isna(r.IP) 
 PIN = X.mlbam.tolist()
 a = fh.index('<script>const C='); b = fh.index('</script></main></body></html>')
 js = ('<script>const C=' + json.dumps(PCOL, ensure_ascii=False) + ';\nconst D=' + json.dumps(PDAT, ensure_ascii=False, separators=(',', ':')) +
-      ';\nconst PIN=' + json.dumps(PIN) + ';\n' + r'''const XF=(r,v)=>r[IX['Role']]===v;
+      ';\nconst PIN=' + json.dumps(PIN) + ';\nconst PSYS=' + json.dumps([PSYS[m] for m in PIN], separators=(',', ':')) + ';\n' + r'''const XF=(r,v)=>r[IX['Role']]===v;
 const DR={};(window.MOCK_DRAFT||[]).forEach(d=>{DR[d.mlbam]=d});
 const IX=Object.fromEntries(C.map((c,i)=>[c.n,i])),STI=IX['Status'],AGI=IX['Age'],NI=IX['Player'];
 const ST=D.map((r,i)=>DR[PIN[i]]?'D':'A');
@@ -239,6 +264,11 @@ function render(){const s=fold(fv('q').trim()),sv=fv('st'),av=+fv('ag'),ex=fv('x
  document.querySelectorAll('#t th').forEach(th=>th.setAttribute('aria-sort',+th.dataset.k===key?(dir>0?'ascending':'descending'):'none'));}
 document.querySelectorAll('#t th').forEach(th=>th.addEventListener('click',()=>{const k=+th.dataset.k;if(k===key)dir=-dir;else{key=k;dir=(C[k].d==='asc')?1:-1}render()}));
 ['q','st','ag','xf'].forEach(id=>{const e=document.getElementById(id);if(e)e.addEventListener(id==='q'?'input':'change',render)});
+let PM='B';try{const s=localStorage.getItem('mock_pm');if(s==='S'||s==='O')PM=s}catch(e){}
+function setProj(){const j=PM==='S'?1:PM==='O'?2:0,c0=IX['IP'];D.forEach((r,i)=>{const v=PSYS[i][j];for(let k=0;k<10;k++)r[c0+k]=v[k]});
+ const ord=D.map((r,i)=>i).sort((a,b)=>D[b][IX['Avg RA9-WAR']]-D[a][IX['Avg RA9-WAR']]);ord.forEach((i,k)=>D[i][IX['Rk']]=k+1)}
+const pmE=document.getElementById('pm');if(pmE){pmE.value=PM;pmE.addEventListener('change',e=>{PM=e.target.value;try{localStorage.setItem('mock_pm',PM)}catch(x){}setProj();render()})}
+setProj();
 render();
 ''')
 fh = fh[:a] + js + fh[b:]
@@ -248,13 +278,13 @@ fh = rep(fh, '<title>FT Pitchers</title>', '<title>BL Mock Draft: Pitchers</titl
 a = fh.index('<h1>'); b = fh.index('<div class="controls">')
 fh = fh[:a] + (f'<h1>BL Mock Draft: Pitchers</h1><p class="sub">Pitchers with Avg RA9-WAR of 1.0+ (50/50 Steamer and OOPSY), plus relievers with 600 RA9-WAR of 0.7+ · {len(X)} pitchers</p>\n') + fh[b:]
 fh = re.sub(r'<label>Show <select id="st">.*?</select></label>', '<label>Show <select id="st"><option value="">All</option><option value="A">Available</option><option value="D">Drafted</option></select></label>', fh, count=1, flags=re.S)
-fh = re.sub(r'<label>FT team <select id="ftt">.*?</select></label>', '', fh, count=1, flags=re.S)
+fh = re.sub(r'<label>FT team <select id="ftt">.*?</select></label>', '<label>Projections <select id="pm"><option value="B">50/50 blend</option><option value="S">Steamer</option><option value="O">OOPSY</option></select></label>', fh, count=1, flags=re.S)
 a = fh.index('<div class="explain">'); b = fh.index('<footer>')
 nO = int((~X.oops).sum())
 fh = fh[:a] + (
     '<div class="explain"><b>BL Mock Draft.</b> Scoresheet&rsquo;s offseason mock league drafts 16 rounds. <b>Available</b> = not yet drafted; '
     'drafted players show the drafting owner and pick as picks come in, and Matt&rsquo;s team is shaded green (snake draft from slot 16: picks 16, 33, 64, 81, 112, 129, 160, 177, ...). <b>Age</b> filters use 2027 season age.<br>'
-    '<b>Projections.</b> Every column is a 50/50 average of Steamer and OOPSY (FanGraphs, pulled Nov 28). The two systems use the same FanGraphs '
+    '<b>Projections.</b> By default every column is a 50/50 average of Steamer and OOPSY (FanGraphs, pulled Dec 11); the Projections menu switches to either one alone (the list of pitchers stays the same). The two systems use the same FanGraphs '
     'playing time, so IP is nearly always identical. <b>600 RA9-WAR</b> is a full-workload value: <b>200 IP for starters and 65 for relievers</b>, '
     'the same workloads Steamer600 uses. OOPSY has no Steamer600 equivalent, so its RA9-WAR per inning is scaled to the pitcher&rsquo;s workload '
     '(Steamer600 RA9-WAR is scaled the same way in the rare case it disagrees with the role). <b>Avg RA9-WAR</b> '
@@ -341,7 +371,7 @@ function setProj(){const o=IX['OBP'],sl=IX['SLG'],op=IX['OPS'];
  B0.forEach((b,i)=>{const p=PROJ[i],hasO=p[2]!=null;let x,y;
   if(PM==='S'||(PM==='B'&&!hasO)){x=p[0];y=p[1]}else if(PM==='O'){x=hasO?p[2]:p[0]-SHO;y=hasO?p[3]:p[1]-SHS}else{x=(p[0]+p[2]+SHO)/2;y=(p[1]+p[3]+SHS)/2}
   x=Math.round(x*1000)/1000;y=Math.round(y*1000)/1000;b[o]=x;b[sl]=y;b[op]=Math.round((x+y)*1000)/1000;D[i][o]=x;D[i][sl]=y;});}
-function calcWAR(){const lo=PM==='O'?.3200-SHO:.3200,ls=PM==='O'?.4098-SHS:.4098,a=IX['Adj OPS'],po=IX['Pos'],pa=IX['PA'],w=IX['WAR'],w6=IX['WAR/600'],K=600/38;
+function calcWAR(){const lo=PM==='O'?.3203-SHO:.3203,ls=PM==='O'?.4104-SHS:.4104,a=IX['Adj OPS'],po=IX['Pos'],pa=IX['PA'],w=IX['WAR'],w6=IX['WAR/600'],K=600/38;
  const off=D.map(r=>K*(14.7*(r[IX['OBP']]-lo)+10.4*(r[IX['SLG']]-ls))+K*12.55*(r[IX['SB adj']]||0));
  const P={};let all=[];['C','1B','2B','3B','SS','OF'].forEach(p=>{const v=D.map((r,i)=>i).filter(i=>D[i][po]===p).sort((x,y)=>D[y][a]-D[x][a]).slice(0,p==='OF'?72:24).map(i=>off[i]);
   P[p]=v.reduce((s,x)=>s+x,0)/v.length;all=all.concat(v)});
@@ -374,8 +404,8 @@ open(f'{OUT}/pitchers.html', 'w', encoding='utf-8').write(t)
 NI_, TI_, AI_, POI_ = IX['Player'], IX['Team'], IX['Age'], IX['Pos']
 HDATA = [[HPIN[i], r[NI_].split(' ', 1)[1], r[TI_] or '', r[AI_], r[POI_], r[IX['SB adj']] or 0, r[IX['Def adj']] or 0, r[IX['Proj Rng']], r[IX['PA']]]
          for i, r in enumerate(D)]
-PDATA = [[int(r.mlbam), r.Player, r.Team or '', int(r.Age), r.Role, None if pd.isna(r.IP) else (0 if r.IP < 5 else int(r.IP)), r.ERA,
-          round(float(r.RA9), 2), round(float(r.R600), 2), round(float(r.AVG), 2)] for r in X.itertuples()]
+PDATA = [[int(r.mlbam), r.Player, r.Team or '', int(r.Age), r.Role] + [[None if v[0] is None else (0 if v[0] < 5 else int(v[0])), v[1], v[7], v[8], v[9]] for v in PSYS[int(r.mlbam)]]
+         for r in X.itertuples()]
 # BA Top 100 (pasted by Matt Nov 30, 2026: raw/ba_top100_2026-11-30.txt). IDs/ages: Scoresheet 2026 list (age+1), else MLB Stats API birthdates (raw/ba_lookup.txt)
 BAL = open(f'{RAW}/ba_top100_2026-11-30.txt', encoding='utf-8').read().split('\n')
 BA = [[int(m.group(1)), m.group(2).strip(), BAL[i + 1].strip(), BAL[i + 2].strip()] for i, l in enumerate(BAL) if (m := re.match(r'^(\d+)\. (.+)$', l.strip()))]
@@ -400,7 +430,7 @@ for rk, nm, org, pos in BA:
 assert len(PROS) == 100
 print('BA prospects:', len(PROS), 'without MLBAM:', sum(p[1] is None for p in PROS), 'without age:', [p[2] for p in PROS if p[5] is None])
 open(f'{OUT}/data.js', 'w', encoding='utf-8').write(
-    f'// BL Mock Draft data, built {BUILT}\nwindow.MD={{LG:[.3200,.4098],SH:[{SH_OBP:.4f},{SH_SLG:.4f}],\n'
+    f'// BL Mock Draft data, built {BUILT}\nwindow.MD={{LG:[.3203,.4104],SH:[{SH_OBP:.4f},{SH_SLG:.4f}],\n'
     'H:' + json.dumps(HDATA, ensure_ascii=False, separators=(',', ':')) + ',\nHP:' + json.dumps(HPROJ, separators=(',', ':')) +
     ',\nP:' + json.dumps(PDATA, ensure_ascii=False, separators=(',', ':')) + ',\nX:' + json.dumps(PROS, ensure_ascii=False, separators=(',', ':')) + '};\n')
 
@@ -415,10 +445,12 @@ const MO=window.MOCK_ORDER||[],ME=window.MOCK_ME||16,NT=MO.length||24;
 const SLOT=t=>typeof t==='number'?t:(MO.findIndex(o=>o===t)+1)||0;
 const OWN=n=>MO[n-1]||('Team '+n);
 const SHORT=t=>{const o=typeof t==='number'?(MO[t-1]||('#'+t)):String(t);const a=o.split(/[\/,]/)[0].trim().split(' ');return a[a.length-1]};
-const PICKS=(window.MOCK_DRAFT||[]).slice();
+let PICKS=[];
 const OVERALL=d=>d.rd&&d.pk?(d.rd-1)*NT+d.pk:null;
 const PICKTXT=d=>d.rd?`${d.rd}.${d.pk||''}${OVERALL(d)?` (#${OVERALL(d)})`:''}`:'';
-const DRID=new Map(),DRNM=new Set();PICKS.forEach(d=>{if(d.mlbam!=null)DRID.set(d.mlbam,d);if(d.name)DRNM.add(d.name)});
+const DRID=new Map(),DRNM=new Set();
+function setPicks(a){PICKS=(a||[]).slice();DRID.clear();DRNM.clear();PICKS.forEach(d=>{if(d.mlbam!=null)DRID.set(d.mlbam,d);if(d.name)DRNM.add(d.name)})}
+setPicks(window.MOCK_DRAFT);
 const isDrafted=(id,name)=>(id!=null&&DRID.has(id))||(name&&DRNM.has(name));
 const r3=x=>Math.round(x*1000)/1000;
 const fmtV=v=>v==null?'':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(3).replace(/^0/,'');
@@ -439,7 +471,7 @@ function hitters(){
  const BY=new Map();L.forEach(l=>{if(!BY.has(l.id))BY.set(l.id,[]);BY.get(l.id).push(l)});
  const best=[...BY.values()].map(a=>a.slice().sort((x,y)=>y.vorp-x.vorp)[0]);
  return {L,BY,best,rep};}
-function pitchers(){return MD.P.map(p=>({id:p[0],name:p[1],team:p[2],age:p[3],role:p[4],ip:p[5],era:p[6],ra9:p[7],r600:p[8],avg:p[9],drafted:isDrafted(p[0],p[1])}))}
+function pitchers(){const j=PM==='S'?6:PM==='O'?7:5;return MD.P.map(p=>{const v=p[j];return {id:p[0],name:p[1],team:p[2],age:p[3],role:p[4],ip:v[0],era:v[1],ra9:v[2],r600:v[3],avg:v[4],drafted:isDrafted(p[0],p[1])}})}
 function prospects(){return MD.X.map(x=>({ba:x[0],id:x[1],name:x[2],pos:x[3],org:x[4],age:x[5],drafted:isDrafted(x[1],x[2])}))}
 // roster slots: fill C,1B,2B,3B,SS,OF,OF,OF,DH to maximize filled slots, then total VORP (so a SS/2B shifts to SS when a 2B-only player arrives)
 const SLOTS=['C','1B','2B','3B','SS','OF','OF','OF','DH'];
@@ -505,10 +537,10 @@ function redraw(){const H=hitters(),PI=pitchers(),X=prospects();
  const bestBy=k=>[...H.BY.values()].map(a=>a.filter(l=>l[k]!=null).sort((x,y)=>y[k]-x[k])[0]).filter(l=>l&&!l.drafted).sort((a,b)=>b[k]-a[k]);
  const AV={vorp:bestBy('vorp'),war:bestBy('war')},top=(pk,f)=>AV[SORT[pk]||'vorp'].filter(f).slice(0,10);
  const sp=PI.filter(p=>!p.drafted&&p.role==='SP').sort((a,b)=>b.avg-a.avg),rp=PI.filter(p=>!p.drafted&&p.role==='RP').sort((a,b)=>b.avg-a.avg);
- const n=PICKS.length,mine=myPicks(),nx=mine.find(p=>p>n);
+ const n=window.SS_DONE!=null?SS_DONE:PICKS.length,mine=myPicks(),nx=mine.find(p=>p>n);
  const tm=k=>window.SS_PICKTIME?SS_PICKTIME(k):NaN,ft=ms=>isNaN(ms)?'':new Date(ms).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
  window.NEXT_MS=nx?tm(nx):NaN;const first=n===0&&!isNaN(tm(1))?` Draft begins ${ft(tm(1))}.`:'';
- document.getElementById('dstat').innerHTML=`${n} pick${n===1?'':'s'} made.${first}`+(nx?` Next pick for team ${ME}: <b>round ${Math.ceil(nx/NT)}, pick ${(nx-1)%NT+1} (#${nx})</b>, ${nx-n-1} pick${nx-n-1===1?'':'s'} away`+(isNaN(window.NEXT_MS)?'.':`, at <b>${ft(window.NEXT_MS)}</b> <span id="cdown" class="cdown"></span>`):' Team '+ME+' is done.')+(window.SS_NOTE?` <span class="sub">${SS_NOTE}</span>`:'');
+ document.getElementById('dstat').innerHTML=`${PICKS.length} pick${PICKS.length===1?'':'s'} made.${first}`+(nx?` Next pick for team ${ME}: <b>round ${Math.ceil(nx/NT)}, pick ${(nx-1)%NT+1} (#${nx})</b>, ${nx-n-1} pick${nx-n-1===1?'':'s'} away`+(isNaN(window.NEXT_MS)?'.':`, at <b>${ft(window.NEXT_MS)}</b> <span id="cdown" class="cdown"></span>`):' Team '+ME+' is done.')+(window.SS_NOTE?` <span class="sub">${SS_NOTE}</span>`:'');
  tick();
  // position counts: each drafted hitter at his best-VORP position; pitchers by role; others by prospect position
  const cnt={C:0,'1B':0,'2B':0,'3B':0,SS:0,OF:0,DH:0,SP:0,RP:0,Other:0};const PB=new Map(PI.map(p=>[p.id,p]));
@@ -532,8 +564,10 @@ function redraw(){const H=hitters(),PI=pitchers(),X=prospects();
  document.getElementById('dash').innerHTML=cH+dH+card('Best available overall, by WAR',OCOLS,ov.slice(0,10))+card('Top hitters available',HCOLS,top('h_all',()=>true),'','h_all')+card('Top OPS available',OCOLS2,AV.vorp.slice().sort((a,b)=>b.ops-a.ops).slice(0,10))+posCard+card('Hitters under 25',HCOLS,top('h25',l=>l.age<25),'','h25')+card('Hitters under 28',HCOLS,top('h28',l=>l.age<28),'','h28')+
   card('Hitters under 31',HCOLS,top('h31',l=>l.age<31),'','h31')+card('Top SP available',PCOLS,sp.slice(0,10))+card('SP under 30',PCOLS,sp.filter(p=>p.age<30).slice(0,10))+card('Top RP available',PCOLS,rp.slice(0,10))+
   card('Top prospects available (Baseball America)',XCOLS,X.filter(x=>!x.drafted).slice(0,10));}
-function tick(){const e=document.getElementById('cdown');if(!e||isNaN(window.NEXT_MS))return;let d=Math.max(0,Math.round((window.NEXT_MS-Date.now())/1000));const D=Math.floor(d/86400),H=Math.floor(d%86400/3600),M=Math.floor(d%3600/60),S=d%60;e.textContent=d===0?'(due now)':'(in '+(D?D+'d ':'')+(D||H?H+'h ':'')+M+'m'+(D?'':' '+S+'s')+')'}
-setInterval(tick,1000);window.redraw=redraw;redraw();'''
+function tick(){const e=document.getElementById('cdown');if(!e||isNaN(window.NEXT_MS))return;let d=Math.max(0,Math.round((window.NEXT_MS-Date.now())/1000));const D=Math.floor(d/86400),H=Math.floor(d%86400/3600),M=Math.floor(d%3600/60),S=d%60;
+ const two=x=>String(x).padStart(2,'0');e.textContent=d===0?'(due now)':'(in '+(D?D+'d ':'')+(D||H?H+'h ':'')+(D||H?two(M):M)+'m '+two(S)+'s)'}
+setInterval(tick,1000);window.redraw=redraw;redraw();
+if(window.SS_WATCH)SS_WATCH(()=>{setPicks(window.MOCK_DRAFT);redraw()});'''
 dash = page('index.html', 'BL Mock Draft: Dashboard', 'BL Mock Draft: Dashboard',
             'Best available players, drafted counts, and position dropoffs, updated as picks come in. VORP and WAR for hitters below are based on similar calculations, except VORP is a rate stat and WAR has projected PA factored in. '
             'Hitter lists rank by VORP 20 by default; click VORP or WAR in a list&rsquo;s header to rank it by the other. Pitchers rank by Avg RA9-WAR. Click ☆ to flag a player.',
@@ -558,7 +592,8 @@ ROSJS = r'''function teamCard(t,H,PI,X){const R=teamRoster(t,H,PI,X);
 function redraw(){const H=hitters(),PI=pitchers(),X=prospects();const order=[ME].concat(Array.from({length:NT},(_, i)=>i+1).filter(t=>t!==ME));
  document.getElementById('teams').innerHTML=order.map(t=>teamCard(t,H,PI,X)).join('');}
 document.getElementById('pm').value=PM;document.getElementById('pm').addEventListener('change',e=>{setPM(e.target.value);redraw()});
-window.redraw=redraw;redraw();'''
+window.redraw=redraw;redraw();
+if(window.SS_WATCH)SS_WATCH(()=>{setPicks(window.MOCK_DRAFT);redraw()});'''
 ros = page('rosters.html', 'BL Mock Draft: Rosters', 'BL Mock Draft: Rosters',
            'All 24 mock-draft rosters, team 16 first, with hitters in Scoresheet lineup order (C, 1B, 2B, 3B, SS, three OF, DH) and the draft pick on the right.',
            f'<div class="controls">{PMSEL}</div><div class="grid" id="teams"></div>\n'
@@ -576,22 +611,35 @@ open(f'{OUT}/rosters.html', 'w', encoding='utf-8').write(ros)
 t26 = pd.read_csv(f'{RAW}/bl26.tsv', sep='\t').dropna(subset=['SSBB', 'MLBAM'])
 PINS = {int(r.SSBB): [int(r.MLBAM), f'{r.firstName} {r.lastName}'.strip()] for r in t26.itertuples()}
 open(f'{OUT}/pins.js', 'w', encoding='utf-8').write('// Scoresheet 2026 player number -> [MLBAM id, name]\nwindow.SS_PINS=' + json.dumps(PINS, ensure_ascii=False, separators=(',', ':')) + ';\n')
-LIVEJS = r"""// Merge picks from Scoresheet's live league file into MOCK_DRAFT, and expose the pick schedule.
-(function(){const L=window.lg_;if(!L||!L.rosters){window.SS_NOTE='(Scoresheet league file not loaded; showing saved picks only.)';return}
- const NT=L.rosters.length||24;
- if(window.pn_year_!==2026){window.SS_NOTE='(Scoresheet changed player numbering; picks need a site update.)'}
- else{const have=new Set((window.MOCK_DRAFT||[]).map(d=>d.mlbam));
-  L.rosters.forEach((r,t)=>{const slot=t+1;(r.pins||[]).forEach((pin,i)=>{const m=(window.SS_PINS||{})[pin];const id=m?m[0]:'ss'+pin;if(have.has(id))return;
-   const rd=i+1;window.MOCK_DRAFT.push({mlbam:id,name:m?m[1]:'Scoresheet #'+pin,to:slot,rd,pk:rd%2?slot:NT+1-slot,ss:pin});have.add(id)})})}
- const sc=L.picks_sched;if(!sc)return;const R=sc.last_r1,mg=e=>e-25200*Math.floor((e-43200)/86400),pg=e=>e+25200*Math.floor((e-43200)/61200);
- // time of overall pick k (1-based), as Scoresheet computes it
- window.SS_PICKTIME=k=>{const e=Math.min((k-1+(sc.n_skips_todo||0)+1)/(R*NT),1);return 1000*pg(mg(sc.last_pt)-17/24*sc.total_pt*(1-e))};
+LIVEJS = r"""// Picks from Scoresheet's live transaction file (BL_Mockdraft-T.js): each p(team, player#) is one pick, in draft order;
+// d() is an office draft, u() an undraft. The league file (BL_Mockdraft.js) gives the pick schedule.
+(function(){const W=window,SAVED=(W.MOCK_DRAFT||[]).slice();let seq=[];
+ W.set_owners=W.m=W.pm=W.r=W.sort=function(){};
+ W.p=W.d=function(t,pin){seq.push([t,pin])};
+ W.u=function(t,pin){for(let i=seq.length-1;i>=0;i--)if(seq[i][1]===pin){seq[i]=[seq[i][0],0];break}};
+ const SS='https://www.scoresheet.com/FOR_WWW1/BL_Mockdraft';
+ W.SS_TAGS=()=>{const q=Date.now();document.write('<script src="'+SS+'.js?'+q+'"><\/script><script src="'+SS+'-T.js?'+q+'"><\/script><script>SS_APPLY()<\/script>')};
+ W.SS_APPLY=function(){const L=W.lg_;W.SS_NOTE='';
+  if(!L){W.SS_NOTE='(Scoresheet league file not loaded; showing saved picks only.)';return}
+  const NT=(L.rosters&&L.rosters.length)||24,out=SAVED.slice();
+  if(W.pn_year_!==2026)W.SS_NOTE='(Scoresheet changed player numbering; picks need a site update.)';
+  else seq.forEach(([t,pin],i)=>{if(!pin)return;const k=i+1,m=(W.SS_PINS||{})[pin];
+   out.push({mlbam:m?m[0]:'ss'+pin,name:m?m[1]:'Scoresheet #'+pin,to:t,rd:Math.ceil(k/NT),pk:(k-1)%NT+1,ss:pin})});
+  W.MOCK_DRAFT=out;W.SS_DONE=seq.length;seq=[];
+  const sc=L.picks_sched;if(!sc){W.SS_PICKTIME=null;return}const R=sc.last_r1,mg=e=>e-25200*Math.floor((e-43200)/86400),pg=e=>e+25200*Math.floor((e-43200)/61200);
+  // time of overall pick k (1-based), as Scoresheet computes it (pick_ms1970 in sport-etc.min.js)
+  W.SS_PICKTIME=k=>{const e=Math.min((k-1+(sc.n_skips_todo||0)+1)/(R*NT),1);return 1000*pg(mg(sc.last_pt)-17/24*sc.total_pt*(1-e))}};
+ // reload both Scoresheet files every minute, and 20 seconds after each scheduled pick; cb runs when they are in
+ W.SS_WATCH=function(cb){let busy=false;
+  const load=()=>{if(busy)return;busy=true;const q=Date.now(),add=(u,f)=>{const e=document.createElement('script');e.src=u+'?'+q;e.onload=f;e.onerror=()=>{busy=false};document.head.appendChild(e)};
+   seq=[];add(SS+'.js',()=>add(SS+'-T.js',()=>{busy=false;const n0=(W.MOCK_DRAFT||[]).length;W.SS_APPLY();if(W.MOCK_DRAFT.length!==n0||W.SS_NOTE)cb()}))};
+  setInterval(load,60000);
+  setInterval(()=>{if(!W.SS_PICKTIME)return;const k=(W.SS_DONE||0)+1,t=W.SS_PICKTIME(k);if(Date.now()>t+20000&&Date.now()<t+25000)load()},5000)};
 })();
 """
 open(f'{OUT}/ss_live.js', 'w', encoding='utf-8').write(LIVEJS)
 LIVETAGS = ('<script src="mock_draft.js"></script>'
-            '<script>document.write(\'<script src="https://www.scoresheet.com/FOR_WWW1/BL_Mockdraft.js?\'+Date.now()+\'"><\\/script>\')</script>'
-            '<script src="pins.js"></script><script src="ss_live.js"></script>')
+            '<script src="pins.js"></script><script src="ss_live.js"></script><script>SS_TAGS()</script>')
 for f in ('index.html', 'hitters.html', 'pitchers.html', 'rosters.html'):
     t = open(f'{OUT}/{f}', encoding='utf-8').read()
     assert t.count('<script src="mock_draft.js"></script>') == 1, f

@@ -9,10 +9,12 @@ const MO=window.MOCK_ORDER||[],ME=window.MOCK_ME||16,NT=MO.length||24;
 const SLOT=t=>typeof t==='number'?t:(MO.findIndex(o=>o===t)+1)||0;
 const OWN=n=>MO[n-1]||('Team '+n);
 const SHORT=t=>{const o=typeof t==='number'?(MO[t-1]||('#'+t)):String(t);const a=o.split(/[\/,]/)[0].trim().split(' ');return a[a.length-1]};
-const PICKS=(window.MOCK_DRAFT||[]).slice();
+let PICKS=[];
 const OVERALL=d=>d.rd&&d.pk?(d.rd-1)*NT+d.pk:null;
 const PICKTXT=d=>d.rd?`${d.rd}.${d.pk||''}${OVERALL(d)?` (#${OVERALL(d)})`:''}`:'';
-const DRID=new Map(),DRNM=new Set();PICKS.forEach(d=>{if(d.mlbam!=null)DRID.set(d.mlbam,d);if(d.name)DRNM.add(d.name)});
+const DRID=new Map(),DRNM=new Set();
+function setPicks(a){PICKS=(a||[]).slice();DRID.clear();DRNM.clear();PICKS.forEach(d=>{if(d.mlbam!=null)DRID.set(d.mlbam,d);if(d.name)DRNM.add(d.name)})}
+setPicks(window.MOCK_DRAFT);
 const isDrafted=(id,name)=>(id!=null&&DRID.has(id))||(name&&DRNM.has(name));
 const r3=x=>Math.round(x*1000)/1000;
 const fmtV=v=>v==null?'':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(3).replace(/^0/,'');
@@ -33,7 +35,7 @@ function hitters(){
  const BY=new Map();L.forEach(l=>{if(!BY.has(l.id))BY.set(l.id,[]);BY.get(l.id).push(l)});
  const best=[...BY.values()].map(a=>a.slice().sort((x,y)=>y.vorp-x.vorp)[0]);
  return {L,BY,best,rep};}
-function pitchers(){return MD.P.map(p=>({id:p[0],name:p[1],team:p[2],age:p[3],role:p[4],ip:p[5],era:p[6],ra9:p[7],r600:p[8],avg:p[9],drafted:isDrafted(p[0],p[1])}))}
+function pitchers(){const j=PM==='S'?6:PM==='O'?7:5;return MD.P.map(p=>{const v=p[j];return {id:p[0],name:p[1],team:p[2],age:p[3],role:p[4],ip:v[0],era:v[1],ra9:v[2],r600:v[3],avg:v[4],drafted:isDrafted(p[0],p[1])}})}
 function prospects(){return MD.X.map(x=>({ba:x[0],id:x[1],name:x[2],pos:x[3],org:x[4],age:x[5],drafted:isDrafted(x[1],x[2])}))}
 // roster slots: fill C,1B,2B,3B,SS,OF,OF,OF,DH to maximize filled slots, then total VORP (so a SS/2B shifts to SS when a 2B-only player arrives)
 const SLOTS=['C','1B','2B','3B','SS','OF','OF','OF','DH'];
