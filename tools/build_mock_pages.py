@@ -273,7 +273,7 @@ render();
 ''')
 fh = fh[:a] + js + fh[b:]
 fh = fh.replace('<script src="ft_draft.js"></script>', '<script src="mock_draft.js"></script>').replace('tr.drafted td:nth-child(6){text-decoration:none}', 'tr.drafted td:nth-child(4){text-decoration:none}')
-fh = re.sub(r'<nav>.*?</nav><div class="subnav">.*?</div>', lambda m: nav('pitchers.html'), fh, count=1, flags=re.S)
+fh, _n = re.subn(r'<nav>.*?</nav>(<div class="subnav"[^>]*>.*?</div>)*', lambda m: nav('pitchers.html'), fh, count=1, flags=re.S); assert _n == 1 and '<div class="subnav"' not in fh
 fh = rep(fh, '<title>FT Pitchers</title>', '<title>BL Mock Draft: Pitchers</title>') if '<title>FT Pitchers</title>' in fh else re.sub(r'<title>.*?</title>', '<title>BL Mock Draft: Pitchers</title>', fh, 1)
 a = fh.index('<h1>'); b = fh.index('<div class="controls">')
 fh = fh[:a] + (f'<h1>BL Mock Draft: Pitchers</h1><p class="sub">Pitchers with Avg RA9-WAR of 1.0+ (50/50 Steamer and OOPSY), plus relievers with 600 RA9-WAR of 0.7+ · {len(X)} pitchers</p>\n') + fh[b:]
@@ -629,11 +629,10 @@ LIVEJS = r"""// Picks from Scoresheet's live transaction file (BL_Mockdraft-T.js
   const sc=L.picks_sched;if(!sc){W.SS_PICKTIME=null;return}const R=sc.last_r1,mg=e=>e-25200*Math.floor((e-43200)/86400),pg=e=>e+25200*Math.floor((e-43200)/61200);
   // time of overall pick k (1-based), as Scoresheet computes it (pick_ms1970 in sport-etc.min.js)
   W.SS_PICKTIME=k=>{const e=Math.min((k-1+(sc.n_skips_todo||0)+1)/(R*NT),1);return 1000*pg(mg(sc.last_pt)-17/24*sc.total_pt*(1-e))}};
- // reload both Scoresheet files every minute, and 20 seconds after each scheduled pick; cb runs when they are in
+ // reload both Scoresheet files 20 seconds after each scheduled pick; cb runs when they are in
  W.SS_WATCH=function(cb){let busy=false;
   const load=()=>{if(busy)return;busy=true;const q=Date.now(),add=(u,f)=>{const e=document.createElement('script');e.src=u+'?'+q;e.onload=f;e.onerror=()=>{busy=false};document.head.appendChild(e)};
    seq=[];add(SS+'.js',()=>add(SS+'-T.js',()=>{busy=false;const n0=(W.MOCK_DRAFT||[]).length;W.SS_APPLY();if(W.MOCK_DRAFT.length!==n0||W.SS_NOTE)cb()}))};
-  setInterval(load,60000);
   setInterval(()=>{if(!W.SS_PICKTIME)return;const k=(W.SS_DONE||0)+1,t=W.SS_PICKTIME(k);if(Date.now()>t+20000&&Date.now()<t+25000)load()},5000)};
 })();
 """

@@ -16,10 +16,9 @@
   const sc=L.picks_sched;if(!sc){W.SS_PICKTIME=null;return}const R=sc.last_r1,mg=e=>e-25200*Math.floor((e-43200)/86400),pg=e=>e+25200*Math.floor((e-43200)/61200);
   // time of overall pick k (1-based), as Scoresheet computes it (pick_ms1970 in sport-etc.min.js)
   W.SS_PICKTIME=k=>{const e=Math.min((k-1+(sc.n_skips_todo||0)+1)/(R*NT),1);return 1000*pg(mg(sc.last_pt)-17/24*sc.total_pt*(1-e))}};
- // reload both Scoresheet files every minute, and 20 seconds after each scheduled pick; cb runs when they are in
+ // reload both Scoresheet files 20 seconds after each scheduled pick; cb runs when they are in
  W.SS_WATCH=function(cb){let busy=false;
   const load=()=>{if(busy)return;busy=true;const q=Date.now(),add=(u,f)=>{const e=document.createElement('script');e.src=u+'?'+q;e.onload=f;e.onerror=()=>{busy=false};document.head.appendChild(e)};
    seq=[];add(SS+'.js',()=>add(SS+'-T.js',()=>{busy=false;const n0=(W.MOCK_DRAFT||[]).length;W.SS_APPLY();if(W.MOCK_DRAFT.length!==n0||W.SS_NOTE)cb()}))};
-  setInterval(load,60000);
   setInterval(()=>{if(!W.SS_PICKTIME)return;const k=(W.SS_DONE||0)+1,t=W.SS_PICKTIME(k);if(Date.now()>t+20000&&Date.now()<t+25000)load()},5000)};
 })();
