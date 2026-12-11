@@ -398,6 +398,13 @@ t = rep(t, "`<td class=\"${c.f==='txt'?'l':''} ${c.g?'grp':''}\">${fmt(r[i],c.f)
 t = rep(t, "\nrender();\n", "\ntb.addEventListener('click',e=>{const s=e.target.closest('.fl');if(!s)return;const id=+s.dataset.id;FL.has(id)?FL.delete(id):FL.add(id);saveFL();render()});\ndocument.getElementById('flbtn').addEventListener('click',shareFL);\nrender();\n")
 t = t.replace("<b>Age</b> filters use 2027 season age.", "<b>Age</b> filters use 2027 season age. Click the ☆ by a name to flag a player; flags are saved in your browser and shared with the Hitters page, and <b>Share flags</b> copies a link that adds your flags for whoever opens it.")
 open(f'{OUT}/pitchers.html', 'w', encoding='utf-8').write(t)
+# drafted rows: a darker shade than the striped rows, muted and struck through (same on both pages; team 16's picks stay green)
+DRCSS = ('#t tbody tr.drafted td{background:#e2ded3!important;color:var(--muted)!important;text-decoration:line-through}'
+         '@media (prefers-color-scheme:dark){#t tbody tr.drafted td{background:#262b33!important}}')
+for f, sc in (('hitters.html', 8), ('pitchers.html', 4)):
+    t = open(f'{OUT}/{f}', encoding='utf-8').read()
+    t = rep(t, '</style>', DRCSS + f'#t tbody tr.drafted td:nth-child({sc}){{text-decoration:none}}</style>')
+    open(f'{OUT}/{f}', 'w', encoding='utf-8').write(t)
 
 # ------------------------------------------------------------------ shared data + Dashboard (index.html) + Rosters
 # data.js: hitter lines, projections, pitchers, BA prospects. mock_calc.js: VORP/WAR (same math as the Hitters page), flags, picks, roster slots.
