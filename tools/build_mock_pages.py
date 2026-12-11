@@ -356,7 +356,9 @@ SHOWNEW = '<option value="D">Drafted</option><option value="F">Flagged</option><
 t = open(f'{OUT}/hitters.html', encoding='utf-8').read()
 t = rep(t, 'const C=', 'const PROJ=' + json.dumps(HPROJ) + f';const SHO={SH_OBP:.4f},SHS={SH_SLG:.4f};\n' + FLAGJS + 'const C=')
 t = rep(t, SHOWOPT, SHOWNEW)
-t = rep(t, '<label>Position <select id="lg">', '<label>Projections <select id="pm"><option value="B">50/50 blend</option><option value="S">Steamer</option><option value="O">OOPSY</option></select></label><label>Position <select id="lg">')
+# Projections menu goes after the Position filter, so Position sits next to Age
+_m = re.search(r'<label>Position <select id="lg">.*?</select></label>', t, re.S); assert _m
+t = t[:_m.end()] + '<label>Projections <select id="pm"><option value="B">50/50 blend</option><option value="S">Steamer</option><option value="O">OOPSY</option></select></label>' + t[_m.end():]
 t = rep(t, '<span id="count"></span>', '<span id="count"></span>' + FLAGCTL)
 t = rep(t, '</style>', FLAGCSS + '</style>')
 t = rep(t, 'left:86px;width:150px;min-width:150px;max-width:150px', 'left:86px;width:168px;min-width:168px;max-width:168px')
