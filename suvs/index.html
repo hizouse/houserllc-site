@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our next SUV</title>
+<meta name="claude:search" content="A research page comparing three-row all-wheel-drive SUVs for a family purchase: Toyota Grand Highlander Hybrid, Kia Telluride, Honda Pilot, Chevrolet Traverse, Hyundai Palisade and a used Chevy Tahoe. It shows cargo space behind the third row, prices against a budget line, new versus off-lease values, fuel costs and a seating plan for five people plus skis. Reads like a buyer's guide or car comparison worksheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1620);--ink:light-dark(#13202b,#e8eef3);--mut:light-dark(#4f5f6c,#9fb0bd);
+--blue:light-dark(#1b4f86,#244f7c);--snow:light-dark(#eef3f7,#16222e);--line:light-dark(#d4dde5,#2a3946);
+--acc:#e4572e;--good:light-dark(#1b4f86,#7fb3e8);--bar:light-dark(#9db6cf,#3d5b78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:22px}
+p{max-width:68ch;margin:0 0 .8em}a{color:inherit}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.hero{background:var(--blue);color:#fff}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p{color:#dbe7f2}
+.kick{font-weight:600;color:#ffd2c4;margin-bottom:.6em}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.fig b{display:block;font:700 clamp(26px,3.4vw,38px)/1 "Barlow Condensed",sans-serif}
+.fig span{font-size:14px;color:#c4d6e6}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.seg button{font:600 15px Barlow,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:2px solid var(--blue);background:var(--bg);color:var(--ink);cursor:pointer}.seg button[aria-pressed=true]{background:var(--blue);color:#fff}.seg button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.fig.hot b{color:#fff;background:var(--acc);display:inline-block;padding:2px 8px}
+nav{position:relative;background:var(--snow);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;max-width:1240px;margin:0 auto;padding:8px max(5vw,16px)}
+nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:600;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--bg);outline:2px solid var(--blue)}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+.scroll{overflow-x:auto}
+.alt{background:var(--snow)}
+.lede{font-size:18px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:20px}
+.alt .card{border-color:transparent}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--snow);color:var(--mut);margin-right:6px}
+.tag.pick{background:var(--acc);color:#fff}
+.guess{font-size:13px;color:var(--mut)}
+.est{border-bottom:1px dotted var(--mut)}
+/* bars */
+.rows{display:grid;gap:10px;margin-top:16px}
+.row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:12px;align-items:center}
+.row .lab{font-weight:600;font-size:15px}
+.row .lab small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.track{position:relative;height:30px;background:var(--snow);border-radius:4px}
+.alt .track{background:var(--bg)}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--bar);border-radius:4px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-weight:600;font-size:14px;color:var(--ink)}
+.fill.me{background:var(--blue);color:#fff}
+.fill.ref{background:var(--mut);color:#fff}
+.mark{position:absolute;top:-6px;bottom:-6px;border-left:2px dashed var(--acc)}
+.mark.cap{border-left-style:solid}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:14px;height:0;border-top:2px dashed var(--acc);vertical-align:middle;margin-right:6px}
+.legend i.s{border-top-style:solid}
+/* cards grid */
+.cands{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px;margin-top:20px}
+.cand h3{margin-bottom:4px}
+.cand .price{font:700 28px/1 "Barlow Condensed",sans-serif;margin:10px 0 2px}
+.cand ul{margin:10px 0 0;padding-left:18px}.cand li{margin-bottom:4px}
+.cand.top{border:2px solid var(--acc)}
+.verdict{font-weight:600;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut)}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.steps{padding-left:22px}ol.steps li{margin-bottom:10px;max-width:68ch}
+.src{font-size:14px;columns:2 320px;padding-left:18px}.src li{margin-bottom:6px;break-inside:avoid}
+footer{background:var(--blue);color:#dbe7f2;font-size:14px}
+svg text{font-family:Barlow,sans-serif}
+@media(max-width:760px){.hero .in,.two{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="in">
+  <div>
+   <p class="kick">Research as of December 12, 2026</p>
+   <h1>The Grand Highlander Hybrid XLE AWD is the best fit. A leftover 2026 costs about $53–55k out the door.</h1>
+   <p class="lede">It has the most usable space behind the third row of any midsize SUV tested, about 34 mpg, optional captain's chairs and SofTex seats. Bought new, it's under the $55k cap but over $50k once tax and fees are in. A certified 2024 or 2025 hybrid with about 30,000 miles should come in near $50k.</p>
+   <div class="figs">
+    <div class="fig hot"><b>~$53.4k</b><span>new 2026 XLE AWD out the door at 5.13% tax</span></div>
+    <div class="fig"><b>14.5 ft³</b><span>measured behind 3rd row, most in its class</span></div>
+    <div class="fig"><b>36/32</b><span>city / highway mpg, AWD</span></div>
+   </div>
+  </div>
+  <figure style="margin:0">
+   <svg viewBox="0 0 300 460" width="100%" role="img" aria-label="Top-down seating plan: driver and front passenger, two second-row captain's chairs, one third-row passenger, and the other third-row seat folded with skis lying through the aisle">
+    <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#e9eef3"/><stop offset="1" stop-color="#c9d4de"/></linearGradient></defs>
+    <ellipse cx="156" cy="236" rx="118" ry="222" fill="#0f3a63"/>
+    <rect x="44" y="14" width="212" height="432" rx="70" fill="url(#g)"/>
+    <rect x="62" y="70" width="176" height="56" rx="20" fill="#8fb0cc" opacity=".55"/>
+    <rect x="58" y="380" width="184" height="46" rx="16" fill="#8fb0cc" opacity=".45"/>
+    <!-- seats -->
+    <g fill="#13202b">
+     <rect x="72" y="140" width="62" height="58" rx="12"/><rect x="166" y="140" width="62" height="58" rx="12"/>
+     <rect x="72" y="222" width="62" height="58" rx="12"/><rect x="166" y="222" width="62" height="58" rx="12"/>
+     <rect x="72" y="300" width="74" height="54" rx="10"/>
+    </g>
+    <rect x="152" y="300" width="76" height="54" rx="10" fill="#9fb0bd"/>
+    <g fill="#ffd2c4"><circle cx="103" cy="166" r="13"/><circle cx="197" cy="166" r="13"/><circle cx="103" cy="248" r="13"/><circle cx="197" cy="248" r="13"/><circle cx="109" cy="324" r="13"/></g>
+    <!-- skis -->
+    <g fill="#e4572e"><rect x="176" y="208" width="8" height="200" rx="4"/><rect x="190" y="212" width="8" height="196" rx="4"/><rect x="204" y="216" width="8" height="192" rx="4"/></g>
+    <g fill="#fff" font-size="13" font-weight="600">
+     <text x="103" y="214" text-anchor="middle" fill="#13202b">driver</text>
+     <text x="150" y="298" text-anchor="middle" fill="#13202b" font-size="12">5th rider</text>
+    </g>
+    <g font-size="13" fill="#fff" font-weight="600">
+     <text x="150" y="452" text-anchor="middle">folded 40% side carries skis</text>
+    </g>
+    <text x="150" y="38" text-anchor="middle" fill="#13202b" font-size="13" font-weight="600">front</text>
+   </svg>
+   <figcaption style="font-size:14px;color:#c4d6e6">Five riders plus skis with captain's chairs: the fifth person takes one third-row seat, the other side folds flat, and skis run up the aisle between the captain's chairs. Drawn to show the layout, not to scale.</figcaption>
+  </figure>
+ </div>
+</header>
+
+<nav aria-label="Sections"><div class="scroll">
+ <a href="#skis">Five plus skis</a><a href="#cargo">Cargo</a><a href="#price">Out-the-door price</a><a href="#cars">The candidates</a><a href="#used">New vs off-lease</a><a href="#money">Financing and fuel</a><a href="#next">Next steps</a><a href="#sources">Sources</a>
+</div></nav>
+
+<section class="band" id="skis"><div class="in two">
+ <div>
+  <h2>Captain's chairs and five riders work together, if the third row splits 60/40</h2>
+  <p>With captain's chairs the second row holds two, so the fifth person rides in the third row. The third row's other section folds flat and becomes the ski tunnel, with ski tips running into the aisle between the captain's chairs. All the candidates here have a split third row.</p>
+  <p>With an 8-seat bench instead, all five fit in the first two rows and the whole third row folds. That gives roughly double the floor, which matters more on trips with bags and boots too.</p>
+ </div>
+ <div class="card">
+  <h3>What to test at the dealer</h3>
+  <ul>
+   <li>Bring your longest skis and poles. Lay them on the folded 40% side with the fifth seat up.</li>
+   <li>Check that the ski tips clear the second-row armrests and the console between captain's chairs.</li>
+   <li>Put boot bags and one duffel in the space that is left behind the upright seat.</li>
+   <li>If it is tight, a roof box (about $600 to $1,000) solves skis for good and frees the inside. Toyota's Woodland trim includes roof rails.</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band alt" id="cargo"><div class="in">
+ <h2>Every candidate beats the MDX behind the third row on paper, but measured space is closer</h2>
+ <p>Makers' claims vary in how they measure. Cars.com puts real luggage in each vehicle with the same method, which is the fairer comparison. The 2014 MDX is about 15.8 cubic feet by Acura's claim, so each candidate's claim is compared to that line.</p>
+ <div class="rows" id="cargoRows"></div>
+ <div class="legend"><span><i></i>2014 MDX, 15.8 ft³ claimed</span><span>Darker bar: measured by Cars.com. Lighter bar: maker's claim.</span></div>
+ <p class="guess" style="margin-top:12px">Grand Highlander, Pilot and MDX claims are figures I know from the makers' spec sheets rather than pages fetched today, so treat them as about right. Palisade's claim isn't shown because I couldn't confirm it.</p>
+</div></section>
+
+<section class="band" id="price"><div class="in">
+ <h2>Out the door, only the Traverse and used options stay under $50k</h2>
+ <p>Each bar is the expected selling price plus sales tax, Colorado's first-year ownership tax, registration and the dealer's fee. Selling price assumes the typical discount for that model: none for Toyota, which is selling at sticker plus fees right now.</p>
+ <div class="seg" role="group" aria-label="Sales tax rate">
+  <button type="button" id="t1" aria-pressed="true">5.13% tax, outside town limits</button>
+  <button type="button" id="t2" aria-pressed="false">7.63% tax, inside town limits</button>
+ </div>
+ <div class="rows" id="priceRows"></div>
+ <div class="legend"><span><i></i>$50k, the comfortable line</span><span><i class="s"></i>$55k, the hard cap</span></div>
+ <p class="guess" style="margin-top:12px">Ownership tax is estimated at 2.1% of 85% of MSRP for a new car and about 1.5% for a two-year-old one. Registration is about $150. Dealer fees: $1,149 seen on Denver-area Toyota listings, $749 typical at Kia, about $900 assumed elsewhere. Used hybrid Grand Highlander prices are my estimate: Front Range certified 2024 gas XLEs list at $40.7k to $42k, and hybrids usually ask a few thousand more.</p>
+</div></section>
+
+<section class="band alt" id="cars"><div class="in">
+ <h2>The candidates, ranked for your list</h2>
+ <div class="cands" id="cands"></div>
+ <p class="guess" style="margin-top:14px">Marked with a dotted underline: estimates or facts I could not confirm on a current page. I'll check each before you go to a dealer.</p>
+</div></section>
+
+<section class="band" id="used"><div class="in">
+ <h2>Off-lease saves real money on a Telluride or Pilot, and little on a Grand Highlander</h2>
+ <p>Grand Highlanders hold value so well that a 2024 with 40,000 miles sells for only about $5,000 less than a new 2026 XLE. You'd give up the warranty and fresh tires for that. The off-lease Telluride is where your original $40k plan works best.</p>
+ <div class="scroll"><table class="stack">
+  <thead><tr><th>Used model</th><th>Typical asking price</th><th>Typical miles</th><th>Compared to new</th></tr></thead>
+  <tbody id="usedRows"></tbody>
+ </table></div>
+ <p class="guess" style="margin-top:10px">Median dealer asking prices from CarWhere, November 14, 2026, all trims and powertrains together. Grand Highlander hybrids usually ask more than the gas version shown in this median.</p>
+</div></section>
+
+<section class="band alt" id="money"><div class="in two">
+ <div>
+  <h2>No promo rate under 3% today, so plan on paying cash</h2>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Brand</th><th>Latest offer found</th><th>Under 3%?</th></tr></thead>
+   <tbody>
+    <tr><td>Chevrolet Traverse</td><td>2.9% for 36 or 48 months on 2026 models, ended Nov 30. No December offer posted yet.</td><td>Was yes</td></tr>
+    <tr><td>Honda Pilot</td><td>3.99% for up to 36 months (ended Nov 2; a California program runs to Jan 4)</td><td>No</td></tr>
+    <tr><td>Hyundai Palisade</td><td>3.9% for 60 months plus $750 to $1,000 cash (ended Nov 2)</td><td>No</td></tr>
+    <tr><td>Kia Telluride</td><td>No rate found. Denver dealers typically take $1,100 off; good deals reach $2,800.</td><td>Unknown</td></tr>
+    <tr><td>Toyota Grand Highlander</td><td>No current offer found; Denver-area stores list at MSRP plus fees.</td><td>Unknown</td></tr>
+   </tbody>
+  </table></div>
+  <p class="guess" style="margin-top:10px">Incentives change at month start and by region. I'll recheck once I know where you're shopping.</p>
+ </div>
+ <div>
+  <h2>The hybrid saves about $650 a year in gas over a V6</h2>
+  <p>The 2027 XLE ends up over the $55k cap once tax and fees are in, so a leftover 2026 is the one to find. At 12,000 miles a year and $3.00 a gallon, both of which are my assumptions:</p>
+  <div class="rows" id="fuelRows"></div>
+  <p class="guess" style="margin-top:10px">Combined AWD ratings. Grand Highlander Hybrid about 34 (from 36/32). Telluride Hybrid AWD isn't rated yet, so 32 is my estimate. Tahoe 17 is approximate.</p>
+ </div>
+</div></section>
+
+<section class="band" id="next"><div class="in two">
+ <div>
+  <h2>Next steps</h2>
+  <ol class="steps">
+   <li><b>Decide new versus certified used.</b> New is about $53–55k out the door with a full warranty. A certified 2024–25 hybrid is about $50k with roughly 30,000 miles and Toyota's certified warranty.</li>
+   <li><b>Negotiate the out-the-door number, not the sticker.</b> Ask Toyota dealers in writing to drop the $1,149 fee or match a competitor; that alone moves the total toward $52k.</li>
+   <li><b>Test-drive two cars back to back:</b> Grand Highlander Hybrid XLE and the 2027 Telluride Hybrid EX, with skis. If you want "really big," add a Traverse to that day; it's the only new one under $50k out the door.</li>
+   <li><b>Buy a leftover 2026 before the new year if a good one shows up.</b> Dealers want 2026 stock gone and 2027 XLEs list for $2,000 to $3,500 more.</li>
+  </ol>
+ </div>
+ <div class="card">
+  <h3>What would change the pick</h3>
+  <ul>
+   <li>If skis don't fit to your liking with captain's chairs, choose the 8-seat XLE or add a roof box. Both are fine on a Grand Highlander.</li>
+   <li>If you really want Tahoe-sized, the only way under $55k is a used 2022 or 2023 with 58,000 to 77,000 miles and 17 mpg. I'd steer away from that.</li>
+   <li>If you want to stay near $40k, a 2023 or 2024 Telluride SX with 30,000 to 40,000 miles is the best value here.</li>
+   <li>If Chevrolet brings back sub-3% financing in December, a Traverse becomes a stronger value pick.</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band alt" id="sources"><div class="in">
+ <h2>Sources</h2>
+ <ul class="src">
+  <li><a href="https://www.cars.com/RESEARCH/TOYOTA-GRAND_HIGHLANDER_HYBRID-2026">Cars.com, 2026 Grand Highlander Hybrid trims and mpg</a></li>
+  <li><a href="https://www.carscoops.com/2026/10/2027-toyota-grand-highlander-debut/">Carscoops, 2027 Grand Highlander and Woodland pricing</a></li>
+  <li><a href="https://www.edmunds.com/new-toyota-grand-highlander-hybrid-for-sale-aurora-co/">Edmunds, Grand Highlander Hybrid listings near Aurora, CO</a></li>
+  <li><a href="https://www.edmunds.com/car-news/2027-kia-telluride-hybrid-pricing-guide.html">Edmunds, 2027 Telluride pricing</a></li>
+  <li><a href="https://www.truecar.com/blog/kia-telluride-trim-levels/">TrueCar, 2027 Telluride trims and cargo</a></li>
+  <li><a href="https://caredge.com/guides/best-kia-telluride-deals-denver-co">CarEdge, Telluride deals in Denver</a></li>
+  <li><a href="https://www.cars.com/articles/how-much-is-the-2026-honda-pilot-519645">Cars.com, 2026 Pilot pricing</a></li>
+  <li><a href="https://www.kbb.com/honda/pilot/deals-incentives">KBB, Pilot incentives</a></li>
+  <li><a href="https://www.carwhere.com/incentives/honda/pilot">CarWhere, Pilot incentives</a></li>
+  <li><a href="https://gmauthority.com/blog/2026/11/chevy-traverse-discount-lease-finance-deals-incentives-offers-november-2026/">GM Authority, Traverse offers November 2026</a></li>
+  <li><a href="https://www.cargurus.com/research/2026-Chevrolet-Traverse-c34134">CarGurus, 2026 Traverse review</a></li>
+  <li><a href="https://www.cars.com/research/hyundai-palisade_hybrid-2026/">Cars.com, 2026 Palisade Hybrid trims</a></li>
+  <li><a href="https://www.kbb.com/hyundai/palisade/deals-incentives/">KBB, Palisade incentives</a></li>
+  <li><a href="https://www.cars.com/articles/how-much-cargo-space-does-the-2027-kia-telluride-have-527544/">Cars.com, measured cargo, 2027 Telluride and rivals</a></li>
+  <li><a href="https://cars.com/articles/how-does-the-2026-chevrolet-traverse-compare-with-other-three-row-suvs-524732/">Cars.com, measured cargo, Traverse vs rivals</a></li>
+  <li><a href="https://www.jalopnik.com/2326690/suvs-ranked-best-to-worst-cargo-space-behind-third-row/">Jalopnik, cargo behind third row, full-size SUVs</a></li>
+  <li><a href="https://www.carwhere.com/used-car-prices/toyota/grand-highlander">CarWhere, used Grand Highlander prices</a></li>
+  <li><a href="https://www.carwhere.com/used-car-prices/kia/telluride/2024">CarWhere, used 2024 Telluride prices</a></li>
+  <li><a href="https://www.carwhere.com/used-car-prices/honda/pilot/2024">CarWhere, used 2024 Pilot prices</a></li>
+  <li><a href="https://www.carwhere.com/used-car-prices/chevrolet/tahoe/2022">CarWhere, used Tahoe prices</a></li>
+ </ul>
+</div></section>
+
+<footer class="band"><div class="in">Prices and offers change weekly. Everything here was checked on December 12, 2026 unless marked as an estimate.</div></footer>
+
+<script>
+{
+const esc=s=>String(s);
+const pct=(v,max)=>Math.min(100,v/max*100).toFixed(1)+'%';
+
+const cargo=[
+ {n:'Chevrolet Traverse',c:22.9,m:14.2},
+ {n:'Kia Telluride Hybrid',s:'2027',c:21.3,m:11.7},
+ {n:'Toyota Grand Highlander Hybrid',c:20.6,m:14.5,me:1},
+ {n:'Honda Pilot',c:18.6,m:11.5},
+ {n:'Hyundai Palisade Hybrid',s:'2026',m:11.4},
+ {n:'Chevy Tahoe',s:'used, full-size',c:25.5},
+ {n:'Acura MDX',s:'2014, yours today',c:15.8,ref:1}
+];
+const CMAX=27;
+document.getElementById('cargoRows').innerHTML=cargo.map(r=>`
+ <div class="row"><div class="lab">${esc(r.n)}${r.s?`<small>${esc(r.s)}</small>`:''}</div>
+ <div style="display:grid;gap:4px">
+  ${r.c?`<div class="track"><div class="fill${r.ref?' ref':''}" style="width:${pct(r.c,CMAX)}">${r.c} claimed</div><div class="mark" style="left:${pct(15.8,CMAX)}"></div></div>`:''}
+  ${r.m?`<div class="track"><div class="fill${r.me?' me':' ref'}" style="width:${pct(r.m,CMAX)}">${r.m} measured</div></div>`:''}
+ </div></div>`).join('');
+
+const price=[
+ {n:'Chevrolet Traverse LT AWD',s:'2026 new, cloth seats, ~4% off',p:43000,m:44800,f:900},
+ {n:'Honda Pilot EX-L AWD',s:'2026 new, ~4% off',p:46070,m:47990,f:900},
+ {n:'Kia Telluride EX AWD (gas)',s:'2027 new, typical $1.1k off',p:46235,m:47335,f:749},
+ {n:'Grand Highlander Hybrid XLE AWD',s:'2026 new at sticker',p:48763,m:48763,f:1149,me:1},
+ {n:'Grand Highlander Hybrid XLE AWD',s:'2024–25 certified, ~30k mi (estimate)',p:45000,m:50000,f:900,u:1},
+ {n:'Grand Highlander Hybrid XLE AWD',s:'2027 new at sticker',p:51896,m:51896,f:1149},
+ {n:'Kia Telluride Hybrid EX AWD',s:'2027 new, typical $1.1k off',p:48935,m:50035,f:749},
+ {n:'Grand Highlander Gas XLE AWD',s:'2024 certified, 27–35k mi',p:41500,m:47000,f:900,u:1},
+ {n:'Kia Telluride, used 2024',s:'median, ~38k mi',p:34700,m:46000,f:900,u:1}
+];
+const PMIN=30000,PMAX=60000;
+const pp=v=>((v-PMIN)/(PMAX-PMIN)*100).toFixed(1)+'%';
+let tax=.0513;
+const otd=r=>Math.round(r.p*(1+tax)+r.m*.85*(r.u?.015:.021)+150+r.f);
+const drawPrice=()=>{document.getElementById('priceRows').innerHTML=price.map(r=>{const t=otd(r);return `
+ <div class="row"><div class="lab">${esc(r.n)}<small>${esc(r.s)}</small></div>
+ <div class="track"><div class="fill${r.me?' me':''}" style="width:${pp(t)}">$${(t/1000).toFixed(1)}k</div>
+ <div class="mark" style="left:${pp(50000)}"></div><div class="mark cap" style="left:${pp(55000)}"></div></div></div>`}).join('');};
+const setTax=(v,id)=>{tax=v;for(const b of ['t1','t2'])document.getElementById(b).setAttribute('aria-pressed',b===id);drawPrice();};
+document.getElementById('t1').addEventListener('click',()=>setTax(.0513,'t1'));
+document.getElementById('t2').addEventListener('click',()=>setTax(.0763,'t2'));
+drawPrice();
+
+const cands=[
+ {n:'Toyota Grand Highlander Hybrid XLE AWD',t:'Best fit',top:1,p:'MSRP $48.8k (2026) · $50.8–52.3k (2027)',
+  li:['Most measured space behind the third row of any midsize SUV, and the roomiest third row (33.5 in of legroom)','36/32 mpg AWD, so around 34 combined','SofTex synthetic leather; captain\'s chairs optional on XLE','Holds value better than anything else here','Hybrid makes 245 hp. Fine for the mountains, not quick. Hybrid MAX is over budget.'],
+  v:'Buy this one if a 2026 XLE AWD with captain\'s chairs turns up near MSRP.'},
+ {n:'Kia Telluride Hybrid EX AWD (2027, all new)',t:'Runner-up',p:'$50.0k list, about $49k after a typical discount',
+  li:['Biggest claimed cargo (21.3 ft³) but only 11.7 ft³ measured','Hybrid rated up to 35 mpg FWD; AWD figure not out yet','SynTex synthetic leather on EX; captain\'s chairs optional','Kia dealers discount, unlike Toyota\'s right now','First model year of a new design, so expect some early bugs'],
+  v:'Worth a back-to-back drive. The gas EX AWD at $47.3k is the cheaper version.'},
+ {n:'Chevrolet Traverse AWD',t:'Most room for the money',p:'LT AWD <span class="est">≈$44.8k</span> · Z71 $50.9k',
+  li:['Most cargo of any midsize: 22.9 ft³ claimed, 14.2 measured','About 21 mpg combined, no hybrid','LT has cloth seats; leather is on High Country (over budget). <span class="est">Leather on Z71 or as an LT option not confirmed</span>','GM ran 2.9% financing through November, the only sub-3% rate found'],
+  v:'The answer if you want the biggest box and leather can be cloth.'},
+ {n:'Honda Pilot EX-L AWD',t:'Solid, but outclassed',p:'$48.0k',
+  li:['Real leather on EX-L','Smallest measured cargo here: 11.5 ft³ behind the third row','About 21 mpg combined; Honda\'s best rate was 3.99%','8 seats on EX-L. <span class="est">Captain\'s chairs come on higher trims</span>'],
+  v:'Costs nearly the same as the Grand Highlander Hybrid with less room and worse mileage.'},
+ {n:'Hyundai Palisade Hybrid SEL Premium AWD',t:'Also good',p:'$49.5k, <span class="est">destination may be extra</span>',
+  li:['29/30 mpg AWD; one owner reports about 24 in real driving','11.4 ft³ measured behind the third row','7 or 8 seat versions offered. <span class="est">Seat material on SEL Premium not confirmed</span>','Hyundai offered 3.9% plus cash in October'],
+  v:'A fine car, but it gives up space to the Grand Highlander at the same price.'},
+ {n:'Used Chevy Tahoe (2022–2023)',t:'The "really big" option',p:'$43.0k at 77k mi · $49.6k at 58k mi',
+  li:['25.5 ft³ behind the third row, the biggest here','Truck-based, with 4WD and a ladder frame','<span class="est">About 17 mpg</span>, so about $1,000 a year more in gas than the hybrid','A new Tahoe is well over the $55k cap'],
+  v:'Big, but you pay new-car money for a high-mileage truck. Not recommended.'},
+ {n:'Off-lease 2023–2024 Kia Telluride',t:'Your $40k plan',p:'2024 median $34.7k at about 38k mi',
+  li:['First-generation Telluride: well reviewed, V6, about 20 mpg','Look for SX or EX trims for leather and captain\'s chairs','Saves about $14k against a new Grand Highlander Hybrid'],
+  v:'The best value if you would rather keep the budget near $40k.'}
+];
+document.getElementById('cands').innerHTML=cands.map(c=>`
+ <article class="card cand${c.top?' top':''}"><span class="tag${c.top?' pick':''}">${c.t}</span>
+ <h3 style="margin-top:8px">${c.n}</h3><div class="price">${c.p}</div>
+ <ul>${c.li.map(x=>`<li>${x}</li>`).join('')}</ul><p class="verdict">${c.v}</p></article>`).join('');
+
+const used=[
+ ['2024 Grand Highlander (all)','$44,000','40,000','About $5k below a new 2026 Hybrid XLE'],
+ ['2025 Grand Highlander (all)','$46,900','29,000','About $2k below new'],
+ ['2024 Kia Telluride','$34,700','38,000','About $13k below a new 2027 gas EX AWD'],
+ ['2024 Honda Pilot','$38,400','37,000','About $10k below a new EX-L AWD'],
+ ['2023 Chevy Tahoe','$49,600','58,000','A new Tahoe costs well over $60k'],
+ ['2022 Chevy Tahoe','$43,000','77,000','']
+];
+document.getElementById('usedRows').innerHTML=used.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+
+const fuel=[['Grand Highlander Hybrid',34,1],['Telluride Hybrid (est.)',32],['Palisade Hybrid',29],['Pilot / Traverse',21],['Used Tahoe',17]];
+const cost=m=>Math.round(12000/m*3);
+document.getElementById('fuelRows').innerHTML=fuel.map(f=>`
+ <div class="row"><div class="lab">${f[0]}<small>${f[1]} mpg</small></div>
+ <div class="track"><div class="fill${f[2]?' me':''}" style="width:${pct(cost(f[1]),2200)}">$${cost(f[1]).toLocaleString()}/yr</div></div></div>`).join('');
+}
+</script>
+</body>
+</html>
