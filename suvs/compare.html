@@ -29,7 +29,7 @@ p{max-width:68ch;margin:0 0 .8em}a{color:inherit}
 .fig b{display:block;font:700 clamp(26px,3.4vw,38px)/1 "Barlow Condensed",sans-serif}
 .fig span{font-size:14px;color:#c4d6e6}
 .seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.seg button{font:600 15px Barlow,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:2px solid var(--blue);background:var(--bg);color:var(--ink);cursor:pointer}.seg button[aria-pressed=true]{background:var(--blue);color:#fff}.seg button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#cmp{min-width:1160px}#cmp td:first-child{min-width:210px}#cmp td.rt{font-size:14px;min-width:170px}#cmp th button{font:600 14px Barlow,sans-serif;color:var(--mut);background:none;border:0;padding:6px 0;min-height:44px;cursor:pointer;text-align:left}#cmp th button:focus-visible{outline:2px solid var(--blue)}#cmp th button[aria-sort]{color:var(--ink)}#cmp td small{display:block;color:var(--mut);font-size:13px}#cmp tr.me td{background:var(--snow)}#cmp tr.ref td{color:var(--mut)}#cmp td:first-child{font-weight:600}
+#cmp{min-width:1380px}#cmp td:first-child{min-width:210px}#cmp td.rt{font-size:14px;min-width:170px}#cmp th button{font:600 14px Barlow,sans-serif;color:var(--mut);background:none;border:0;padding:6px 0;min-height:44px;cursor:pointer;text-align:left}#cmp th button:focus-visible{outline:2px solid var(--blue)}#cmp th button[aria-sort]{color:var(--ink)}#cmp td small{display:block;color:var(--mut);font-size:13px}#cmp tr.me td{background:var(--snow)}#cmp tr.ref td{color:var(--mut)}#cmp td:first-child{font-weight:600}
 .fig.hot b{color:#fff;background:var(--acc);display:inline-block;padding:2px 8px}
 nav{position:relative;background:var(--snow);border-bottom:1px solid var(--line)}
 nav .scroll{display:flex;gap:6px;max-width:1240px;margin:0 auto;padding:8px max(5vw,16px)}
@@ -98,7 +98,7 @@ svg text{font-family:Barlow,sans-serif}
 <body>
 <header class="band top" style="padding-block:18px"><div class="in" style="max-width:1400px"><a href="./">‹ Back to the SUV research</a></div></header>
 <section class="band" id="chart" style="padding-top:20px"><div class="in" style="max-width:1400px">
- <h2>Side by side: counting synthetic leather, the Pilot, Grand Highlander and Telluride hybrids fit the $55k cap</h2>
+ <h2>Side by side: counting synthetic leather, the Pilot, Grand Highlander and Telluride hybrids, and (barely) the Enclave fit the $55k cap</h2>
  <p><b>Click any underlined column heading to sort; click again to reverse.</b> Each row is the lowest 4WD or AWD trim with leather or synthetic leather seats, at sticker price. "Out the door" adds 5.13% sales tax, ownership tax, registration and dealer fees. The used column is the same model three years old, the 2023 model year, except the Grand Highlander, which started in 2024.</p>
  <div class="wrap"><table id="cmp">
   <thead><tr>
@@ -108,14 +108,16 @@ svg text{font-family:Barlow,sans-serif}
    <th><button type="button" data-k="3">3 years old</button></th>
    <th><button type="button" data-k="4">Length (in)</button></th>
    <th><button type="button" data-k="5">Cargo behind 3rd row (ft³)</button></th>
+   <th><button type="button" data-k="12">CR cargo, 3rd row folded (ft³, depth)</button></th>
    <th><button type="button" data-k="6">MPG combined</button></th>
    <th><button type="button" data-k="8">Consumer Reports</button></th>
+   <th><button type="button" data-k="11">CR, 3-year-old model</button></th>
    <th><button type="button" data-k="10">J.D. Power</button></th>
    <th><button type="button" data-k="7">Edmunds (of 10)</button></th>
   </tr></thead>
   <tbody></tbody>
  </table></div>
- <p class="guess" style="margin-top:12px">Used prices are CarWhere median dealer asking prices from November 14, 2026, which mix certified and non-certified cars; Toyota and Honda certified cars usually ask $1,000 to $2,000 more. Several 2023 models are the previous design, noted in the row. Cargo shows the maker's claim, then the Cars.com measured figure where one exists. Mileage and prices marked ≈ are my estimates. Consumer Reports shows its 2027 overall score and predicted reliability (both out of 100), whether CR recommends it, and CR's reliability score for the three-year-old model year. Navigator isn't rated yet. J.D. Power doesn't publish a comparable model score everywhere, so that column shows its 2025–26 quality and dependability awards and the one model score I could read. Edmunds expert ratings as of late November to mid-December 2026.</p>
+ <p class="guess" style="margin-top:12px">Used prices are CarWhere median dealer asking prices from November 14, 2026, which mix certified and non-certified cars; Toyota and Honda certified cars usually ask $1,000 to $2,000 more. Several 2023 models are the previous design, noted in the row. Cargo shows the maker's claim, then the Cars.com measured figure where one exists. Mileage and prices marked ≈ are my estimates. Consumer Reports shows its 2027 overall score and predicted reliability (both out of 100), whether CR recommends it, CR doesn't give used model years an overall score, so the "3-year-old" column shows the two scores it does publish for them, reliability and owner satisfaction (out of 100). "CR cargo" is CR's own measurement with the third row folded, plus how deep and wide the floor is; 70 inches or more of depth fits most adult skis flat. I didn't read CR's cargo figures for the Tahoe, Sequoia and Navigator. The Enclave's used price is my estimate from Kelley Blue Book values. Navigator isn't rated yet. J.D. Power doesn't publish a comparable model score everywhere, so that column shows its 2025–26 quality and dependability awards and the one model score I could read. Edmunds expert ratings as of late November to mid-December 2026.</p>
 </div></section>
 
 <script>
@@ -128,6 +130,7 @@ const cmp=[
  ['Honda Pilot EX-L AWD','real leather',47990,900,35900,'2023 · ~46k mi',199.9,18.6,11.5,21,'',0,'',0,'No 2025–26 segment award',6.4],
  ['Chevrolet Traverse High Country AWD','LT and Z71 have cloth',57095,900,29100,'2023 · ~45k mi · previous design',204.5,22.9,14.2,21,'',0,'',0,'No 2025–26 segment award',6.3],
  ['Hyundai Palisade Hybrid Limited AWD','',55590,900,30200,'2023 · ~54k mi · previous design, V6',199.2,19.1,11.4,29,'',0,'',0,'Tied 3rd upper midsize SUV, 2025 Initial Quality',7.7],
+ ['Buick Enclave Preferred AWD','synthetic leather; real leather on Avenir, $64k',50395,900,27900,'2023 Essence · ≈ estimate · previous design, V6',207.6,23.0,null,21,'',0,'',0,'Top upper midsize SUV, 2026 Dependability',6.4],
  ['Ford Explorer Platinum 4WD','leather with suede inserts',54660,900,30800,'2023 · ~40k mi',198.8,16.3,null,23,'',0,'',0,'Quality & Reliability 85/100',7.2],
  ['Ford Expedition Platinum 4x4','',76545,900,44600,'2023 · ~58k mi · previous design',209.9,21.6,null,18,'',0,'',0,'No 2025–26 segment award',7.7],
  ['Nissan Armada SV 4WD','synthetic leather; real on Platinum, $75.7k',64085,900,36100,'2023 · ~53k mi · previous design, V8',209.7,null,null,17,'',0,'',0,'Tied top large SUV for appeal (APEAL), 2026',6.4],
@@ -136,13 +139,17 @@ const cmp=[
  ['Lincoln Navigator Premiere','~$88.3k typical sale',94890,900,65900,'2023 Reserve average',210.0,22.9,null,17,'≈',0,'',0,'No 2025–26 segment award',6.3],
  ['Acura MDX, 2014 (yours today)','for reference',null,null,null,'',193.6,15.8,null,21,'≈',0,'',1,'',null]
 ];
-// Consumer Reports (hybrid versions where offered), read Dec 12, 2026: [overall, predicted reliability, recommended, reliability of the 3-year-old model year]
-const CR={'Toyota Grand':[86,69,1,'2024 hybrid: 59'],'Kia Telluride':[84,44,1,'2023 gas: 26'],'Honda Pilot':[78,54,1,'2023: 64'],'Chevrolet Traverse':[59,25,0,'2023: 45'],'Hyundai Palisade':[68,20,0,'2023 gas: 52'],'Ford Explorer':[69,40,0,'2023: 37'],'Ford Expedition':[72,75,1,'2023: 28'],'Nissan Armada':[67,45,1,'2023: n/a'],'Toyota Sequoia':[60,64,0,'2023: n/a'],'Chevy Tahoe':[58,40,0,'2023: 5'],'Lincoln Navigator':[null,null,0,'']};
+// Consumer Reports (hybrid versions where offered), read Dec 12-13, 2026: [overall, predicted reliability, recommended, 3-yr-old label, its reliability, its owner satisfaction]
+// CR gives no overall score for used model years, only reliability and owner satisfaction.
+const CR={'Toyota Grand':[86,69,1,'2024 hybrid',59,70],'Kia Telluride':[84,44,1,'2023 gas',26,63],'Honda Pilot':[78,54,1,'2023',64,64],'Chevrolet Traverse':[59,25,0,'2023',45,66],'Hyundai Palisade':[68,20,0,'2023 gas',52,61],'Buick Enclave':[76,47,1,'2023',48,62],'Ford Explorer':[69,40,0,'2023',37,50],'Ford Expedition':[72,75,1,'2023',28,62],'Nissan Armada':[67,45,1,'2023',null,null],'Toyota Sequoia':[60,64,0,'2023',null,null],'Chevy Tahoe':[58,40,0,'2023',5,59],'Lincoln Navigator':[null,null,0,'2023',null,null]};
+// CR "Cargo and Towing" view: rear cargo with 3rd row folded [cu ft, depth in, width in]
+const CRC={'Toyota Grand':[49,74,44.5],'Kia Telluride':[46,76,39],'Honda Pilot':[43,72,41],'Chevrolet Traverse':[52,80,39],'Hyundai Palisade':[44,70.5,41],'Buick Enclave':[50,80,39],'Ford Explorer':[44,72,39.5],'Ford Expedition':[55,84,44],'Nissan Armada':[56,81.5,42]};
 const crOf=n=>{const k=Object.keys(CR).find(x=>n.startsWith(x));return k?CR[k]:null};
+const crcOf=n=>{const k=Object.keys(CRC).find(x=>n.startsWith(x));return k?CRC[k]:null};
 const k$=v=>v==null?'–':'$'+(v/1000).toFixed(1)+'k';
 let sortK=-1,dir=1;
 const otdOf=r=>r[2]==null?null:OTD(r[2],r[3]);
-const val=(r,k)=>[r[0],r[2],otdOf(r),r[4],r[6],r[7],r[9],r[15],(crOf(r[0])||[])[0],(crOf(r[0])||[])[1],r[14]][k];
+const val=(r,k)=>[r[0],r[2],otdOf(r),r[4],r[6],r[7],r[9],r[15],(crOf(r[0])||[])[0],(crOf(r[0])||[])[1],r[14],(crOf(r[0])||[])[4],(crcOf(r[0])||[])[0]][k];
 const drawCmp=()=>{let rows=cmp.slice(0,-1);
  if(sortK>=0)rows.sort((a,b)=>{const x=val(a,sortK),y=val(b,sortK);return (x==null)-(y==null)||(typeof x=='string'?x.localeCompare(y):x-y)*dir});
  rows.push(cmp[cmp.length-1]);
@@ -152,12 +159,14 @@ const drawCmp=()=>{let rows=cmp.slice(0,-1);
   <td class="n">${k$(r[4])}${r[5]?`<small>${r[5]}</small>`:''}</td>
   <td class="n">${r[6].toFixed(1)}</td>
   <td class="n">${r[7]==null?'not confirmed':r[7]}${r[8]?` / ${r[8]} measured`:''}${r[12]?`<small>${r[12]}</small>`:''}</td>
+  <td class="n">${r[13]?'':(c=>c?`${c[0]}<small>${c[1]}" deep, ${c[2]}" wide</small>`:'<small>not read</small>')(crcOf(r[0]))}</td>
   <td class="n">${r[10]}${r[9]}</td>
-  <td class="rt">${(c=>!c?'':c[0]==null?'<small>not yet rated</small>':`<b>${c[0]}</b> overall · reliability ${c[1]}${c[2]?' · Recommended':''}<small>Used reliability ${c[3]}</small>`)(crOf(r[0]))}</td>
+  <td class="rt">${(c=>!c?'':c[0]==null?'<small>not yet rated</small>':`<b>${c[0]}</b> overall · reliability ${c[1]}${c[2]?' · Recommended':''}`)(crOf(r[0]))}</td>
+  <td class="rt">${(c=>!c?'':c[4]==null?`<small>${r[0].startsWith('Lincoln')?'not checked':c[3]+': not enough data'}</small>`:`reliability <b>${c[4]}</b> · owners ${c[5]}<small>${c[3]}</small>`)(crOf(r[0]))}</td>
   <td class="rt">${r[14]}</td>
   <td class="n">${r[15]==null?'':r[15].toFixed(1)}</td></tr>`).join('');
  document.querySelectorAll('#cmp th button').forEach(b=>{const on=+b.dataset.k===sortK;b.closest('th')[on?'setAttribute':'removeAttribute']('aria-sort',dir>0?'ascending':'descending');b.dataset.arrow=on?(dir>0?' ▲':' ▼'):' ↕'});};
-document.querySelectorAll('#cmp th button').forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.k;dir=(k===sortK)?-dir:(k>=5&&k<10?-1:1);sortK=k;drawCmp();}));
+document.querySelectorAll('#cmp th button').forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.k;dir=(k===sortK)?-dir:(k>=5&&k<10||k>=11?-1:1);sortK=k;drawCmp();}));
 drawCmp();
 }
 </script>
