@@ -29,7 +29,7 @@ p{max-width:68ch;margin:0 0 .8em}a{color:inherit}
 .fig b{display:block;font:700 clamp(26px,3.4vw,38px)/1 "Barlow Condensed",sans-serif}
 .fig span{font-size:14px;color:#c4d6e6}
 .seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.seg button{font:600 15px Barlow,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:2px solid var(--blue);background:var(--bg);color:var(--ink);cursor:pointer}.seg button[aria-pressed=true]{background:var(--blue);color:#fff}.seg button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#cmp{min-width:1240px}#cmp td:first-child{min-width:210px}#cmp td:nth-child(4){min-width:170px}#cmp td.rt{font-size:14px;min-width:170px}#cmp th button{font:600 14px Barlow,sans-serif;color:var(--mut);background:none;border:0;padding:6px 0;min-height:44px;cursor:pointer;text-align:left}#cmp th button:focus-visible{outline:2px solid var(--blue)}#cmp th button[aria-sort]{color:var(--ink)}#cmp td small{display:block;color:var(--mut);font-size:13px}#cmp tr.me td{background:var(--snow)}#cmp tr.ref td{color:var(--mut)}#cmp td:first-child{font-weight:600}
+#cmp{min-width:1160px}#cmp td:first-child{min-width:210px}#cmp td.rt{font-size:14px;min-width:170px}#cmp th button{font:600 14px Barlow,sans-serif;color:var(--mut);background:none;border:0;padding:6px 0;min-height:44px;cursor:pointer;text-align:left}#cmp th button:focus-visible{outline:2px solid var(--blue)}#cmp th button[aria-sort]{color:var(--ink)}#cmp td small{display:block;color:var(--mut);font-size:13px}#cmp tr.me td{background:var(--snow)}#cmp tr.ref td{color:var(--mut)}#cmp td:first-child{font-weight:600}
 .fig.hot b{color:#fff;background:var(--acc);display:inline-block;padding:2px 8px}
 nav{position:relative;background:var(--snow);border-bottom:1px solid var(--line)}
 nav .scroll{display:flex;gap:6px;max-width:1240px;margin:0 auto;padding:8px max(5vw,16px)}
@@ -81,6 +81,11 @@ svg text{font-family:Barlow,sans-serif}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style>
+#cmp th button{color:var(--ink);text-decoration:underline dotted;text-underline-offset:3px}
+#cmp th button::after{content:attr(data-arrow);color:var(--acc);text-decoration:none;display:inline-block;margin-left:2px}
+#cmp th[aria-sort] button{color:var(--acc)}
+#cmp td:nth-child(4){min-width:125px;width:135px;white-space:normal}
+#cmp td:nth-child(4) small{white-space:normal}
 .wrap{overflow:auto;max-height:calc(100vh - 120px);border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 #cmp thead th{position:sticky;top:0;z-index:2;background:var(--snow);vertical-align:bottom}
 #cmp td:first-child,#cmp th:first-child{position:sticky;left:0;z-index:1;background:var(--bg);box-shadow:1px 0 0 var(--line)}
@@ -94,7 +99,7 @@ svg text{font-family:Barlow,sans-serif}
 <header class="band top" style="padding-block:18px"><div class="in" style="max-width:1400px"><a href="./">‹ Back to the SUV research</a></div></header>
 <section class="band" id="chart" style="padding-top:20px"><div class="in" style="max-width:1400px">
  <h2>Side by side: counting synthetic leather, the Pilot, Grand Highlander and Telluride hybrids fit the $55k cap</h2>
- <p>Each row is the lowest 4WD or AWD trim with leather or synthetic leather seats, at sticker price. Click a column heading to sort. "Out the door" adds 5.13% sales tax, ownership tax, registration and dealer fees. The used column is the same model three years old, the 2023 model year, except the Grand Highlander, which started in 2024.</p>
+ <p><b>Click any underlined column heading to sort; click again to reverse.</b> Each row is the lowest 4WD or AWD trim with leather or synthetic leather seats, at sticker price. "Out the door" adds 5.13% sales tax, ownership tax, registration and dealer fees. The used column is the same model three years old, the 2023 model year, except the Grand Highlander, which started in 2024.</p>
  <div class="wrap"><table id="cmp">
   <thead><tr>
    <th><button type="button" data-k="0">Vehicle</button></th>
@@ -105,7 +110,7 @@ svg text{font-family:Barlow,sans-serif}
    <th><button type="button" data-k="5">Cargo behind 3rd row (ft³)</button></th>
    <th><button type="button" data-k="6">MPG combined</button></th>
    <th><button type="button" data-k="8">Consumer Reports</button></th>
-   <th>J.D. Power</th>
+   <th><button type="button" data-k="10">J.D. Power</button></th>
    <th><button type="button" data-k="7">Edmunds (of 10)</button></th>
   </tr></thead>
   <tbody></tbody>
@@ -137,7 +142,7 @@ const crOf=n=>{const k=Object.keys(CR).find(x=>n.startsWith(x));return k?CR[k]:n
 const k$=v=>v==null?'–':'$'+(v/1000).toFixed(1)+'k';
 let sortK=-1,dir=1;
 const otdOf=r=>r[2]==null?null:OTD(r[2],r[3]);
-const val=(r,k)=>[r[0],r[2],otdOf(r),r[4],r[6],r[7],r[9],r[15],(crOf(r[0])||[])[0],(crOf(r[0])||[])[1]][k];
+const val=(r,k)=>[r[0],r[2],otdOf(r),r[4],r[6],r[7],r[9],r[15],(crOf(r[0])||[])[0],(crOf(r[0])||[])[1],r[14]][k];
 const drawCmp=()=>{let rows=cmp.slice(0,-1);
  if(sortK>=0)rows.sort((a,b)=>{const x=val(a,sortK),y=val(b,sortK);return (x==null)-(y==null)||(typeof x=='string'?x.localeCompare(y):x-y)*dir});
  rows.push(cmp[cmp.length-1]);
@@ -151,8 +156,8 @@ const drawCmp=()=>{let rows=cmp.slice(0,-1);
   <td class="rt">${(c=>!c?'':c[0]==null?'<small>not yet rated</small>':`<b>${c[0]}</b> overall · reliability ${c[1]}${c[2]?' · Recommended':''}<small>Used reliability ${c[3]}</small>`)(crOf(r[0]))}</td>
   <td class="rt">${r[14]}</td>
   <td class="n">${r[15]==null?'':r[15].toFixed(1)}</td></tr>`).join('');
- document.querySelectorAll('#cmp th button').forEach(b=>{if(+b.dataset.k===sortK)b.setAttribute('aria-sort',dir>0?'ascending':'descending');else b.removeAttribute('aria-sort')});};
-document.querySelectorAll('#cmp th button').forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.k;dir=(k===sortK)?-dir:(k>=5?-1:1);sortK=k;drawCmp();}));
+ document.querySelectorAll('#cmp th button').forEach(b=>{const on=+b.dataset.k===sortK;b.closest('th')[on?'setAttribute':'removeAttribute']('aria-sort',dir>0?'ascending':'descending');b.dataset.arrow=on?(dir>0?' ▲':' ▼'):' ↕'});};
+document.querySelectorAll('#cmp th button').forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.k;dir=(k===sortK)?-dir:(k>=5&&k<10?-1:1);sortK=k;drawCmp();}));
 drawCmp();
 }
 </script>
