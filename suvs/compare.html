@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SUV side by side</title>
+<meta name="claude:search" content="A sortable side-by-side table of three-row SUVs: price, out-the-door cost, three-year-old used price, length, cargo, mileage, and Consumer Reports, J.D. Power and Edmunds ratings. The vehicle column and headings stay fixed while scrolling. Like a spreadsheet comparison chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1620);--ink:light-dark(#13202b,#e8eef3);--mut:light-dark(#4f5f6c,#9fb0bd);
+--blue:light-dark(#1b4f86,#244f7c);--snow:light-dark(#eef3f7,#16222e);--line:light-dark(#d4dde5,#2a3946);
+--acc:#e4572e;--good:light-dark(#1b4f86,#7fb3e8);--bar:light-dark(#9db6cf,#3d5b78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:22px}
+p{max-width:68ch;margin:0 0 .8em}a{color:inherit}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.hero{background:var(--blue);color:#fff}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p{color:#dbe7f2}
+.kick{font-weight:600;color:#ffd2c4;margin-bottom:.6em}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.fig b{display:block;font:700 clamp(26px,3.4vw,38px)/1 "Barlow Condensed",sans-serif}
+.fig span{font-size:14px;color:#c4d6e6}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.seg button{font:600 15px Barlow,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:2px solid var(--blue);background:var(--bg);color:var(--ink);cursor:pointer}.seg button[aria-pressed=true]{background:var(--blue);color:#fff}.seg button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#cmp{min-width:1240px}#cmp td:first-child{min-width:210px}#cmp td:nth-child(4){min-width:170px}#cmp td.rt{font-size:14px;min-width:170px}#cmp th button{font:600 14px Barlow,sans-serif;color:var(--mut);background:none;border:0;padding:6px 0;min-height:44px;cursor:pointer;text-align:left}#cmp th button:focus-visible{outline:2px solid var(--blue)}#cmp th button[aria-sort]{color:var(--ink)}#cmp td small{display:block;color:var(--mut);font-size:13px}#cmp tr.me td{background:var(--snow)}#cmp tr.ref td{color:var(--mut)}#cmp td:first-child{font-weight:600}
+.fig.hot b{color:#fff;background:var(--acc);display:inline-block;padding:2px 8px}
+nav{position:relative;background:var(--snow);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;max-width:1240px;margin:0 auto;padding:8px max(5vw,16px)}
+nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:600;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--bg);outline:2px solid var(--blue)}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+.scroll{overflow-x:auto}
+.alt{background:var(--snow)}
+.lede{font-size:18px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:20px}
+.alt .card{border-color:transparent}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--snow);color:var(--mut);margin-right:6px}
+.tag.pick{background:var(--acc);color:#fff}
+.guess{font-size:13px;color:var(--mut)}
+.est{border-bottom:1px dotted var(--mut)}
+/* bars */
+.rows{display:grid;gap:10px;margin-top:16px}
+.row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:12px;align-items:center}
+.row .lab{font-weight:600;font-size:15px}
+.row .lab small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.track{position:relative;height:30px;background:var(--snow);border-radius:4px}
+.alt .track{background:var(--bg)}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--bar);border-radius:4px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-weight:600;font-size:14px;color:var(--ink)}
+.fill.me{background:var(--blue);color:#fff}
+.fill.ref{background:var(--mut);color:#fff}
+.mark{position:absolute;top:-6px;bottom:-6px;border-left:2px dashed var(--acc)}
+.mark.cap{border-left-style:solid}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:14px;height:0;border-top:2px dashed var(--acc);vertical-align:middle;margin-right:6px}
+.legend i.s{border-top-style:solid}
+/* cards grid */
+.cands{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px;margin-top:20px}
+.cand h3{margin-bottom:4px}
+.cand .price{font:700 28px/1 "Barlow Condensed",sans-serif;margin:10px 0 2px}
+.cand ul{margin:10px 0 0;padding-left:18px}.cand li{margin-bottom:4px}
+.cand.top{border:2px solid var(--acc)}
+.verdict{font-weight:600;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut)}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.steps{padding-left:22px}ol.steps li{margin-bottom:10px;max-width:68ch}
+.src{font-size:14px;columns:2 320px;padding-left:18px}.src li{margin-bottom:6px;break-inside:avoid}
+footer{background:var(--blue);color:#dbe7f2;font-size:14px}
+svg text{font-family:Barlow,sans-serif}
+@media(max-width:760px){.hero .in,.two{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+.wrap{overflow:auto;max-height:calc(100vh - 120px);border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+#cmp thead th{position:sticky;top:0;z-index:2;background:var(--snow);vertical-align:bottom}
+#cmp td:first-child,#cmp th:first-child{position:sticky;left:0;z-index:1;background:var(--bg);box-shadow:1px 0 0 var(--line)}
+#cmp thead th:first-child{z-index:3;background:var(--snow)}
+#cmp tr.me td:first-child{background:var(--snow)}
+.top{background:var(--blue);color:#fff}.top a{color:#fff;font-weight:600}
+@media(max-width:600px){#cmp td:first-child{min-width:150px}}
+</style>
+</head>
+<body>
+<header class="band top" style="padding-block:18px"><div class="in" style="max-width:1400px"><a href="./">‹ Back to the SUV research</a></div></header>
+<section class="band" id="chart" style="padding-top:20px"><div class="in" style="max-width:1400px">
+ <h2>Side by side: counting synthetic leather, the Pilot, Grand Highlander and Telluride hybrids fit the $55k cap</h2>
+ <p>Each row is the lowest 4WD or AWD trim with leather or synthetic leather seats, at sticker price. Click a column heading to sort. "Out the door" adds 5.13% sales tax, ownership tax, registration and dealer fees. The used column is the same model three years old, the 2023 model year, except the Grand Highlander, which started in 2024.</p>
+ <div class="wrap"><table id="cmp">
+  <thead><tr>
+   <th><button type="button" data-k="0">Vehicle</button></th>
+   <th><button type="button" data-k="1">New price, lowest leather trim</button></th>
+   <th><button type="button" data-k="2">New, out the door</button></th>
+   <th><button type="button" data-k="3">3 years old</button></th>
+   <th><button type="button" data-k="4">Length (in)</button></th>
+   <th><button type="button" data-k="5">Cargo behind 3rd row (ft³)</button></th>
+   <th><button type="button" data-k="6">MPG combined</button></th>
+   <th><button type="button" data-k="8">Consumer Reports</button></th>
+   <th>J.D. Power</th>
+   <th><button type="button" data-k="7">Edmunds (of 10)</button></th>
+  </tr></thead>
+  <tbody></tbody>
+ </table></div>
+ <p class="guess" style="margin-top:12px">Used prices are CarWhere median dealer asking prices from November 14, 2026, which mix certified and non-certified cars; Toyota and Honda certified cars usually ask $1,000 to $2,000 more. Several 2023 models are the previous design, noted in the row. Cargo shows the maker's claim, then the Cars.com measured figure where one exists. Mileage and prices marked ≈ are my estimates. Consumer Reports shows its 2027 overall score and predicted reliability (both out of 100), whether CR recommends it, and CR's reliability score for the three-year-old model year. Navigator isn't rated yet. J.D. Power doesn't publish a comparable model score everywhere, so that column shows its 2025–26 quality and dependability awards and the one model score I could read. Edmunds expert ratings as of late November to mid-December 2026.</p>
+</div></section>
+
+<script>
+{
+const T=.0513,OTD=(p,f)=>Math.round(p*(1+T)+p*.85*.021+150+f);
+// [name, sub, price, fee, used, usedNote, length, cargoClaim, cargoMeasured, mpg, mpgFlag, pick, cargoNote, ref, jdp, edm, priceFlag]
+const cmp=[
+ ['Toyota Grand Highlander Hybrid XLE AWD','SofTex; real leather on Limited, $53.7k',48975,1149,44000,'2024 · ~40k mi · all GH, hybrids ask more',201.4,20.6,14.5,34,'',1,'',0,'No 2025–26 segment award',7.4],
+ ['Kia Telluride Hybrid EX AWD','SynTex; 2027 redesign',50035,749,31000,'2023 · ~53k mi · previous design, V6',199.2,21.3,11.7,30,'',0,'',0,'Top upper midsize SUV, 2025 Initial Quality',7.5],
+ ['Honda Pilot EX-L AWD','real leather',47990,900,35900,'2023 · ~46k mi',199.9,18.6,11.5,21,'',0,'',0,'No 2025–26 segment award',6.4],
+ ['Chevrolet Traverse High Country AWD','LT and Z71 have cloth',57095,900,29100,'2023 · ~45k mi · previous design',204.5,22.9,14.2,21,'',0,'',0,'No 2025–26 segment award',6.3],
+ ['Hyundai Palisade Hybrid Limited AWD','',55590,900,30200,'2023 · ~54k mi · previous design, V6',199.2,19.1,11.4,29,'',0,'',0,'Tied 3rd upper midsize SUV, 2025 Initial Quality',7.7],
+ ['Ford Explorer Platinum 4WD','leather with suede inserts',54660,900,30800,'2023 · ~40k mi',198.8,16.3,null,23,'',0,'',0,'Quality & Reliability 85/100',7.2],
+ ['Ford Expedition Platinum 4x4','',76545,900,44600,'2023 · ~58k mi · previous design',209.9,21.6,null,18,'',0,'',0,'No 2025–26 segment award',7.7],
+ ['Nissan Armada SV 4WD','synthetic leather; real on Platinum, $75.7k',64085,900,36100,'2023 · ~53k mi · previous design, V8',209.7,null,null,17,'',0,'',0,'Tied top large SUV for appeal (APEAL), 2026',6.4],
+ ['Toyota Sequoia Limited 4WD','SR5 has cloth',75690,1149,59200,'2023 · ~51k mi',208.1,11.5,null,20,'',0,'third row back; 22.3 slid forward',0,'Tied top large SUV, 2026 Initial Quality',6.4],
+ ['Chevy Tahoe LT 4WD','',69495,900,49600,'2023 · ~58k mi',211.3,25.5,null,17,'≈',0,'',0,'Top large SUV, 2026 Initial Quality and Dependability',6.3,'≈'],
+ ['Lincoln Navigator Premiere','~$88.3k typical sale',94890,900,65900,'2023 Reserve average',210.0,22.9,null,17,'≈',0,'',0,'No 2025–26 segment award',6.3],
+ ['Acura MDX, 2014 (yours today)','for reference',null,null,null,'',193.6,15.8,null,21,'≈',0,'',1,'',null]
+];
+// Consumer Reports (hybrid versions where offered), read Dec 12, 2026: [overall, predicted reliability, recommended, reliability of the 3-year-old model year]
+const CR={'Toyota Grand':[86,69,1,'2024 hybrid: 59'],'Kia Telluride':[84,44,1,'2023 gas: 26'],'Honda Pilot':[78,54,1,'2023: 64'],'Chevrolet Traverse':[59,25,0,'2023: 45'],'Hyundai Palisade':[68,20,0,'2023 gas: 52'],'Ford Explorer':[69,40,0,'2023: 37'],'Ford Expedition':[72,75,1,'2023: 28'],'Nissan Armada':[67,45,1,'2023: n/a'],'Toyota Sequoia':[60,64,0,'2023: n/a'],'Chevy Tahoe':[58,40,0,'2023: 5'],'Lincoln Navigator':[null,null,0,'']};
+const crOf=n=>{const k=Object.keys(CR).find(x=>n.startsWith(x));return k?CR[k]:null};
+const k$=v=>v==null?'–':'$'+(v/1000).toFixed(1)+'k';
+let sortK=-1,dir=1;
+const otdOf=r=>r[2]==null?null:OTD(r[2],r[3]);
+const val=(r,k)=>[r[0],r[2],otdOf(r),r[4],r[6],r[7],r[9],r[15],(crOf(r[0])||[])[0],(crOf(r[0])||[])[1]][k];
+const drawCmp=()=>{let rows=cmp.slice(0,-1);
+ if(sortK>=0)rows.sort((a,b)=>{const x=val(a,sortK),y=val(b,sortK);return (x==null)-(y==null)||(typeof x=='string'?x.localeCompare(y):x-y)*dir});
+ rows.push(cmp[cmp.length-1]);
+ document.querySelector('#cmp tbody').innerHTML=rows.map(r=>`<tr class="${r[11]?'me':''}${r[13]?'ref':''}">
+  <td>${r[0]}${r[1]?`<small>${r[1]}</small>`:''}</td>
+  <td class="n">${r[16]||''}${k$(r[2])}</td><td class="n">${r[16]||''}${k$(otdOf(r))}</td>
+  <td class="n">${k$(r[4])}${r[5]?`<small>${r[5]}</small>`:''}</td>
+  <td class="n">${r[6].toFixed(1)}</td>
+  <td class="n">${r[7]==null?'not confirmed':r[7]}${r[8]?` / ${r[8]} measured`:''}${r[12]?`<small>${r[12]}</small>`:''}</td>
+  <td class="n">${r[10]}${r[9]}</td>
+  <td class="rt">${(c=>!c?'':c[0]==null?'<small>not yet rated</small>':`<b>${c[0]}</b> overall · reliability ${c[1]}${c[2]?' · Recommended':''}<small>Used reliability ${c[3]}</small>`)(crOf(r[0]))}</td>
+  <td class="rt">${r[14]}</td>
+  <td class="n">${r[15]==null?'':r[15].toFixed(1)}</td></tr>`).join('');
+ document.querySelectorAll('#cmp th button').forEach(b=>{if(+b.dataset.k===sortK)b.setAttribute('aria-sort',dir>0?'ascending':'descending');else b.removeAttribute('aria-sort')});};
+document.querySelectorAll('#cmp th button').forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.k;dir=(k===sortK)?-dir:(k>=5?-1:1);sortK=k;drawCmp();}));
+drawCmp();
+}
+</script>
+</body>
+</html>

@@ -88,6 +88,7 @@ svg text{font-family:Barlow,sans-serif}
   <div>
    <p class="kick">Research as of December 12, 2026</p>
    <h1>The Grand Highlander Hybrid XLE AWD is the best fit. A leftover 2026 costs about $53.4k out the door.</h1>
+   <p><a href="compare.html" style="color:#fff;font-weight:600">See the side-by-side chart of all 11 SUVs ›</a></p>
    <p class="lede">It has the most usable space behind the third row of any midsize SUV tested, about 34 mpg, optional captain's chairs and SofTex seats. Bought new, it's under the $55k cap but over $50k once tax and fees are in. A certified 2024 or 2025 hybrid with about 30,000 miles should come in near $50k.</p>
    <div class="figs">
     <div class="fig hot"><b>~$53.4k</b><span>new 2026 XLE AWD out the door at 5.13% tax</span></div>
@@ -129,28 +130,8 @@ svg text{font-family:Barlow,sans-serif}
 </header>
 
 <nav aria-label="Sections"><div class="scroll">
- <a href="#chart">Side by side</a><a href="#skis">Five plus skis</a><a href="#cargo">Cargo</a><a href="#price">Out-the-door price</a><a href="#cars">The candidates</a><a href="#big">Full-size</a><a href="#used">New vs off-lease</a><a href="#money">Financing and fuel</a><a href="#next">Next steps</a><a href="#sources">Sources</a>
+ <a href="compare.html"><b>Side-by-side chart ›</b></a><a href="#skis">Five plus skis</a><a href="#cargo">Cargo</a><a href="#price">Out-the-door price</a><a href="#cars">The candidates</a><a href="#big">Full-size</a><a href="#used">New vs off-lease</a><a href="#money">Financing and fuel</a><a href="#next">Next steps</a><a href="#sources">Sources</a>
 </div></nav>
-
-<section class="band" id="chart"><div class="in">
- <h2>Side by side: counting synthetic leather, the Pilot, Grand Highlander and Telluride hybrids fit the $55k cap</h2>
- <p>Each row is the lowest 4WD or AWD trim with leather or synthetic leather seats, at sticker price. Click a column heading to sort. "Out the door" adds 5.13% sales tax, ownership tax, registration and dealer fees. The used column is the same model three years old, the 2023 model year, except the Grand Highlander, which started in 2024.</p>
- <div class="scroll"><table id="cmp">
-  <thead><tr>
-   <th><button type="button" data-k="0">Vehicle</button></th>
-   <th><button type="button" data-k="1">New price, lowest leather trim</button></th>
-   <th><button type="button" data-k="2">New, out the door</button></th>
-   <th><button type="button" data-k="3">3 years old</button></th>
-   <th><button type="button" data-k="4">Length (in)</button></th>
-   <th><button type="button" data-k="5">Cargo behind 3rd row (ft³)</button></th>
-   <th><button type="button" data-k="6">MPG combined</button></th>
-      <th>J.D. Power</th>
-   <th><button type="button" data-k="7">Edmunds (of 10)</button></th>
-  </tr></thead>
-  <tbody></tbody>
- </table></div>
- <p class="guess" style="margin-top:12px">Used prices are CarWhere median dealer asking prices from November 14, 2026, which mix certified and non-certified cars; Toyota and Honda certified cars usually ask $1,000 to $2,000 more. Several 2023 models are the previous design, noted in the row. Cargo shows the maker's claim, then the Cars.com measured figure where one exists. Mileage and prices marked ≈ are my estimates. Consumer Reports scores are subscriber content, so they aren't shown on this public page. J.D. Power doesn't publish a comparable model score everywhere, so that column shows its 2025–26 quality and dependability awards and the one model score I could read. Edmunds expert ratings as of late November to mid-December 2026.</p>
-</div></section>
 
 <section class="band" id="skis"><div class="in two">
  <div>
@@ -316,44 +297,6 @@ svg text{font-family:Barlow,sans-serif}
 const esc=s=>String(s);
 const pct=(v,max)=>Math.min(100,v/max*100).toFixed(1)+'%';
 
-const T=.0513,OTD=(p,f)=>Math.round(p*(1+T)+p*.85*.021+150+f);
-// [name, sub, price, fee, used, usedNote, length, cargoClaim, cargoMeasured, mpg, mpgFlag, pick, cargoNote, ref, jdp, edm, priceFlag]
-const cmp=[
- ['Toyota Grand Highlander Hybrid XLE AWD','SofTex; real leather on Limited, $53.7k',48975,1149,44000,'2024 · ~40k mi · all GH, hybrids ask more',201.4,20.6,14.5,34,'',1,'',0,'No 2025–26 segment award',7.4],
- ['Kia Telluride Hybrid EX AWD','SynTex; 2027 redesign',50035,749,31000,'2023 · ~53k mi · previous design, V6',199.2,21.3,11.7,31,'≈',0,'',0,'Top upper midsize SUV, 2025 Initial Quality',7.5],
- ['Honda Pilot EX-L AWD','real leather',47990,900,35900,'2023 · ~46k mi',199.9,18.6,11.5,21,'',0,'',0,'No 2025–26 segment award',6.4],
- ['Chevrolet Traverse High Country AWD','LT and Z71 have cloth',57095,900,29100,'2023 · ~45k mi · previous design',204.5,22.9,14.2,21,'',0,'',0,'No 2025–26 segment award',6.3],
- ['Hyundai Palisade Hybrid Limited AWD','',55590,900,30200,'2023 · ~54k mi · previous design, V6',199.2,19.1,11.4,29,'',0,'',0,'Tied 3rd upper midsize SUV, 2025 Initial Quality',7.7],
- ['Ford Explorer Platinum 4WD','leather with suede inserts',54660,900,30800,'2023 · ~40k mi',198.8,16.3,null,23,'',0,'',0,'Quality & Reliability 85/100',7.2],
- ['Ford Expedition Platinum 4x4','',76545,900,44600,'2023 · ~58k mi · previous design',209.9,21.6,null,18,'',0,'',0,'No 2025–26 segment award',7.7],
- ['Nissan Armada SV 4WD','synthetic leather; real on Platinum, $75.7k',64085,900,36100,'2023 · ~53k mi · previous design, V8',209.7,null,null,17,'',0,'',0,'Tied top large SUV for appeal (APEAL), 2026',6.4],
- ['Toyota Sequoia Limited 4WD','SR5 has cloth',75690,1149,59200,'2023 · ~51k mi',208.1,11.5,null,20,'',0,'third row back; 22.3 slid forward',0,'Tied top large SUV, 2026 Initial Quality',6.4],
- ['Chevy Tahoe LT 4WD','',69495,900,49600,'2023 · ~58k mi',211.3,25.5,null,17,'≈',0,'',0,'Top large SUV, 2026 Initial Quality and Dependability',6.3,'≈'],
- ['Lincoln Navigator Premiere','~$88.3k typical sale',94890,900,65900,'2023 Reserve average',210.0,22.9,null,17,'≈',0,'',0,'No 2025–26 segment award',6.3],
- ['Acura MDX, 2014 (yours today)','for reference',null,null,null,'',193.6,15.8,null,21,'≈',0,'',1,'',null]
-];
-// Consumer Reports, read Dec 12, 2026: [overall, predicted reliability, recommended, reliability of the 3-year-old model year]
-const CR={};
-const crOf=n=>{const k=Object.keys(CR).find(x=>n.startsWith(x));return k?CR[k]:null};
-const k$=v=>v==null?'–':'$'+(v/1000).toFixed(1)+'k';
-let sortK=-1,dir=1;
-const otdOf=r=>r[2]==null?null:OTD(r[2],r[3]);
-const val=(r,k)=>[r[0],r[2],otdOf(r),r[4],r[6],r[7],r[9],r[15],(crOf(r[0])||[])[0],(crOf(r[0])||[])[1]][k];
-const drawCmp=()=>{let rows=cmp.slice(0,-1);
- if(sortK>=0)rows.sort((a,b)=>{const x=val(a,sortK),y=val(b,sortK);return (x==null)-(y==null)||(typeof x=='string'?x.localeCompare(y):x-y)*dir});
- rows.push(cmp[cmp.length-1]);
- document.querySelector('#cmp tbody').innerHTML=rows.map(r=>`<tr class="${r[11]?'me':''}${r[13]?'ref':''}">
-  <td>${r[0]}${r[1]?`<small>${r[1]}</small>`:''}</td>
-  <td class="n">${r[16]||''}${k$(r[2])}</td><td class="n">${r[16]||''}${k$(otdOf(r))}</td>
-  <td class="n">${k$(r[4])}${r[5]?`<small>${r[5]}</small>`:''}</td>
-  <td class="n">${r[6].toFixed(1)}</td>
-  <td class="n">${r[7]==null?'not confirmed':r[7]}${r[8]?` / ${r[8]} measured`:''}${r[12]?`<small>${r[12]}</small>`:''}</td>
-  <td class="n">${r[10]}${r[9]}</td>
-  <td class="rt">${r[14]}</td>
-  <td class="n">${r[15]==null?'':r[15].toFixed(1)}</td></tr>`).join('');
- document.querySelectorAll('#cmp th button').forEach(b=>{if(+b.dataset.k===sortK)b.setAttribute('aria-sort',dir>0?'ascending':'descending');else b.removeAttribute('aria-sort')});};
-document.querySelectorAll('#cmp th button').forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.k;dir=(k===sortK)?-dir:(k>=5?-1:1);sortK=k;drawCmp();}));
-drawCmp();
 
 const cargo=[
  {n:'Chevrolet Traverse',c:22.9,m:14.2},
