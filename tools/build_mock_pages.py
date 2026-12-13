@@ -566,10 +566,10 @@ function redraw(){const H=hitters(),PI=pitchers(),X=prospects();
  const cH='<div class="card wide"><h3>Players drafted by position</h3><table><thead><tr>'+Object.keys(cnt).map(k=>`<th>${k}</th>`).join('')+'<th>Total</th></tr></thead><tbody><tr>'+
   Object.values(cnt).map(v=>`<td class="big">${v}</td>`).join('')+`<td class="big">${n}</td></tr></tbody></table></div>`;
  // dropoffs: value of the best available at each position minus the 2nd, 3rd, and 6th best
- const drops=[];['C','1B','2B','3B','SS','OF','DH'].forEach(p=>{const v=H.L.filter(l=>l.pos===p&&!l.drafted).sort((a,b)=>b.vorp-a.vorp);drops.push({p,u:'VORP',v:v.map(l=>l.vorp),n:v[0]&&v[0].name,f:fmtV,m:p==='OF'?3:1})});
+ const drops=[];['C','1B','2B','3B','SS','OF'].forEach(p=>{const v=H.L.filter(l=>l.pos===p&&!l.drafted).sort((a,b)=>b.vorp-a.vorp);drops.push({p,u:'VORP',v:v.map(l=>l.vorp),n:v[0]&&v[0].name,f:fmtV,m:p==='OF'?3:1})});
  [['SP',sp],['RP',rp]].forEach(([p,a])=>drops.push({p,u:'Avg RA9',v:a.map(x=>x.avg),n:a[0]&&a[0].name,f:f2,m:1}));
  const K_=(d,k)=>k*d.m,g=(d,k)=>d.v.length>K_(d,k)?d.f(d.v[0]-d.v[K_(d,k)]).replace('+',''):'';
- const HI={};[1,2,5].forEach(k=>{const a=drops.slice(0,7).filter(d=>d.v.length>K_(d,k)).map(d=>[d.p,d.v[0]-d.v[K_(d,k)]]).sort((x,y)=>y[1]-x[1]).slice(0,2);HI[k]=new Set(a.map(x=>x[0]))});
+ const HI={};[1,2,5].forEach(k=>{const a=drops.slice(0,6).filter(d=>d.v.length>K_(d,k)).map(d=>[d.p,d.v[0]-d.v[K_(d,k)]]).sort((x,y)=>y[1]-x[1]).slice(0,2);HI[k]=new Set(a.map(x=>x[0]))});
  const gc=(d,k)=>`<td class="gap${HI[k].has(d.p)?' hi':''}">${d.m>1?`<span class="sub">1&minus;${K_(d,k)+1}</span> `:''}${g(d,k)}</td>`;
  const dH='<div class="card wide"><h3>Dropoffs: best available minus the 2nd, 3rd, and 6th best at each position <span class="sub">(OF: 4th, 7th, and 16th for three OF slots)</span></h3><table><thead><tr><th class="l">Pos</th><th class="l">Best available</th><th>Value</th><th>1&minus;2</th><th>1&minus;3</th><th>1&minus;6</th><th class="l">Scale</th></tr></thead><tbody>'+
   drops.map(d=>`<tr><td class="l big">${d.p}</td><td class="l">${d.n||''}</td><td>${d.v.length?d.f(d.v[0]):''}</td>${gc(d,1)}${gc(d,2)}${gc(d,5)}<td class="l">${d.u}</td></tr>`).join('')+'</tbody></table></div>';
