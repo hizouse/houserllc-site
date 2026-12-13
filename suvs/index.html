@@ -29,7 +29,7 @@ p{max-width:68ch;margin:0 0 .8em}a{color:inherit}
 .fig b{display:block;font:700 clamp(26px,3.4vw,38px)/1 "Barlow Condensed",sans-serif}
 .fig span{font-size:14px;color:#c4d6e6}
 .seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.seg button{font:600 15px Barlow,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:2px solid var(--blue);background:var(--bg);color:var(--ink);cursor:pointer}.seg button[aria-pressed=true]{background:var(--blue);color:#fff}.seg button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#cmp{min-width:1240px}#cmp td:first-child{min-width:210px}#cmp td:nth-child(4){min-width:170px}#cmp td.rt{font-size:14px}#cmp th button{font:600 14px Barlow,sans-serif;color:var(--mut);background:none;border:0;padding:6px 0;min-height:44px;cursor:pointer;text-align:left}#cmp th button:focus-visible{outline:2px solid var(--blue)}#cmp th button[aria-sort]{color:var(--ink)}#cmp td small{display:block;color:var(--mut);font-size:13px}#cmp tr.me td{background:var(--snow)}#cmp tr.ref td{color:var(--mut)}#cmp td:first-child{font-weight:600}
+#cmp{min-width:1240px}#cmp td:first-child{min-width:210px}#cmp td:nth-child(4){min-width:170px}#cmp td.rt{font-size:14px;min-width:170px}#cmp th button{font:600 14px Barlow,sans-serif;color:var(--mut);background:none;border:0;padding:6px 0;min-height:44px;cursor:pointer;text-align:left}#cmp th button:focus-visible{outline:2px solid var(--blue)}#cmp th button[aria-sort]{color:var(--ink)}#cmp td small{display:block;color:var(--mut);font-size:13px}#cmp tr.me td{background:var(--snow)}#cmp tr.ref td{color:var(--mut)}#cmp td:first-child{font-weight:600}
 .fig.hot b{color:#fff;background:var(--acc);display:inline-block;padding:2px 8px}
 nav{position:relative;background:var(--snow);border-bottom:1px solid var(--line)}
 nav .scroll{display:flex;gap:6px;max-width:1240px;margin:0 auto;padding:8px max(5vw,16px)}
@@ -144,13 +144,12 @@ svg text{font-family:Barlow,sans-serif}
    <th><button type="button" data-k="4">Length (in)</button></th>
    <th><button type="button" data-k="5">Cargo behind 3rd row (ft³)</button></th>
    <th><button type="button" data-k="6">MPG combined</button></th>
-   <th>Consumer Reports</th>
-   <th>J.D. Power</th>
+      <th>J.D. Power</th>
    <th><button type="button" data-k="7">Edmunds (of 10)</button></th>
   </tr></thead>
   <tbody></tbody>
  </table></div>
- <p class="guess" style="margin-top:12px">Used prices are CarWhere median dealer asking prices from November 14, 2026, which mix certified and non-certified cars; Toyota and Honda certified cars usually ask $1,000 to $2,000 more. Several 2023 models are the previous design, noted in the row. Cargo shows the maker's claim, then the Cars.com measured figure where one exists. Mileage and prices marked ≈ are my estimates. Consumer Reports scores are behind your login, so that column fills in once you send them. J.D. Power doesn't publish a comparable model score everywhere, so that column shows its 2025–26 quality and dependability awards and the one model score I could read. Edmunds expert ratings as of late November to mid-December 2026.</p>
+ <p class="guess" style="margin-top:12px">Used prices are CarWhere median dealer asking prices from November 14, 2026, which mix certified and non-certified cars; Toyota and Honda certified cars usually ask $1,000 to $2,000 more. Several 2023 models are the previous design, noted in the row. Cargo shows the maker's claim, then the Cars.com measured figure where one exists. Mileage and prices marked ≈ are my estimates. Consumer Reports scores are subscriber content, so they aren't shown on this public page. J.D. Power doesn't publish a comparable model score everywhere, so that column shows its 2025–26 quality and dependability awards and the one model score I could read. Edmunds expert ratings as of late November to mid-December 2026.</p>
 </div></section>
 
 <section class="band" id="skis"><div class="in two">
@@ -333,10 +332,13 @@ const cmp=[
  ['Lincoln Navigator Premiere','~$88.3k typical sale',94890,900,65900,'2023 Reserve average',210.0,22.9,null,17,'≈',0,'',0,'No 2025–26 segment award',6.3],
  ['Acura MDX, 2014 (yours today)','for reference',null,null,null,'',193.6,15.8,null,21,'≈',0,'',1,'',null]
 ];
+// Consumer Reports, read Dec 12, 2026: [overall, predicted reliability, recommended, reliability of the 3-year-old model year]
+const CR={};
+const crOf=n=>{const k=Object.keys(CR).find(x=>n.startsWith(x));return k?CR[k]:null};
 const k$=v=>v==null?'–':'$'+(v/1000).toFixed(1)+'k';
 let sortK=-1,dir=1;
 const otdOf=r=>r[2]==null?null:OTD(r[2],r[3]);
-const val=(r,k)=>[r[0],r[2],otdOf(r),r[4],r[6],r[7],r[9],r[15]][k];
+const val=(r,k)=>[r[0],r[2],otdOf(r),r[4],r[6],r[7],r[9],r[15],(crOf(r[0])||[])[0],(crOf(r[0])||[])[1]][k];
 const drawCmp=()=>{let rows=cmp.slice(0,-1);
  if(sortK>=0)rows.sort((a,b)=>{const x=val(a,sortK),y=val(b,sortK);return (x==null)-(y==null)||(typeof x=='string'?x.localeCompare(y):x-y)*dir});
  rows.push(cmp[cmp.length-1]);
@@ -347,7 +349,6 @@ const drawCmp=()=>{let rows=cmp.slice(0,-1);
   <td class="n">${r[6].toFixed(1)}</td>
   <td class="n">${r[7]==null?'not confirmed':r[7]}${r[8]?` / ${r[8]} measured`:''}${r[12]?`<small>${r[12]}</small>`:''}</td>
   <td class="n">${r[10]}${r[9]}</td>
-  <td class="rt">${r[13]?'':'<small>waiting for your scores</small>'}</td>
   <td class="rt">${r[14]}</td>
   <td class="n">${r[15]==null?'':r[15].toFixed(1)}</td></tr>`).join('');
  document.querySelectorAll('#cmp th button').forEach(b=>{if(+b.dataset.k===sortK)b.setAttribute('aria-sort',dir>0?'ascending':'descending');else b.removeAttribute('aria-sort')});};
