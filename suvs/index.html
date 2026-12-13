@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Our next SUV</title>
-<meta name="claude:search" content="A research page comparing three-row all-wheel-drive SUVs for a family purchase: Toyota Grand Highlander Hybrid, Kia Telluride, Honda Pilot, Chevrolet Traverse, Hyundai Palisade, and full-size Ford Expedition, Toyota Sequoia, Nissan Armada, Chevy Tahoe and Lincoln Navigator. It shows cargo space behind the third row, out-the-door prices against a budget line, new versus off-lease values, fuel costs and a seating plan for five people plus skis. Reads like a buyer's guide or car comparison worksheet.">
+<meta name="claude:search" content="A research page comparing three-row all-wheel-drive SUVs for a family purchase: Toyota Grand Highlander Hybrid, Kia Telluride, Honda Pilot, Chevrolet Traverse, Hyundai Palisade, and full-size Ford Expedition, Toyota Sequoia, Nissan Armada, Chevy Tahoe and Lincoln Navigator. It has a sortable side-by-side table of price, used price, length, cargo and mileage, and shows cargo space behind the third row, out-the-door prices against a budget line, new versus off-lease values, fuel costs and a seating plan for five people plus skis. Reads like a buyer's guide or car comparison worksheet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -29,6 +29,7 @@ p{max-width:68ch;margin:0 0 .8em}a{color:inherit}
 .fig b{display:block;font:700 clamp(26px,3.4vw,38px)/1 "Barlow Condensed",sans-serif}
 .fig span{font-size:14px;color:#c4d6e6}
 .seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.seg button{font:600 15px Barlow,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:2px solid var(--blue);background:var(--bg);color:var(--ink);cursor:pointer}.seg button[aria-pressed=true]{background:var(--blue);color:#fff}.seg button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#cmp{min-width:860px}#cmp th button{font:600 14px Barlow,sans-serif;color:var(--mut);background:none;border:0;padding:6px 0;min-height:44px;cursor:pointer;text-align:left}#cmp th button:focus-visible{outline:2px solid var(--blue)}#cmp th button[aria-sort]{color:var(--ink)}#cmp td small{display:block;color:var(--mut);font-size:13px}#cmp tr.me td{background:var(--snow)}#cmp tr.ref td{color:var(--mut)}#cmp td:first-child{font-weight:600}
 .fig.hot b{color:#fff;background:var(--acc);display:inline-block;padding:2px 8px}
 nav{position:relative;background:var(--snow);border-bottom:1px solid var(--line)}
 nav .scroll{display:flex;gap:6px;max-width:1240px;margin:0 auto;padding:8px max(5vw,16px)}
@@ -128,8 +129,26 @@ svg text{font-family:Barlow,sans-serif}
 </header>
 
 <nav aria-label="Sections"><div class="scroll">
- <a href="#skis">Five plus skis</a><a href="#cargo">Cargo</a><a href="#price">Out-the-door price</a><a href="#cars">The candidates</a><a href="#big">Full-size</a><a href="#used">New vs off-lease</a><a href="#money">Financing and fuel</a><a href="#next">Next steps</a><a href="#sources">Sources</a>
+ <a href="#chart">Side by side</a><a href="#skis">Five plus skis</a><a href="#cargo">Cargo</a><a href="#price">Out-the-door price</a><a href="#cars">The candidates</a><a href="#big">Full-size</a><a href="#used">New vs off-lease</a><a href="#money">Financing and fuel</a><a href="#next">Next steps</a><a href="#sources">Sources</a>
 </div></nav>
+
+<section class="band" id="chart"><div class="in">
+ <h2>Side by side: full-size SUVs add a little cargo room for $16–42k more out the door</h2>
+ <p>Click a column heading to sort. "Out the door" adds 5.13% sales tax, ownership tax, registration and dealer fees to the new price. The used column is the same model three years old, the 2023 model year, except the Grand Highlander, which started in 2024.</p>
+ <div class="scroll"><table id="cmp">
+  <thead><tr>
+   <th><button type="button" data-k="0">Vehicle</button></th>
+   <th><button type="button" data-k="1">New price</button></th>
+   <th><button type="button" data-k="2">New, out the door</button></th>
+   <th><button type="button" data-k="3">3 years old</button></th>
+   <th><button type="button" data-k="4">Length (in)</button></th>
+   <th><button type="button" data-k="5">Cargo behind 3rd row (ft³)</button></th>
+   <th><button type="button" data-k="6">MPG combined</button></th>
+  </tr></thead>
+  <tbody></tbody>
+ </table></div>
+ <p class="guess" style="margin-top:12px">Used prices are CarWhere median dealer asking prices from November 14, 2026, which mix certified and non-certified cars; Toyota and Honda certified cars usually ask $1,000 to $2,000 more. Several 2023 models are the previous design, noted in the row. Cargo shows the maker's claim, then the Cars.com measured figure where one exists. Mileage marked ≈ is my estimate.</p>
+</div></section>
 
 <section class="band" id="skis"><div class="in two">
  <div>
@@ -153,7 +172,7 @@ svg text{font-family:Barlow,sans-serif}
  <p>Makers' claims vary in how they measure. Cars.com puts real luggage in each vehicle with the same method, which is the fairer comparison. The 2014 MDX is about 15.8 cubic feet by Acura's claim, so each candidate's claim is compared to that line.</p>
  <div class="rows" id="cargoRows"></div>
  <div class="legend"><span><i></i>2014 MDX, 15.8 ft³ claimed</span><span>Darker bar: measured by Cars.com. Lighter bar: maker's claim.</span></div>
- <p class="guess" style="margin-top:12px">Grand Highlander, Pilot and MDX claims are figures I know from the makers' spec sheets rather than pages fetched today, so treat them as about right. Palisade's and the new Armada's claims aren't shown because I couldn't confirm them. The Sequoia's third row slides; slid forward it claims about 22 cu ft, at the cost of third-row legroom, because its hybrid battery raises the floor.</p>
+ <p class="guess" style="margin-top:12px">Grand Highlander, Pilot and MDX claims are figures I know from the makers' spec sheets rather than pages fetched today, so treat them as about right. The new Armada's claim isn't shown because I couldn't confirm it. The Sequoia's third row slides; slid forward it claims about 22 cu ft, at the cost of third-row legroom, because its hybrid battery raises the floor.</p>
 </div></section>
 
 <section class="band" id="price"><div class="in">
@@ -265,6 +284,14 @@ svg text{font-family:Barlow,sans-serif}
   <li><a href="https://www.carwhere.com/used-car-prices/ford/expedition">CarWhere, used Expedition prices</a></li>
   <li><a href="https://www.carwhere.com/used-car-prices/toyota/sequoia">CarWhere, used Sequoia prices</a></li>
   <li><a href="https://www.carwhere.com/used-car-prices/nissan/armada">CarWhere, used Armada prices</a></li>
+  <li><a href="https://www.kbb.com/best-cars/largest-suvs">KBB, SUV lengths</a></li>
+  <li><a href="https://www.greencars.com/expert-insights/2027-kia-telluride-hybrid-vs-2026-toyota-grand-highlander-hybrid">GreenCars, Telluride Hybrid vs Grand Highlander Hybrid</a></li>
+  <li><a href="https://www.truecar.com/compare/hyundai-palisade-vs-kia-telluride/sizing/">TrueCar, Palisade vs Telluride sizing</a></li>
+  <li><a href="https://www.edmunds.com/car-news/2026-ford-expedition-toyota-sequoia-spec-comparison.html">Edmunds, Expedition vs Sequoia specs</a></li>
+  <li><a href="https://www.kbb.com/comparison/chevrolet-tahoe-vs-ford-expedition/">KBB, Tahoe vs Expedition</a></li>
+  <li><a href="https://www.carwhere.com/cars/chevrolet/traverse/2023">CarWhere, 2023 Traverse</a></li>
+  <li><a href="https://www.carwhere.com/cars/hyundai/palisade/2023">CarWhere, 2023 Palisade</a></li>
+  <li><a href="https://truecar.com/used-cars-for-sale/listings/lincoln/navigator/year-2023">TrueCar, used 2023 Navigator listings</a></li>
  </ul>
 </div></section>
 
@@ -275,14 +302,45 @@ svg text{font-family:Barlow,sans-serif}
 const esc=s=>String(s);
 const pct=(v,max)=>Math.min(100,v/max*100).toFixed(1)+'%';
 
+const cmp=[
+ ['Toyota Grand Highlander Hybrid XLE AWD','',48763,53434,44000,'2024 · ~40k mi · all GH, hybrids ask more',201.4,20.6,14.5,34,'',1],
+ ['Kia Telluride Hybrid EX AWD','2027 redesign',50035,53237,31000,'2023 · ~53k mi · previous design, V6',199.2,21.3,11.7,32,'≈'],
+ ['Honda Pilot EX-L AWD','',47990,50340,35900,'2023 · ~46k mi',199.9,18.6,11.5,21,''],
+ ['Chevrolet Traverse LT AWD','cloth seats',44800,47056,29100,'2023 · ~45k mi · previous design',204.5,22.9,14.2,21,''],
+ ['Hyundai Palisade Hybrid SEL Premium AWD','',49520,53994,30200,'2023 · ~54k mi · previous design, V6',199.2,19.1,11.4,29,''],
+ ['Ford Expedition Active 4x4','cloth seats',65700,71293,44600,'2023 · ~58k mi · previous design',209.9,21.6,null,18,''],
+ ['Nissan Armada SV 4WD','',64030,69508,36100,'2023 · ~53k mi · previous design, V8',209.7,null,null,17,''],
+ ['Toyota Sequoia SR5 4WD','cloth seats',69920,76054,59200,'2023 · ~51k mi',208.1,11.5,null,20,'','','third row back; 22.3 slid forward'],
+ ['Chevy Tahoe Z71 4WD','',73495,79627,49600,'2023 · ~58k mi',211.3,25.5,null,17,'≈'],
+ ['Lincoln Navigator Premiere','~$88.3k typical sale',94890,95554,65900,'2023 Reserve average',210.0,22.9,null,17,'≈'],
+ ['Acura MDX, 2014 (yours today)','for reference',null,null,null,'',193.6,15.8,null,21,'≈',0,'',1]
+];
+const k$=v=>v==null?'–':'$'+(v/1000).toFixed(1)+'k';
+let sortK=-1,dir=1;
+const val=(r,k)=>[r[0],r[2],r[3],r[4],r[6],r[7],r[9]][k];
+const drawCmp=()=>{let rows=cmp.slice(0,-1);
+ if(sortK>=0)rows.sort((a,b)=>{const x=val(a,sortK),y=val(b,sortK);return (x==null)-(y==null)||(typeof x=='string'?x.localeCompare(y):x-y)*dir});
+ rows.push(cmp[cmp.length-1]);
+ document.querySelector('#cmp tbody').innerHTML=rows.map(r=>`<tr class="${r[11]?'me':''}${r[13]?'ref':''}">
+  <td>${r[0]}${r[1]?`<small>${r[1]}</small>`:''}</td>
+  <td class="n">${k$(r[2])}</td><td class="n">${k$(r[3])}</td>
+  <td class="n">${k$(r[4])}${r[5]?`<small>${r[5]}</small>`:''}</td>
+  <td class="n">${r[6].toFixed(1)}</td>
+  <td class="n">${r[7]==null?'not confirmed':r[7]}${r[8]?` / ${r[8]} measured`:''}${r[12]?`<small>${r[12]}</small>`:''}</td>
+  <td class="n">${r[10]}${r[9]}</td></tr>`).join('');
+ document.querySelectorAll('#cmp th button').forEach(b=>{if(+b.dataset.k===sortK)b.setAttribute('aria-sort',dir>0?'ascending':'descending');else b.removeAttribute('aria-sort')});};
+document.querySelectorAll('#cmp th button').forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.k;dir=(k===sortK)?-dir:(k>=5?-1:1);sortK=k;drawCmp();}));
+drawCmp();
+
 const cargo=[
  {n:'Chevrolet Traverse',c:22.9,m:14.2},
  {n:'Kia Telluride Hybrid',s:'2027',c:21.3,m:11.7},
  {n:'Toyota Grand Highlander Hybrid',c:20.6,m:14.5,me:1},
  {n:'Honda Pilot',c:18.6,m:11.5},
- {n:'Hyundai Palisade Hybrid',s:'2026',m:11.4},
+ {n:'Hyundai Palisade Hybrid',s:'2026',c:19.1,m:11.4},
  {n:'Chevy Tahoe',s:'full-size',c:25.5},
- {n:'Ford Expedition / Lincoln Navigator',s:'full-size, regular length',c:22.9},
+ {n:'Lincoln Navigator',s:'full-size',c:22.9},
+ {n:'Ford Expedition',s:'full-size, 2025 redesign',c:21.6},
  {n:'Toyota Sequoia',s:'third row slid all the way back (about)',c:11.5},
  {n:'Acura MDX',s:'2014, yours today',c:15.8,ref:1}
 ];
