@@ -341,7 +341,7 @@ FLAGJS = ("const FKEY='mock_flags';let FL=new Set();try{FL=new Set(JSON.parse(lo
           "const saveFL=()=>{try{localStorage.setItem(FKEY,JSON.stringify([...FL]))}catch(e){}};window.addEventListener('hashchange',()=>{if(/flags=/.test(location.hash))location.reload()});"
           "(()=>{const m=location.hash.match(/flags=([0-9,]+)/);if(m){const ids=m[1].split(',').filter(Boolean).map(Number);let n=0;ids.forEach(i=>{if(!FL.has(i)){FL.add(i);n++}});saveFL();"
           "history.replaceState(null,'',location.pathname);setTimeout(()=>{const e=document.getElementById('flnote');if(e)e.textContent=`Added ${n} flag${n===1?'':'s'} from the link.`},0)}})();"
-          "const STAR=id=>id==null?'':`<span class=\"fl${FL.has(id)?' on':''}\" data-id=\"${id}\" title=\"Flag this player (saved in this browser)\">${FL.has(id)?'★':'☆'}</span>`;"
+          "const STAR=id=>id==null||typeof id!=='number'?'':`<span class=\"fl${FL.has(id)?' on':''}\" data-id=\"${id}\" title=\"Flag this player (saved in this browser)\">${FL.has(id)?'★':'☆'}</span>`;"
           "function shareFL(){const u=location.origin+location.pathname+'#flags='+[...FL].join(',');const e=document.getElementById('flnote');"
           "(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{e.textContent=`Link with ${FL.size} flags copied. Send it to your co-owners; opening it adds your flags to theirs.`},"
           "()=>{e.innerHTML='Copy this link: <input readonly style=\"width:22em\" value=\"'+u+'\">'})}\n")
@@ -438,16 +438,36 @@ for rk, nm, org, pos in BA:
     PROS.append([rk, mid, nm, pos.replace(' / ', '/'), ORG.get(org, org), ag])
 assert len(PROS) == 100
 print('BA prospects:', len(PROS), 'without MLBAM:', sum(p[1] is None for p in PROS), 'without age:', [p[2] for p in PROS if p[5] is None])
+# Houser Stats prospect ranks (bdlight.net/minors_prospects.html, current bdlight repo), ranked by chance of a 5+ WAR season.
+# Matched to MLBAM ids through Scoresheet's 2026 player list (every draftable player is on it); unmatched players can't be drafted here.
+BDLCUR = '/home/claude/bdlight-site'
+_mh = open(f'{BDLCUR}/minors_prospects.html', encoding='utf-8').read(); _i = _mh.index('const D=')
+BP, _e = json.JSONDecoder().raw_decode(_mh[_i + 8:])
+BP = sorted(BP, key=lambda r: -r[13])
+# id = MLBAM, or 'ss<Scoresheet #>' for players Scoresheet lists without one (pins.js maps those too)
+TA = pd.read_csv(f'{RAW}/bl26.tsv', sep='\t').dropna(subset=['SSBB'])
+TA['k'] = (TA.firstName.fillna('') + TA.lastName.fillna('')).map(norm)
+TA['sid'] = [int(m) if pd.notna(m) else f'ss{int(p)}' for m, p in zip(TA.MLBAM, TA.SSBB)]
+HS = []
+for k, r in enumerate(BP[:200]):
+    nm = r[1].rstrip('*'); ids_ = sorted(set(TA[TA.k == norm(nm)].sid), key=str)
+    if len(ids_) != 1:   # Scoresheet spells some names differently (Leodalis DeVries, "Eli(round/1/2025...)"): last name + first initial or age
+        parts = re.sub(r'\s+(Jr\.?|Sr\.?|II|III|IV)$', '', nm).split(' ', 1)
+        cc = TA[TA.lastName.fillna('').map(norm) == norm(parts[1])] if len(parts) == 2 else TA.iloc[:0]
+        cc = cc[(cc.firstName.fillna('').map(norm).str[:1] == norm(parts[0])[:1]) | ((cc.age + 1 - (r[5] + 1)).abs() <= 1)]
+        ids_ = sorted(set(cc.sid), key=str)
+    HS.append([k + 1, ids_[0] if len(ids_) == 1 else None, nm, r[3].split(' ')[0], r[2], int(r[5] + 1), round(r[13], 1)])
+print('Houser prospects: top 200 by 5+ WAR season, not on Scoresheet list:', [h[2] for h in HS[:60] if h[1] is None], 'Scoresheet # only:', [h[2] for h in HS[:60] if isinstance(h[1], str)])
 open(f'{OUT}/data.js', 'w', encoding='utf-8').write(
     f'// BL Mock Draft data, built {BUILT}\nwindow.MD={{LG:[.3203,.4104],SH:[{SH_OBP:.4f},{SH_SLG:.4f}],\n'
     'H:' + json.dumps(HDATA, ensure_ascii=False, separators=(',', ':')) + ',\nHP:' + json.dumps(HPROJ, separators=(',', ':')) +
-    ',\nP:' + json.dumps(PDATA, ensure_ascii=False, separators=(',', ':')) + ',\nX:' + json.dumps(PROS, ensure_ascii=False, separators=(',', ':')) + '};\n')
+    ',\nP:' + json.dumps(PDATA, ensure_ascii=False, separators=(',', ':')) + ',\nX:' + json.dumps(PROS, ensure_ascii=False, separators=(',', ':')) + ',\nHS:' + json.dumps(HS, ensure_ascii=False, separators=(',', ':')) + '};\n')
 
 CALCJS = r'''// Shared calculations for the BL Mock Draft dashboard and rosters pages (same math as the Hitters page).
 const MD=window.MD;
 const FKEY='mock_flags';let FL=new Set();try{FL=new Set(JSON.parse(localStorage.getItem(FKEY)||'[]'))}catch(e){}
 const saveFL=()=>{try{localStorage.setItem(FKEY,JSON.stringify([...FL]))}catch(e){}};
-const STAR=id=>id==null?'':`<span class="fl${FL.has(id)?' on':''}" data-id="${id}" title="Flag this player (saved in this browser)">${FL.has(id)?'★':'☆'}</span>`;
+const STAR=id=>id==null||typeof id!=='number'?'':`<span class="fl${FL.has(id)?' on':''}" data-id="${id}" title="Flag this player (saved in this browser)">${FL.has(id)?'★':'☆'}</span>`;
 let PM='B';try{const s=localStorage.getItem('mock_pm');if(s==='S'||s==='O')PM=s}catch(e){}
 const setPM=v=>{PM=v;try{localStorage.setItem('mock_pm',v)}catch(e){}};
 const MO=window.MOCK_ORDER||[],ME=window.MOCK_ME||16,NT=MO.length||24;
@@ -481,6 +501,7 @@ function hitters(){
  const best=[...BY.values()].map(a=>a.slice().sort((x,y)=>y.vorp-x.vorp)[0]);
  return {L,BY,best,rep};}
 function pitchers(){const j=PM==='S'?6:PM==='O'?7:5;return MD.P.map(p=>{const v=p[j];return {id:p[0],name:p[1],team:p[2],age:p[3],role:p[4],ip:v[0],era:v[1],ra9:v[2],r600:v[3],avg:v[4],drafted:isDrafted(p[0],p[1])}})}
+function hprospects(){return MD.HS.map(x=>({rk:x[0],id:x[1],name:x[2],pos:x[3],org:x[4],age:x[5],p5:x[6],drafted:isDrafted(x[1],x[2])}))}
 function prospects(){return MD.X.map(x=>({ba:x[0],id:x[1],name:x[2],pos:x[3],org:x[4],age:x[5],drafted:isDrafted(x[1],x[2])}))}
 // roster slots: fill C,1B,2B,3B,SS,OF,OF,OF,DH to maximize filled slots, then total VORP (so a SS/2B shifts to SS when a 2B-only player arrives)
 const SLOTS=['C','1B','2B','3B','SS','OF','OF','OF','DH'];
@@ -518,7 +539,7 @@ PAGECSS = (BASECSS + '.grid{display:grid;grid-template-columns:repeat(auto-fill,
            '.card th{background:none;color:var(--muted);font-weight:600;text-align:right;padding:2px 4px;border-bottom:1px solid var(--line);position:static;white-space:nowrap}'
            '.card td{padding:2px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}.card .l{text-align:left}'
            '.card tr.mine td{background:var(--minebg)}.card tr.flag td{background:#fff6d6}.card td.nm{max-width:132px;overflow:hidden;text-overflow:ellipsis}'
-           '.card td.empty{color:var(--muted)}.big{font-weight:700}.card h3 select{font:inherit;font-size:.85rem;padding:1px 4px;margin-left:2px}.card th.srt{cursor:pointer;text-decoration:underline dotted}.card th.srt.on{color:var(--fg)}.cbox{position:fixed;top:12px;right:16px;z-index:50;background:var(--bg);border:2px solid #1a5fb4;border-radius:10px;padding:8px 14px 9px;box-shadow:0 3px 12px rgba(0,0,0,.18);text-align:right;min-width:210px}.cbox[hidden]{display:none}.clab{font-size:.78rem;color:var(--muted);line-height:1.35}.clab b{color:var(--fg)}.cnext{border-top:1px solid var(--line);margin-top:5px;padding-top:4px}.cbox .clab[hidden]{display:none}.cdown{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.9rem;line-height:1.15;margin-top:3px;color:#1a5fb4}@media (prefers-color-scheme:dark){.cbox{border-color:#78aeea}.cdown{color:#78aeea}}.gap{color:var(--bad);font-weight:600}.gap.hi{background:#ffe08a;color:#7a2600;font-weight:700}@media (prefers-color-scheme:dark){.gap.hi{background:#6b4e00;color:#ffe3b3}}.status{font-size:.9rem;margin:4px 0 0}'
+           '.card td.empty{color:var(--muted)}.big{font-weight:700}.card h3 select{font:inherit;font-size:.85rem;padding:1px 4px;margin-left:2px}.card th.srt{cursor:pointer;text-decoration:underline dotted}.card th.srt.on{color:var(--fg)}.cbox{position:fixed;top:12px;right:16px;z-index:50;background:var(--bg);border:2px solid #1a5fb4;border-radius:10px;padding:8px 14px 9px;box-shadow:0 3px 12px rgba(0,0,0,.18);text-align:right;min-width:210px}.cbox[hidden]{display:none}.clab{font-size:.78rem;color:var(--muted);line-height:1.35}.clab b{color:var(--fg)}.cnext{border-top:1px solid var(--line);margin-top:5px;padding-top:4px}.cbox .clab[hidden]{display:none}.cdown{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.9rem;line-height:1.15;margin-top:3px;color:#1a5fb4}@media (prefers-color-scheme:dark){.cbox{border-color:#78aeea}.cdown{color:#78aeea}}.card tr.both td{background:#d9ecff}.card tr.both td.nm{font-weight:700}@media (prefers-color-scheme:dark){.card tr.both td{background:#1d3550}}.gap{color:var(--bad);font-weight:600}.gap.hi{background:#ffe08a;color:#7a2600;font-weight:700}@media (prefers-color-scheme:dark){.gap.hi{background:#6b4e00;color:#ffe3b3}}.status{font-size:.9rem;margin:4px 0 0}'
            '@media (prefers-color-scheme:dark){.card tr.flag td{background:#3a3417}}')
 PMSEL = '<label>Projections <select id="pm"><option value="B">50/50 blend</option><option value="S">Steamer</option><option value="O">OOPSY</option></select></label>'
 def page(fname, title, h1, sub, body, js, foot):
@@ -537,11 +558,16 @@ let POSSEL='SS';try{POSSEL=localStorage.getItem('mock_possel')||'SS'}catch(e){}
 document.addEventListener('change',e=>{if(e.target.id!=='possel')return;POSSEL=e.target.value;try{localStorage.setItem('mock_possel',POSSEL)}catch(x){}redraw()});
 const POSOPT=()=>'<select id="possel">'+['C','1B','2B','3B','SS','OF','DH','SP','RP'].map(p=>`<option${p===POSSEL?' selected':''}>${p}</option>`).join('')+'</select>';
 const PCOLS=[['','',p=>STAR(p.id)],['Player','l nm',p=>p.name],['Team','l',p=>p.team],['Age','',p=>p.age],['IP','',p=>p.ip],['ERA','',p=>f2(p.era)],['Avg RA9','',p=>f2(p.avg)]];
+const HSCOLS=[['Rk','',x=>x.rk],['','',x=>STAR(x.id)],['Player','l nm',x=>x.name],['Pos','l',x=>x.pos],['Org','l',x=>x.org],['Age','',x=>x.age],['5+ WAR','',x=>Math.round(x.p5)+'%']];
 const XCOLS=[['BA','',x=>x.ba],['','',x=>STAR(x.id)],['Player','l nm',x=>x.name],['Pos','l',x=>x.pos],['Org','l',x=>x.org],['Age','',x=>x.age]];
-const card=(t,cols,rows,cls='',pk='')=>`<div class="card ${cls}"><h3>${t}</h3><table><thead><tr>${cols.map(c=>c[3]&&pk?`<th class="${c[1]} srt${(SORT[pk]||'vorp')===c[3]?' on':''}" data-p="${pk}" data-s="${c[3]}" title="Rank this list by ${c[0]}">${c[0]}${(SORT[pk]||'vorp')===c[3]?' ▾':''}</th>`:`<th class="${c[1]}">${c[0]}</th>`).join('')}</tr></thead><tbody>`+
- (rows.length?rows.map(r=>`<tr class="${FL.has(r.id)?'flag':''}">`+cols.map(c=>`<td class="${c[1]}">${c[2](r)}</td>`).join('')+'</tr>').join(''):`<tr><td class="l empty" colspan="${cols.length}">none available</td></tr>`)+'</tbody></table></div>';
+const card=(t,cols,rows,cls='',pk='',rc=null)=>`<div class="card ${cls}"><h3>${t}</h3><table><thead><tr>${cols.map(c=>c[3]&&pk?`<th class="${c[1]} srt${(SORT[pk]||'vorp')===c[3]?' on':''}" data-p="${pk}" data-s="${c[3]}" title="Rank this list by ${c[0]}">${c[0]}${(SORT[pk]||'vorp')===c[3]?' ▾':''}</th>`:`<th class="${c[1]}">${c[0]}</th>`).join('')}</tr></thead><tbody>`+
+ (rows.length?rows.map(r=>`<tr class="${FL.has(r.id)?'flag':''}${rc&&rc(r)?' both':''}">`+cols.map(c=>`<td class="${c[1]}">${c[2](r)}</td>`).join('')+'</tr>').join(''):`<tr><td class="l empty" colspan="${cols.length}">none available</td></tr>`)+'</tbody></table></div>';
 function myPicks(){const out=[];for(let r=1;r<=16;r++)out.push((r-1)*NT+(r%2?ME:NT+1-ME));return out}
 function redraw(){const H=hitters(),PI=pitchers(),X=prospects();
+ // the two prospect panels; players in both top 10s are highlighted in each
+ const BA10=X.filter(x=>!x.drafted).slice(0,10),HS10=hprospects().filter(x=>!x.drafted).slice(0,10);
+ const key=x=>x.id!=null?'i'+x.id:'n'+x.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');
+ const kb=new Set(BA10.map(key)),kh=new Set(HS10.map(key)),inBoth=x=>kb.has(key(x))&&kh.has(key(x));
  // one row per player at the line that is best by the chosen measure (VORP or WAR), undrafted only
  const bestBy=k=>[...H.BY.values()].map(a=>a.filter(l=>l[k]!=null).sort((x,y)=>y[k]-x[k])[0]).filter(l=>l&&!l.drafted).sort((a,b)=>b[k]-a[k]);
  const AV={vorp:bestBy('vorp'),war:bestBy('war')},top=(pk,f)=>AV[SORT[pk]||'vorp'].filter(f).slice(0,10);
@@ -581,7 +607,7 @@ function redraw(){const H=hitters(),PI=pitchers(),X=prospects();
   const k=SORT.hpos||'vorp';posCard=card(`Top available at ${POSOPT()}`,HCOLS,H.L.filter(l=>l.pos===POSSEL&&!l.drafted&&l[k]!=null).sort((a,b)=>b[k]-a[k]).slice(0,10),'','hpos')}
  document.getElementById('dash').innerHTML=cH+dH+card('Best available overall, by WAR',OCOLS,ov.slice(0,10))+card('Top hitters available',HCOLS,top('h_all',()=>true),'','h_all')+card('Top OPS available',OCOLS2,AV.vorp.slice().sort((a,b)=>b.ops-a.ops).slice(0,10))+posCard+card('Hitters under 25',HCOLS,top('h25',l=>l.age<25),'','h25')+card('Hitters under 28',HCOLS,top('h28',l=>l.age<28),'','h28')+
   card('Hitters under 31',HCOLS,top('h31',l=>l.age<31),'','h31')+card('Top SP available',PCOLS,sp.slice(0,10))+card('SP under 30',PCOLS,sp.filter(p=>p.age<30).slice(0,10))+card('Top RP available',PCOLS,rp.slice(0,10))+
-  card('Top prospects available (Baseball America)',XCOLS,X.filter(x=>!x.drafted).slice(0,10));}
+  card('Top prospects available (Baseball America)',XCOLS,BA10,'','',inBoth)+card('Top prospects available (Houser Stats, hitters)',HSCOLS,HS10,'','',inBoth);}
 function tick(){const e=document.getElementById('cdown');if(!e||isNaN(window.NEXT_MS))return;let d=Math.max(0,Math.round((window.NEXT_MS-Date.now())/1000));const D=Math.floor(d/86400),H=Math.floor(d%86400/3600),M=Math.floor(d%3600/60),S=d%60;
  const two=x=>String(x).padStart(2,'0');e.textContent=d===0?'due now':(D?D+'d ':'')+(D||H?H+'h ':'')+(D||H?two(M):M)+'m '+two(S)+'s'}
 setInterval(tick,1000);window.redraw=redraw;redraw();
@@ -592,10 +618,10 @@ dash = page('index.html', 'BL Mock Draft: Dashboard', 'BL Mock Draft: Dashboard'
             f'<div class="controls">{PMSEL}<span class="status" id="dstat"></span></div><div class="grid" id="dash"></div>\n'
             '<div id="cbox" class="cbox" hidden><div class="clab" id="clab"></div><div id="cdown" class="cdown"></div><div class="clab cnext" id="clast"></div><div class="clab" id="cnext"></div></div>\n'
             '<div class="explain"><b>Hitters</b> use the Hitters page numbers for the selected projections: VORP 20 and WAR with Steamer playing time, one row per player at the position where the chosen measure is highest. '
-            '<b>Pitchers</b> use the Pitchers page: Avg RA9-WAR (the average of RA9-WAR with playing time and full-workload RA9-WAR). <b>Prospects</b> are Baseball America&rsquo;s current Top 100 (as of Nov 30, 2026). <b>Drafted by position</b> counts each drafted hitter once, at his best-VORP position. <b>Dropoffs</b> compare the best available player at each position '
+            '<b>Pitchers</b> use the Pitchers page: Avg RA9-WAR (the average of RA9-WAR with playing time and full-workload RA9-WAR). <b>Prospects</b> are Baseball America&rsquo;s current Top 100 (as of Nov 30, 2026) and the Houser Stats hitter prospect ranks from <a href="https://bdlight.net/minors_prospects.html">bdlight.net</a>, ranked by chance of at least one 5+ WAR season (hitters only; Rk is the rank on that list, Age is 2027 season age). Players in the top 10 available on both lists are shaded blue. <b>Drafted by position</b> counts each drafted hitter once, at his best-VORP position. <b>Dropoffs</b> compare the best available player at each position '
             'with the 2nd, 3rd, and 6th best still available (hitters in VORP points, pitchers in Avg RA9-WAR); a big number means the position thins out fast. The two biggest drops among hitter positions in each column are highlighted. <b>OF:</b> because each team starts three outfielders, the OF row compares the best available outfielder with the 4th, 7th, and 16th best (three times as deep as the other positions), so its gaps line up with a single-slot position&rsquo;s. <b>Top available at a position</b> lists the best undrafted players at the position you pick (hitters by VORP or WAR at that position, including multi-position players; pitchers by Avg RA9-WAR). <b>Top OPS</b> ranks hitters by projected OPS alone (no defense, baserunning, or position), listed at their best-VORP position. <b>Best available overall</b> mixes hitters and pitchers by WAR with projected playing time: Scoresheet WAR for hitters (at the position where it&rsquo;s highest) and RA9-WAR for pitchers. A player eligible at several positions counts at each. '
             'The snake order puts team 16 at picks 16, 33, 64, 81, 112, 129, 160, 177, and so on.</div>',
-            DASHJS, 'Sources: the Hitters and Pitchers pages (Steamer and OOPSY via FanGraphs), Baseball America Top 100.')
+            DASHJS, 'Sources: the Hitters and Pitchers pages (Steamer and OOPSY via FanGraphs), Baseball America Top 100, Houser Stats prospect ranks (bdlight.net).')
 open(f'{OUT}/index.html', 'w', encoding='utf-8').write(dash)
 
 ROSJS = r'''function teamCard(t,H,PI,X){const R=teamRoster(t,H,PI,X);
@@ -627,8 +653,8 @@ open(f'{OUT}/rosters.html', 'w', encoding='utf-8').write(ros)
 # Each page loads Scoresheet's league file (FOR_WWW1/BL_Mockdraft.js: rosters as Scoresheet player numbers, and the pick schedule),
 # maps player numbers to MLBAM ids (pins.js, from Scoresheet's 2026 player list; the league uses 2026 numbers, pn_year_=2026),
 # and adds those picks to MOCK_DRAFT. Pick times use Scoresheet's own formula (pick_ms1970 in sport-etc.min.js).
-t26 = pd.read_csv(f'{RAW}/bl26.tsv', sep='\t').dropna(subset=['SSBB', 'MLBAM'])
-PINS = {int(r.SSBB): [int(r.MLBAM), f'{r.firstName} {r.lastName}'.strip()] for r in t26.itertuples()}
+t26 = pd.read_csv(f'{RAW}/bl26.tsv', sep='\t').dropna(subset=['SSBB'])
+PINS = {int(r.SSBB): [int(r.MLBAM) if pd.notna(r.MLBAM) else f'ss{int(r.SSBB)}', re.sub(r'\(.*?\)', '', f'{r.firstName} {r.lastName}').strip()] for r in t26.itertuples()}
 open(f'{OUT}/pins.js', 'w', encoding='utf-8').write('// Scoresheet 2026 player number -> [MLBAM id, name]\nwindow.SS_PINS=' + json.dumps(PINS, ensure_ascii=False, separators=(',', ':')) + ';\n')
 LIVEJS = r"""// Picks from Scoresheet's live transaction file (BL_Mockdraft-T.js): each p(team, player#) is one pick, in draft order;
 // d() is an office draft, u() an undraft. The league file (BL_Mockdraft.js) gives the pick schedule.

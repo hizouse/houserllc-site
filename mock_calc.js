@@ -2,7 +2,7 @@
 const MD=window.MD;
 const FKEY='mock_flags';let FL=new Set();try{FL=new Set(JSON.parse(localStorage.getItem(FKEY)||'[]'))}catch(e){}
 const saveFL=()=>{try{localStorage.setItem(FKEY,JSON.stringify([...FL]))}catch(e){}};
-const STAR=id=>id==null?'':`<span class="fl${FL.has(id)?' on':''}" data-id="${id}" title="Flag this player (saved in this browser)">${FL.has(id)?'★':'☆'}</span>`;
+const STAR=id=>id==null||typeof id!=='number'?'':`<span class="fl${FL.has(id)?' on':''}" data-id="${id}" title="Flag this player (saved in this browser)">${FL.has(id)?'★':'☆'}</span>`;
 let PM='B';try{const s=localStorage.getItem('mock_pm');if(s==='S'||s==='O')PM=s}catch(e){}
 const setPM=v=>{PM=v;try{localStorage.setItem('mock_pm',v)}catch(e){}};
 const MO=window.MOCK_ORDER||[],ME=window.MOCK_ME||16,NT=MO.length||24;
@@ -36,6 +36,7 @@ function hitters(){
  const best=[...BY.values()].map(a=>a.slice().sort((x,y)=>y.vorp-x.vorp)[0]);
  return {L,BY,best,rep};}
 function pitchers(){const j=PM==='S'?6:PM==='O'?7:5;return MD.P.map(p=>{const v=p[j];return {id:p[0],name:p[1],team:p[2],age:p[3],role:p[4],ip:v[0],era:v[1],ra9:v[2],r600:v[3],avg:v[4],drafted:isDrafted(p[0],p[1])}})}
+function hprospects(){return MD.HS.map(x=>({rk:x[0],id:x[1],name:x[2],pos:x[3],org:x[4],age:x[5],p5:x[6],drafted:isDrafted(x[1],x[2])}))}
 function prospects(){return MD.X.map(x=>({ba:x[0],id:x[1],name:x[2],pos:x[3],org:x[4],age:x[5],drafted:isDrafted(x[1],x[2])}))}
 // roster slots: fill C,1B,2B,3B,SS,OF,OF,OF,DH to maximize filled slots, then total VORP (so a SS/2B shifts to SS when a 2B-only player arrives)
 const SLOTS=['C','1B','2B','3B','SS','OF','OF','OF','DH'];
