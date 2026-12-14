@@ -104,6 +104,12 @@ svg text{font-family:Barlow,sans-serif}
 .rv.play .pick{animation-name:rvPop;animation-duration:.6s}
 .rv.play .then i{animation:rvDot .7s ease-in-out 3}
 .rv.play .then i:nth-child(2){animation-delay:.15s}.rv.play .then i:nth-child(3){animation-delay:.3s}
+html.intro body>:not(#reveal){display:none}
+.rv{display:flex;align-items:center;min-height:0;transition:min-height .6s ease}.rv>.in{width:100%}
+html.intro .rv{min-height:100svh}
+@keyframes rvRest{from{opacity:0}to{opacity:1}}
+html.shown body>:not(#reveal){animation:rvRest .5s ease-out}
+@media(prefers-reduced-motion:reduce){html.shown body>*{animation:none}}
 @media(prefers-reduced-motion:reduce){.rv.play *{animation:none!important;opacity:1!important;transform:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -128,9 +134,9 @@ svg text{font-family:Barlow,sans-serif}
 </div></section>
 <script>
 (()=>{const r=document.getElementById('reveal'),sk=document.getElementById('rv-skip'),rp=document.getElementById('rv-replay');
-const done=()=>{r.classList.remove('play');sk.hidden=true;rp.hidden=false};
+const H=document.documentElement;const done=()=>{r.classList.remove('play');sk.hidden=true;rp.hidden=false;if(H.classList.contains('intro')){H.classList.remove('intro');H.classList.add('shown')}};
 const play=()=>{r.classList.remove('play');void r.offsetWidth;r.classList.add('play');sk.hidden=false;rp.hidden=true;clearTimeout(play.t);play.t=setTimeout(done,5600)};
-if(matchMedia('(prefers-reduced-motion: reduce)').matches)done();else play();
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)done();else{H.classList.add('intro');play()}
 sk.onclick=()=>{clearTimeout(play.t);done();rp.focus()};rp.onclick=play})();
 </script>
 
