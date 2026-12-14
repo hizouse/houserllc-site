@@ -78,10 +78,61 @@ footer{background:var(--blue);color:#dbe7f2;font-size:14px}
 svg text{font-family:Barlow,sans-serif}
 @media(max-width:760px){.hero .in,.two{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+/* pick reveal */
+.rv{background:#0c3358;color:#fff;padding-block:clamp(26px,4vw,48px) clamp(22px,3vw,36px)}
+.rv .in{position:relative}
+.rv .lead{font:600 18px Barlow,sans-serif;color:#ffd2c4;margin:0 0 12px}
+.rv ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;max-width:980px}
+.rv li{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:500;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.rv li::before{content:"\2713";font-weight:700;color:#9fd3ff}
+.rv li.bonus{border-style:dashed}
+.rv .then{font:600 clamp(20px,2.6vw,26px) Barlow,sans-serif;color:#dbe7f2;margin:20px 0 6px}
+.rv .then i{font-style:normal}
+.rv .pick{font:700 clamp(34px,5.4vw,60px)/1.02 "Barlow Condensed",sans-serif;margin:0 0 10px}
+.rv .pick span{display:inline-block;background:var(--acc);padding:2px 12px 4px;border-radius:6px}
+.rv .sub{color:#c4d6e6;margin:0;max-width:none}
+.rv .ctl{position:absolute;top:0;right:0;display:flex;gap:8px}
+.rv .ctl button{font:600 14px Barlow,sans-serif;min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;cursor:pointer}
+.rv .ctl button:hover{background:rgba(255,255,255,.12)}
+.rv .ctl button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.rv .ctl [hidden]{display:none}
+@media(max-width:700px){.rv .ctl{position:static;margin-bottom:14px}}
+@keyframes rvIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes rvPop{0%{opacity:0;transform:scale(.92)}70%{opacity:1;transform:scale(1.03)}100%{opacity:1;transform:none}}
+@keyframes rvDot{0%,100%{opacity:.25}50%{opacity:1}}
+.rv.play .lead,.rv.play li,.rv.play .then,.rv.play .pick,.rv.play .sub{opacity:0;animation:rvIn .45s ease-out forwards;animation-delay:calc(var(--d,0) * 1s)}
+.rv.play .pick{animation-name:rvPop;animation-duration:.6s}
+.rv.play .then i{animation:rvDot .7s ease-in-out 3}
+.rv.play .then i:nth-child(2){animation-delay:.15s}.rv.play .then i:nth-child(3){animation-delay:.3s}
+@media(prefers-reduced-motion:reduce){.rv.play *{animation:none!important;opacity:1!important;transform:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+
+<section class="rv band" id="reveal" aria-labelledby="rv-pick"><div class="in">
+ <div class="ctl"><button type="button" id="rv-skip">Skip</button><button type="button" id="rv-replay" hidden>Replay</button></div>
+ <p class="lead" style="--d:.1">Based on your criteria of</p>
+ <ul>
+  <li style="--d:.45">All-wheel drive</li>
+  <li style="--d:.75">5 people plus skis, with a 3rd row</li>
+  <li style="--d:1.05">More cargo room than the 2014 MDX</li>
+  <li style="--d:1.35">Leather or synthetic leather seats</li>
+  <li style="--d:1.65">About $50k out the door, $55k hard cap</li>
+  <li style="--d:1.95">A hitch for the bike rack</li>
+  <li class="bonus" style="--d:2.25">Bonus: 2nd-row captain&rsquo;s chairs</li>
+ </ul>
+ <p class="then" style="--d:2.8">the best choice for you is<i>.</i><i>.</i><i>.</i></p>
+ <h2 class="pick" id="rv-pick" style="--d:4.1"><span>Toyota Grand Highlander Hybrid XLE AWD</span></h2>
+ <p class="sub" style="--d:4.7">About $53.4k out the door for a leftover 2026 &middot; most usable space behind the 3rd row in its class &middot; 36/32 mpg &middot; captain&rsquo;s chairs available</p>
+</div></section>
+<script>
+(()=>{const r=document.getElementById('reveal'),sk=document.getElementById('rv-skip'),rp=document.getElementById('rv-replay');
+const done=()=>{r.classList.remove('play');sk.hidden=true;rp.hidden=false};
+const play=()=>{r.classList.remove('play');void r.offsetWidth;r.classList.add('play');sk.hidden=false;rp.hidden=true;clearTimeout(play.t);play.t=setTimeout(done,5600)};
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)done();else play();
+sk.onclick=()=>{clearTimeout(play.t);done();rp.focus()};rp.onclick=play})();
+</script>
 
 <header class="band hero">
  <div class="in">
