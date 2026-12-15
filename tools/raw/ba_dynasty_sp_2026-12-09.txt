@@ -1,0 +1,201 @@
+# Baseball America, "Top 200 Dynasty Pitchers For 2027 Fantasy Baseball" (James Anderson, Dec 9, 2026). rank|name|hand|team
+1|Jacob Misiorowski|RHP|Brewers
+2|Cam Schlittler|RHP|Yankees
+3|Tarik Skubal|LHP|Mets
+4|Yoshinobu Yamamoto|RHP|Dodgers
+5|Payton Tolle|LHP|Red Sox
+6|Jesús Luzardo|LHP|Phillies
+7|Cristopher Sánchez|LHP|Phillies
+8|Paul Skenes|RHP|Pirates
+9|Chase Burns|RHP|Reds
+10|Gavin Williams|RHP|Guardians
+11|Logan Gilbert|RHP|Mariners
+12|Cade Cavalli|RHP|Nationals
+13|Dylan Cease|RHP|Blue Jays
+14|Jared Jones|RHP|Pirates
+15|Garrett Crochet|LHP|Red Sox
+16|Mason Miller|RHP|Padres
+17|Nolan McLean|RHP|Mets
+18|Parker Messick|LHP|Guardians
+19|Reid Detmers|LHP|Angels
+20|Kade Anderson|LHP|Mariners
+21|Cade Smith|RHP|Guardians
+22|Chris Sale|LHP|Braves
+23|Logan Henderson|RHP|Brewers
+24|Jackson Jobe|RHP|Tigers
+25|Seth Hernandez|RHP|Pirates
+26|Grant Taylor|RHP|White Sox
+27|Drew Rasmussen|RHP|Rays
+28|Hunter Brown|RHP|Astros
+29|Braxton Ashcraft|RHP|Pirates
+30|Christian Scott|RHP|Mets
+31|Ryan Sloan|RHP|Mariners
+32|Mason Montgomery|LHP|Pirates
+33|Bryan Woo|RHP|Mariners
+34|Griffin Jax|RHP|Rays
+35|Zack Wheeler|RHP|Phillies
+36|Andrew Painter|RHP|Phillies
+37|Didier Fuentes|RHP|Braves
+38|Eury Pérez|RHP|Marlins
+39|Joe Ryan|RHP|Twins
+40|Gerrit Cole|RHP|Yankees
+41|Blake Snell|LHP|Dodgers
+42|Jacob deGrom|RHP|Rangers
+43|Louis Varland|RHP|Blue Jays
+44|Jhoan Duran|RHP|Phillies
+45|Max Fried|LHP|Yankees
+46|Taj Bradley|RHP|Twins
+47|Tyler Glasnow|RHP|Dodgers
+48|Walbert Ureña|RHP|Angels
+49|Logan Webb|RHP|Giants
+50|Trevor Rogers|LHP|Cubs
+51|Josh Hader|LHP|Astros
+52|Emmet Sheehan|RHP|Dodgers
+53|Spencer Schwellenbach|RHP|Braves
+54|George Kirby|RHP|Mariners
+55|Max Meyer|RHP|Marlins
+56|Jackson Flora|RHP|Giants
+57|Robert Gasser|LHP|Brewers
+58|Connelly Early|LHP|Nationals
+59|Ranger Suárez|LHP|Red Sox
+60|Michael Soroka|RHP|Brewers
+61|Jarlin Susana|RHP|Nationals
+62|Troy Melton|RHP|Tigers
+63|Andrés Muñoz|RHP|Mariners
+64|David Bednar|RHP|Yankees
+65|Ian Seymour|LHP|Rays
+66|Ryan Pepiot|RHP|Rays
+67|Carlos Rodón|LHP|Yankees
+68|Braylon Doughty|RHP|Guardians
+69|Kendry Chourio|RHP|Royals
+70|Sean Burke|RHP|White Sox
+71|Trey Yesavage|RHP|Blue Jays
+72|Sonny Gray|RHP|Twins
+73|Michael King|RHP|Padres
+74|Pablo López|RHP|Twins
+75|Christian Zazueta|RHP|Dodgers
+76|Anthony Eyanson|RHP|Orioles
+77|Robby Snelling|LHP|Marlins
+78|Hagen Smith|LHP|White Sox
+79|Foster Griffin|LHP|Guardians
+80|Jake Bennett|LHP|Red Sox
+81|Freddy Peralta|RHP|Orioles
+82|José Soriano|RHP|Blue Jays
+83|Cody Ponce|RHP|Blue Jays
+84|Kaima Taira|RHP|Blue Jays
+85|Gage Wood|RHP|Phillies
+86|Travis Sykora|RHP|Nationals
+87|Tanner Franklin|RHP|Cardinals
+88|Shane McClanahan|LHP|Rays
+89|Justin Steele|LHP|Cubs
+90|Bryan Baker|RHP|Rays
+91|Roki Sasaki|RHP|Dodgers
+92|Jonah Tong|RHP|Mets
+93|Emerson Hancock|RHP|Mariners
+94|Trevor Megill|RHP|Brewers
+95|Tyler Bremner|RHP|Angels
+96|Edwin Díaz|RHP|Dodgers
+97|Aroldis Chapman|LHP|Red Sox
+98|Thomas White|LHP|Marlins
+99|Chase Dollander|RHP|Rockies
+100|River Ryan|RHP|Tigers
+101|Jacob Latz|LHP|Rangers
+102|Shota Imanaga|LHP|Rangers
+103|Kyle Leahy|RHP|Cardinals
+104|Kris Bubic|LHP|Guardians
+105|Noah Schultz|LHP|White Sox
+106|Kyle Harrison|LHP|Brewers
+107|Bubba Chandler|RHP|Pirates
+108|Nick Pivetta|RHP|Nationals
+109|Aaron Ashby|LHP|Brewers
+110|Adrián Morejón|LHP|Blue Jays
+111|Ryan Weathers|LHP|Yankees
+112|Ben Brown|RHP|Cubs
+113|Liam Doyle|LHP|Cardinals
+114|Cam Caminiti|LHP|Braves
+115|Anthony Molina|RHP|Giants
+116|Justin Martínez|RHP|Diamondbacks
+117|Abner Uribe|RHP|Brewers
+118|AJ Smith-Shawver|RHP|Braves
+119|Bradgley Rodriguez|RHP|Padres
+120|Devin Williams|RHP|Mets
+121|Kevin Gausman|RHP|Tigers
+122|Tyler Mahle|RHP|Braves
+123|Nathan Eovaldi|RHP|Rangers
+124|Connor Prielipp|LHP|Twins
+125|Jack Perkins|RHP|Athletics
+126|Sandy Alcantara|RHP|Marlins
+127|Shane Baz|RHP|Orioles
+128|MacKenzie Gore|LHP|Rangers
+129|Kyle Bradish|RHP|Orioles
+130|Ryan Helsley|RHP|Orioles
+131|Boston Bateman|LHP|Orioles
+132|Liam Peterson|RHP|Guardians
+133|Clay Holmes|RHP|Dodgers
+134|Clarke Schmidt|RHP|Yankees
+135|Reese Olson|RHP|Tigers
+136|Spencer Miles|RHP|Blue Jays
+137|Quinn Mathews|LHP|Cardinals
+138|Gage Jump|LHP|Athletics
+139|Dustin May|RHP|White Sox
+140|Bryce Miller|RHP|Royals
+141|Joey Cantillo|LHP|Guardians
+142|Noah Cameron|LHP|Royals
+143|Shane Drohan|LHP|Brewers
+144|Justin Wrobleski|LHP|Dodgers
+145|Corbin Burnes|RHP|Diamondbacks
+146|Spencer Strider|RHP|Braves
+147|Caden Hunter|LHP|Orioles
+148|Tyson Hardin|RHP|Brewers
+149|David Sandlin|RHP|White Sox
+150|Tekoah Roby|RHP|Cardinals
+151|Nolan Perry|RHP|Blue Jays
+152|Riley O'Brien|RHP|Cardinals
+153|Brandyn Garcia|LHP|Diamondbacks
+154|Ramon Marquez|RHP|Giants
+155|Joseph Dzierwa|LHP|Orioles
+156|Tatsuya Imai|RHP|Astros
+157|David Hagaman|RHP|Diamondbacks
+158|Luis De León|LHP|Orioles
+159|Jonathan Santucci|LHP|Mets
+160|Garrett Whitlock|RHP|Red Sox
+161|Jacob Bresnahan|LHP|Giants
+162|David Shields|LHP|Royals
+163|Andrew Alvarez|LHP|Nationals
+164|Emilio Pagán|RHP|Tigers
+165|Nick Lodolo|LHP|Reds
+166|Cade Horton|RHP|Cubs
+167|Framber Valdez|LHP|Tigers
+168|Will Warren|RHP|Yankees
+169|Tylor Megill|RHP|Mets
+170|Tanner Scott|LHP|Dodgers
+171|Ben Joyce|RHP|Angels
+172|Daniel Palencia|RHP|Cubs
+173|Félix Bautista|RHP|Orioles
+174|Hayden Wesneski|RHP|Astros
+175|Robert Suarez|RHP|Braves
+176|Jeff Hoffman|RHP|Twins
+177|Kenley Jansen|RHP|Giants
+178|Raisel Iglesias|RHP|Free Agent
+179|Brayan Bello|RHP|Red Sox
+180|Drew Anderson|RHP|Tigers
+181|Aaron Nola|RHP|Phillies
+182|Michael Wacha|RHP|Royals
+183|Randy Rodríguez|RHP|Giants
+184|Joe Musgrove|RHP|Padres
+185|Brandon Pfaadt|RHP|Diamondbacks
+186|Landen Roupp|RHP|Giants
+187|George Klassen|RHP|Angels
+188|Sean Manaea|LHP|Mets
+189|Jack Flaherty|RHP|Free Agent
+190|Jurrangelo Cijntje|RHP|Cardinals
+191|Tanner Bibee|RHP|Guardians
+192|Hunter Greene|RHP|Reds
+193|Cole Ragans|LHP|Royals
+194|Brandon Walter|LHP|Astros
+195|Will Dion|LHP|Nationals
+196|Matthew Boyd|LHP|Rays
+197|Mick Abel|RHP|Twins
+198|Grayson Rodriguez|RHP|Angels
+199|Jamie Arnold|LHP|Athletics
+200|Brandon Clarke|LHP|Cardinals
