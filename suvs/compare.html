@@ -106,7 +106,7 @@ svg text{font-family:Barlow,sans-serif}
    <th><button type="button" data-k="1">New price, lowest leather trim</button></th>
    <th><button type="button" data-k="2">New, out the door</button></th>
    <th><button type="button" data-k="3">3 years old</button></th>
-   <th><button type="button" data-k="4">Length (in)</button></th>
+   <th><button type="button" data-k="4">Length (in), width × height</button></th>
    <th><button type="button" data-k="5">Cargo behind 3rd row (ft³)</button></th>
    <th><button type="button" data-k="12">CR cargo, 3rd row folded (ft³, depth)</button></th>
    <th><button type="button" data-k="6">MPG combined</button></th>
@@ -117,7 +117,7 @@ svg text{font-family:Barlow,sans-serif}
   </tr></thead>
   <tbody></tbody>
  </table></div>
- <p class="guess" style="margin-top:12px">Used prices are CarWhere median dealer asking prices from November 14, 2026, which mix certified and non-certified cars; Toyota and Honda certified cars usually ask $1,000 to $2,000 more. Several 2023 models are the previous design, noted in the row. Cargo shows the maker's claim, then the Cars.com measured figure where one exists. Mileage and prices marked ≈ are my estimates. Consumer Reports shows its 2027 overall score and predicted reliability (both out of 100), whether CR recommends it, CR doesn't give used model years an overall score, so the "3-year-old" column shows the two scores it does publish for them, reliability and owner satisfaction (out of 100). "CR cargo" is CR's own measurement with the third row folded, plus how deep and wide the floor is; 70 inches or more of depth fits most adult skis flat. I didn't read CR's cargo figures for the Tahoe, Sequoia and Navigator. The Enclave's used price is my estimate from Kelley Blue Book values. Navigator isn't rated yet. J.D. Power doesn't publish a comparable model score everywhere, so that column shows its 2025–26 quality and dependability awards and the one model score I could read. Edmunds expert ratings as of late November to mid-December 2026.</p>
+ <p class="guess" style="margin-top:12px">Used prices are CarWhere median dealer asking prices from November 14, 2026, which mix certified and non-certified cars; Toyota and Honda certified cars usually ask $1,000 to $2,000 more. Several 2023 models are the previous design, noted in the row. Cargo shows the maker's claim, then the Cars.com measured figure where one exists. Mileage and prices marked ≈ are my estimates. Consumer Reports shows its 2027 overall score and predicted reliability (both out of 100), whether CR recommends it, CR doesn't give used model years an overall score, so the "3-year-old" column shows the two scores it does publish for them, reliability and owner satisfaction (out of 100). "CR cargo" is CR's own measurement with the third row folded, plus how deep and wide the floor is; 70 inches or more of depth fits most adult skis flat. Width and height under the length are CR's exterior dimensions (the 2014 MDX's are Acura's). CR has no cargo or dimension figures for the Navigator yet. The Enclave's used price is my estimate from Kelley Blue Book values. Navigator isn't rated yet. J.D. Power doesn't publish a comparable model score everywhere, so that column shows its 2025–26 quality and dependability awards and the one model score I could read. Edmunds expert ratings as of late November to mid-December 2026.</p>
 </div></section>
 
 <script>
@@ -142,10 +142,13 @@ const cmp=[
 // Consumer Reports (hybrid versions where offered), read Dec 12-13, 2026: [overall, predicted reliability, recommended, 3-yr-old label, its reliability, its owner satisfaction]
 // CR gives no overall score for used model years, only reliability and owner satisfaction.
 const CR={'Toyota Grand':[86,69,1,'2024 hybrid',59,70],'Kia Telluride':[84,44,1,'2023 gas',26,63],'Honda Pilot':[78,54,1,'2023',64,64],'Chevrolet Traverse':[59,25,0,'2023',45,66],'Hyundai Palisade':[68,20,0,'2023 gas',52,61],'Buick Enclave':[76,47,1,'2023',48,62],'Ford Explorer':[69,40,0,'2023',37,50],'Ford Expedition':[72,75,1,'2023',28,62],'Nissan Armada':[67,45,1,'2023',null,null],'Toyota Sequoia':[60,64,0,'2023',null,null],'Chevy Tahoe':[58,40,0,'2023',5,59],'Lincoln Navigator':[null,null,0,'2023',null,null]};
-// CR "Cargo and Towing" view: rear cargo with 3rd row folded [cu ft, depth in, width in]
-const CRC={'Toyota Grand':[49,74,44.5],'Kia Telluride':[46,76,39],'Honda Pilot':[43,72,41],'Chevrolet Traverse':[52,80,39],'Hyundai Palisade':[44,70.5,41],'Buick Enclave':[50,80,39],'Ford Explorer':[44,72,39.5],'Ford Expedition':[55,84,44],'Nissan Armada':[56,81.5,42]};
+// CR "Cargo and Towing" view: rear cargo with 3rd row folded [cu ft, depth, width, height in]
+const CRC={'Toyota Grand':[49,74,44.5,25.5],'Kia Telluride':[46,76,39,26.5],'Honda Pilot':[43,72,41,25],'Chevrolet Traverse':[52,80,39,29],'Hyundai Palisade':[44,70.5,41,26],'Buick Enclave':[50,80,39,27.5],'Ford Explorer':[44,72,39.5,27],'Ford Expedition':[55,84,44,25.5],'Nissan Armada':[56,81.5,42,28],'Toyota Sequoia':[43,72,40,25.5],'Chevy Tahoe':[58,80,42,30]};
+// CR "Exterior Dimensions" view: [width, height in]; MDX from Acura specs
+const EXT={'Toyota Grand':[78,70],'Kia Telluride':[78,70],'Honda Pilot':[79,71],'Chevrolet Traverse':[80,70],'Hyundai Palisade':[78,70],'Buick Enclave':[80,71],'Ford Explorer':[79,70],'Ford Expedition':[85,78],'Nissan Armada':[83,77],'Toyota Sequoia':[80,75],'Chevy Tahoe':[81,76],'Acura MDX':[77.2,67.4]};
 const crOf=n=>{const k=Object.keys(CR).find(x=>n.startsWith(x));return k?CR[k]:null};
 const crcOf=n=>{const k=Object.keys(CRC).find(x=>n.startsWith(x));return k?CRC[k]:null};
+const extOf=n=>{const k=Object.keys(EXT).find(x=>n.startsWith(x));return k?EXT[k]:null};
 const k$=v=>v==null?'–':'$'+(v/1000).toFixed(1)+'k';
 let sortK=-1,dir=1;
 const otdOf=r=>r[2]==null?null:OTD(r[2],r[3]);
@@ -157,9 +160,9 @@ const drawCmp=()=>{let rows=cmp.slice(0,-1);
   <td>${r[0]}${r[1]?`<small>${r[1]}</small>`:''}</td>
   <td class="n">${r[16]||''}${k$(r[2])}</td><td class="n">${r[16]||''}${k$(otdOf(r))}</td>
   <td class="n">${k$(r[4])}${r[5]?`<small>${r[5]}</small>`:''}</td>
-  <td class="n">${r[6].toFixed(1)}</td>
+  <td class="n">${r[6].toFixed(1)}${(e=>e?`<small>${e[0]}" wide, ${e[1]}" tall</small>`:'')(extOf(r[0]))}</td>
   <td class="n">${r[7]==null?'not confirmed':r[7]}${r[8]?` / ${r[8]} measured`:''}${r[12]?`<small>${r[12]}</small>`:''}</td>
-  <td class="n">${r[13]?'':(c=>c?`${c[0]}<small>${c[1]}" deep, ${c[2]}" wide</small>`:'<small>not read</small>')(crcOf(r[0]))}</td>
+  <td class="n">${r[13]?'':(c=>c?`${c[0]}<small>${c[1]}" deep, ${c[2]}" wide, ${c[3]}" tall</small>`:'<small>not read</small>')(crcOf(r[0]))}</td>
   <td class="n">${r[10]}${r[9]}</td>
   <td class="rt">${(c=>!c?'':c[0]==null?'<small>not yet rated</small>':`<b>${c[0]}</b> overall · reliability ${c[1]}${c[2]?' · Recommended':''}`)(crOf(r[0]))}</td>
   <td class="rt">${(c=>!c?'':c[4]==null?`<small>${r[0].startsWith('Lincoln')?'not checked':c[3]+': not enough data'}</small>`:`reliability <b>${c[4]}</b> · owners ${c[5]}<small>${c[3]}</small>`)(crOf(r[0]))}</td>
