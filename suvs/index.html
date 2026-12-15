@@ -212,6 +212,10 @@ sk.onclick=()=>{clearTimeout(play.t);done();rp.focus()};rp.onclick=play})();
  <p>Makers' claims vary in how they measure. Cars.com puts real luggage in each vehicle with the same method, which is the fairer comparison. The 2014 MDX is about 15.8 cubic feet by Acura's claim, so each candidate's claim is compared to that line.</p>
  <div class="rows" id="cargoRows"></div>
  <div class="legend"><span><i></i>2014 MDX, 15.8 ft³ claimed</span><span>Darker bar: measured by Cars.com. Lighter bar: maker's claim.</span></div>
+ <h3 style="margin-top:28px">For skis, floor depth matters more: inches from the tailgate to the second row, third row folded</h3>
+ <p>Consumer Reports measures each cargo floor with the third row down. Most adult skis are 65 to 72 inches long, so anything past the dashed 72-inch line lays skis flat with room to spare; shorter floors mean skis angle up between the second-row seats.</p>
+ <div class="rows" id="depthRows"></div>
+ <div class="legend"><span><i></i>72 in, a long adult ski</span><span>Bars start at 50 in. Labels show CR's cargo volume, width and height with the third row folded.</span></div>
  <p class="guess" style="margin-top:12px">Grand Highlander, Pilot and MDX claims are figures I know from the makers' spec sheets rather than pages fetched today, so treat them as about right. The new Armada's claim isn't shown because I couldn't confirm it. The Sequoia's third row slides; slid forward it claims about 22 cu ft, at the cost of third-row legroom, because its hybrid battery raises the floor.</p>
 </div></section>
 
@@ -356,10 +360,12 @@ const pct=(v,max)=>Math.min(100,v/max*100).toFixed(1)+'%';
 
 
 const cargo=[
+ {n:'Buick Enclave',s:'2025 redesign',c:23.0},
  {n:'Chevrolet Traverse',c:22.9,m:14.2},
  {n:'Kia Telluride Hybrid',s:'2027',c:21.3,m:11.7},
  {n:'Toyota Grand Highlander Hybrid',c:20.6,m:14.5,me:1},
  {n:'Honda Pilot',c:18.6,m:11.5},
+ {n:'Subaru Ascent',c:17.8},
  {n:'Hyundai Palisade Hybrid',s:'2026',c:19.1,m:11.4},
  {n:'Chevy Tahoe',s:'full-size',c:25.5},
  {n:'Lincoln Navigator',s:'full-size',c:22.9},
@@ -367,6 +373,24 @@ const cargo=[
  {n:'Toyota Sequoia',s:'third row slid all the way back (about)',c:11.5},
  {n:'Acura MDX',s:'2014, yours today',c:15.8,ref:1}
 ];
+const depth=[
+ {n:'Ford Expedition',s:'full-size',d:84,v:55,w:44,h:25.5},
+ {n:'Nissan Armada',s:'full-size',d:81.5,v:56,w:42,h:28},
+ {n:'Buick Enclave',d:80,v:50,w:39,h:27.5},
+ {n:'Chevrolet Traverse',d:80,v:52,w:39,h:29},
+ {n:'Chevy Tahoe',s:'full-size',d:80,v:58,w:42,h:30},
+ {n:'Subaru Ascent',d:78,v:41,w:39,h:23},
+ {n:'Kia Telluride Hybrid',d:76,v:46,w:39,h:26.5},
+ {n:'Toyota Grand Highlander Hybrid',d:74,v:49,w:44.5,h:25.5,me:1},
+ {n:'Honda Pilot',d:72,v:43,w:41,h:25},
+ {n:'Ford Explorer',d:72,v:44,w:39.5,h:27},
+ {n:'Toyota Sequoia',s:'full-size',d:72,v:43,w:40,h:25.5},
+ {n:'Hyundai Palisade Hybrid',d:70.5,v:44,w:41,h:26}
+];
+const DMIN=50,DMAX=90,dp=v=>((v-DMIN)/(DMAX-DMIN)*100).toFixed(1)+'%';
+document.getElementById('depthRows').innerHTML=depth.map(r=>`
+ <div class="row"><div class="lab">${esc(r.n)}<small>${r.s?esc(r.s)+' · ':''}${r.v} ft³, ${r.w}" wide, ${r.h}" tall</small></div>
+ <div class="track"><div class="fill${r.me?' me':''}" style="width:${dp(r.d)}">${r.d} in</div><div class="mark" style="left:${dp(72)}"></div></div></div>`).join('');
 const CMAX=27;
 document.getElementById('cargoRows').innerHTML=cargo.map(r=>`
  <div class="row"><div class="lab">${esc(r.n)}${r.s?`<small>${esc(r.s)}</small>`:''}</div>
@@ -377,7 +401,9 @@ document.getElementById('cargoRows').innerHTML=cargo.map(r=>`
 
 const price=[
  {n:'Chevrolet Traverse LT AWD',s:'2026 new, cloth seats, ~4% off',p:43000,m:44800,f:900},
+ {n:'Subaru Ascent Premium AWD',s:'2027 new, StarTex standard, at sticker',p:42340,m:42340,f:900},
  {n:'Honda Pilot EX-L AWD',s:'2026 new, ~4% off',p:46070,m:47990,f:900},
+ {n:'Buick Enclave Preferred AWD',s:'2026 new, synthetic leather, at sticker',p:50395,m:50395,f:900},
  {n:'Kia Telluride EX AWD (gas)',s:'2027 new, typical $1.1k off',p:46235,m:47335,f:749},
  {n:'Grand Highlander Hybrid XLE AWD',s:'2027 new, best price found ($2.5k off, incl. doc fee)',p:49272,m:51273,f:0,me:1},
  {n:'Grand Highlander Hybrid XLE AWD',s:'2024–25 certified, ~30k mi (estimate)',p:45000,m:50000,f:900,u:1},
@@ -417,6 +443,12 @@ const cands=[
  {n:'Chevrolet Traverse AWD',t:'Most room for the money',p:'LT AWD <span class="est">≈$44.8k</span> · Z71 $50.9k',
   li:['Most cargo of any midsize: 22.9 ft³ claimed, 14.2 measured','About 21 mpg combined, no hybrid','LT has cloth seats; leather is on High Country (over budget). <span class="est">Leather on Z71 or as an LT option not confirmed</span>','GM ran 2.9% financing through November, the only sub-3% rate found'],
   v:'The answer if you want the biggest box and leather can be cloth.'},
+ {n:'Subaru Ascent Premium AWD',t:'Best under $50k',p:'$42.3k with destination, about $46.3k out the door',
+  li:['CR overall 82 and Recommended, ahead of the Pilot; predicted reliability 44 of 100','78-inch cargo floor with the third row folded, deeper than the Grand Highlander, but only 39 in wide and 23 in tall','StarTex water-repellent synthetic leather is standard even on the base Premium; captain\'s chairs optional','Smallest box here: 17.8 ft³ claimed behind the third row, and about 22 mpg','Turbo four with standard AWD; Edmunds is lukewarm at 5.7 of 10'],
+  v:'The way to stay under $50k new. Less room behind the third row, but plenty for skis with it folded.'},
+ {n:'Buick Enclave Preferred AWD',t:'Biggest floor, near the cap',p:'$50.4k with destination, about $54.9k out the door',
+  li:['80-inch cargo floor and 50 ft³ with the third row folded (CR), 23 ft³ claimed behind it','CR overall 76 and Recommended; predicted reliability 47','Synthetic leather standard; real leather only on the $64k Avenir','About 21 mpg, no hybrid; it shares its platform with the Traverse'],
+  v:'A more upscale Traverse. Roomy, but right at the cap with no discount.'},
  {n:'Honda Pilot EX-L AWD',t:'Solid, but outclassed',p:'$48.0k',
   li:['Real leather on EX-L','Smallest measured cargo here: 11.5 ft³ behind the third row','About 21 mpg combined; Honda\'s best rate was 3.99%','8 seats on EX-L. <span class="est">Captain\'s chairs come on higher trims</span>'],
   v:'Costs nearly the same as the Grand Highlander Hybrid with less room and worse mileage.'},
@@ -466,7 +498,7 @@ const used=[
 ];
 document.getElementById('usedRows').innerHTML=used.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td>${r[3]}</td></tr>`).join('');
 
-const fuel=[['Grand Highlander Hybrid',34,1],['Telluride Hybrid (est.)',32],['Palisade Hybrid',29],['Pilot / Traverse',21],['Sequoia',20],['Expedition / Navigator',18],['Tahoe / new Armada',17],['Used 2023–24 Armada',15]];
+const fuel=[['Grand Highlander Hybrid',34,1],['Telluride Hybrid (est.)',32],['Palisade Hybrid',29],['Ascent',22],['Pilot / Traverse / Enclave',21],['Sequoia',20],['Expedition / Navigator',18],['Tahoe / new Armada',17],['Used 2023–24 Armada',15]];
 const cost=m=>Math.round(12000/m*3);
 document.getElementById('fuelRows').innerHTML=fuel.map(f=>`
  <div class="row"><div class="lab">${f[0]}<small>${f[1]} mpg</small></div>
