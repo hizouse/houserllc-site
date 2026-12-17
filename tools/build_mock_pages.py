@@ -13,7 +13,7 @@ NAV_TABS = [('index.html', 'Dashboard'), ('hitters.html', 'Hitters'), ('pitchers
 def nav(on):
     return ('<nav><span class="lvl">BL MOCK DRAFT</span>' + ''.join(
         f'<a href="{f}"{" class=\"on\"" if f == on else ""}>{t}</a>' for f, t in NAV_TABS) +
-        '</nav>')
+        '<a class="hlogo" href="index.html" title="Mock draft home" style="margin-left:auto;padding:2px 0 4px 10px;border:0;line-height:0"><img src="/icons/h-logo.svg" alt="Mock draft home" width="42" height="42"></a></nav>')
 
 def grab(h, name):
     m = re.search(r'const ' + name + r'=(\[.*?\]);', h, re.S)
@@ -562,7 +562,7 @@ PAGECSS = (BASECSS + '.grid{display:grid;grid-template-columns:repeat(auto-fill,
            '@media (prefers-color-scheme:dark){.card tr.flag td{background:#3a3417}}')
 PMSEL = '<label>Projections <select id="pm"><option value="B">50/50 blend</option><option value="S">Steamer</option><option value="O">OOPSY</option></select></label>'
 def page(fname, title, h1, sub, body, js, foot):
-    return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n'
+    return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/icons/h-favicon.ico" sizes="any"><link rel="icon" href="/icons/h-logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icons/h-apple-touch-icon.png"><style>body:has(.cbox) .hlogo{margin-right:280px}@media(max-width:700px){body:has(.cbox) .hlogo{margin-right:0}}</style><meta name="viewport" content="width=device-width, initial-scale=1">\n'
             f'<title>{title}</title><style>{PAGECSS}</style></head>\n<body><main>\n{nav(fname)}\n<h1>{h1}</h1><p class="sub">{sub}</p>\n{body}\n'
             f'<footer>{foot} Ages are 2027 season ages (age on June 30, 2027). Built {BUILT}.<p class="credit">Built with help from Claude (Anthropic).</p></footer>\n'
             '<script src="mock_draft.js"></script><script src="data.js"></script><script src="mock_calc.js"></script>\n'
