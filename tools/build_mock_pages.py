@@ -13,7 +13,7 @@ NAV_TABS = [('index.html', 'Dashboard'), ('hitters.html', 'Hitters'), ('pitchers
 def nav(on):
     return ('<nav><span class="lvl">BL MOCK DRAFT</span>' + ''.join(
         f'<a href="{f}"{" class=\"on\"" if f == on else ""}>{t}</a>' for f, t in NAV_TABS) +
-        '</nav>')
+        '<a class="hlogo" href="index.html" title="Mock draft home" style="margin-left:auto;padding:2px 0 4px 10px;border:0;line-height:0"><img src="/icons/h-logo.svg" alt="Mock draft home" width="42" height="42"></a></nav>')
 
 def grab(h, name):
     m = re.search(r'const ' + name + r'=(\[.*?\]);', h, re.S)
@@ -720,4 +720,15 @@ for f in ('index.html', 'hitters.html', 'pitchers.html', 'rosters.html'):
     t = open(f'{OUT}/{f}', encoding='utf-8').read()
     assert t.count('<script src="mock_draft.js"></script>') == 1, f
     t = t.replace('<script src="mock_draft.js"></script>', LIVETAGS)
+    open(f'{OUT}/{f}', 'w', encoding='utf-8').write(t)
+
+# ------------------------------------------------------------------ favicon / logo (icons/ in the houserllc-site repo), on every page
+ICONHEAD = ('<link rel="icon" href="/icons/h-favicon.ico" sizes="any"><link rel="icon" href="/icons/h-logo.svg" type="image/svg+xml">'
+            '<link rel="apple-touch-icon" href="/icons/h-apple-touch-icon.png">'
+            '<style>body:has(.cbox) .hlogo{margin-right:280px}@media(max-width:700px){body:has(.cbox) .hlogo{margin-right:0}}</style>')
+for f in ('index.html', 'hitters.html', 'pitchers.html', 'rosters.html', 'depth.html', 'defense.html'):
+    t = open(f'{OUT}/{f}', encoding='utf-8').read()
+    if 'h-favicon.ico' not in t:
+        t = re.sub(r'(<meta charset="utf-8">)', lambda m: m.group(1) + ICONHEAD, t, count=1, flags=re.I)
+    assert 'h-favicon.ico' in t and 'class="hlogo"' in t, f
     open(f'{OUT}/{f}', 'w', encoding='utf-8').write(t)
