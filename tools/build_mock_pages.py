@@ -13,7 +13,7 @@ NAV_TABS = [('index.html', 'Dashboard'), ('hitters.html', 'Hitters'), ('pitchers
 def nav(on):
     return ('<nav><span class="lvl">BL MOCK DRAFT</span>' + ''.join(
         f'<a href="{f}"{" class=\"on\"" if f == on else ""}>{t}</a>' for f, t in NAV_TABS) +
-        '<a class="hlogo" href="index.html" title="Mock draft home" style="margin-left:auto;padding:2px 0 4px 10px;border:0;line-height:0"><img src="/icons/h-logo.svg" alt="Mock draft home" width="42" height="42"></a></nav>')
+        '</nav>')
 
 def grab(h, name):
     m = re.search(r'const ' + name + r'=(\[.*?\]);', h, re.S)
@@ -37,6 +37,10 @@ _nm = pd.read_csv(f'{SITE}/tools/bdl/bdl_site_values.csv').drop_duplicates('mlba
 nb = nb.merge(old[['mlbam', 'name', 'team']], on='mlbam', how='left')
 nb['name'] = nb.name.fillna(nb.mlbam.map(_nm)); nb['team'] = nb.team.fillna('')
 bat = nb[['mlbam', 'name', 'team', 'sOBP', 'sSLG', 'oOBP', 'oSLG']].dropna(subset=['name']).copy()
+# Japanese signings Scoresheet added in December (not in bdlight's lines or the Dec 11 pull): Nov 28 projections
+NEWJ = {831664: dict(pos='3B', age=28, rng=2.65, pa=482)}   # Teruaki Sato (Cubs); 3B per Scoresheet, league-average 3B range (no MLB fielding data)
+for c in ['sOBP', 'sSLG', 'oOBP', 'oSLG']: old[c] = pd.to_numeric(old[c], errors='coerce') / 1000
+bat = pd.concat([bat, old[old.mlbam.isin(NEWJ) & ~old.mlbam.isin(bat.mlbam)][bat.columns]], ignore_index=True)
 bat['k'] = bat.name.map(norm)
 # OOPSY runs below Steamer's league level (PA-weighted, 263 hitters with 350+ Steamer PA and both projections:
 # Dec 11 pull, 252 hitters: OOPSY .0045 OBP and .0078 SLG below Steamer600), so OOPSY is moved to Steamer's level before averaging, as BDL was.
@@ -47,6 +51,12 @@ byid = bat.set_index('mlbam')
 
 h = open(f'{SITE}/scoresheet.html', encoding='utf-8').read()
 C, mc = grab(h, 'C'); D, md = grab(h, 'D'); IX = {c['n']: i for i, c in enumerate(C)}
+for _id, _j in NEWJ.items():
+    _o = old[old.mlbam == _id].iloc[0]; _r = [None] * len(C)
+    _r[IX['Rk']] = 0; _r[IX['Pos Rk']] = 0; _r[IX['Player']] = f"{_j['pos']} {_o['name']}"; _r[IX['Team']] = _o.team; _r[IX['Age']] = _j['age']
+    _r[IX['Pos']] = _j['pos']; _r[IX['Other Pos']] = ''; _r[IX['SB']] = 0; _r[IX['CS']] = 0; _r[IX['SB adj']] = 0.0; _r[IX['Proj Rng']] = _j['rng']
+    _r[IX['Err adj']] = 0.0; _r[IX['Def adj']] = 0.0; _r[IX['OBP']] = _r[IX['SLG']] = _r[IX['OPS']] = _r[IX['Adj OPS']] = _r[IX['VORP 20']] = 0.0
+    D.append(_r)
 ph = open(f'{SITE}/projections_h.html', encoding='utf-8').read()
 PC, _ = grab(ph, 'C'); PD, _ = grab(ph, 'D'); PIX = {c['n']: i for i, c in enumerate(PC)}
 oldst = {(r[PIX['Player']], r[PIX['Team']] or ''): (r[PIX['Stmr OBP']], r[PIX['Stmr SLG']]) for r in PD}
@@ -90,6 +100,7 @@ for r in D: r.insert(SI, '')
 # SB adj and Def adj are already in OPS points (split evenly between OBP and SLG): runs = 12.55 x adj x PA / 38.
 LG_OBP, LG_SLG, TPG, RPW, REPL = .3203, .4104, 38.0, 9.4, 20.0   # Steamer PA-weighted league; RPW from Pythagenpat at 4.36 R/G
 PA = {int(r.mlbam): int(r.PA) for r in nb.itertuples() if pd.notna(r.PA)}
+PA.update({k: v['pa'] for k, v in NEWJ.items() if k not in PA})
 IX = {c['n']: i for i, c in enumerate(C)}
 W = pd.DataFrame({'pos': [r[IX['Pos']] for r in D], 'adj': [r[IX['Adj OPS']] for r in D],
                   'bat': [600 / TPG * (14.7 * (r[IX['OBP']] - LG_OBP) + 10.4 * (r[IX['SLG']] - LG_SLG)) for r in D],
@@ -188,7 +199,8 @@ tsv = pd.read_csv(f'{RAW}/bl26.tsv', sep='\t').drop_duplicates('MLBAM').set_inde
 BD = {838343: '1999-11-15', 804267: '2002-01-17', 690279: '2000-02-23', 663567: '1997-04-18', 666205: '1997-10-07', 800600: '2003-02-10',
       593423: '1993-03-21', 594027: '1991-01-09', 814490: '2002-08-25', 641482: '1994-12-10', 805345: '1999-01-22', 824620: '2001-11-19', 808955: '1997-08-31'}
 def age(i):
-    if i in tsv.index and pd.notna(tsv.loc[i, 'age']): return int(tsv.loc[i, 'age']) + 1   # Scoresheet 2026 age + 1 = 2027 season age
+    if i in BD: pass   # known birthdate wins (Scoresheet lists December additions at their current age)
+    elif i in tsv.index and pd.notna(tsv.loc[i, 'age']): return int(tsv.loc[i, 'age']) + 1   # Scoresheet 2026 age + 1 = 2027 season age
     if i not in BD: return None
     d = datetime.date.fromisoformat(BD[i]); ref = datetime.date(2027, 6, 30)
     return ref.year - d.year - ((ref.month, ref.day) < (d.month, d.day))
@@ -472,7 +484,7 @@ for l in open(f'{RAW}/ba_dynasty_sp_2026-12-09.txt', encoding='utf-8').read().st
         xm = X[X.Player.map(norm) == norm(nm)]; sid = int(xm.mlbam.iloc[0]) if len(xm) == 1 else None
     if sid is None: _miss.append(nm)
     a = TA[TA.sid == sid].age.dropna() if sid is not None else []
-    ag = int(a.iloc[0]) + 1 if len(a) else (int(X[X.mlbam == sid].Age.iloc[0]) if sid in set(X.mlbam) else None)
+    ag = int(X[X.mlbam == sid].Age.iloc[0]) if sid in set(X.mlbam) else (int(a.iloc[0]) + 1 if len(a) else None)
     DYN.append([int(rk), sid, nm, hd, NICK.get(tm, tm), ag or None])
 print('BA dynasty pitchers:', len(DYN), 'not matched to Scoresheet:', _miss, 'teams unmapped:', sorted(set(d[4] for d in DYN if len(d[4]) > 3)))
 print('Houser prospects: top 200 by 5+ WAR season, not on Scoresheet list:', [h[2] for h in HS[:60] if h[1] is None], 'Scoresheet # only:', [h[2] for h in HS[:60] if isinstance(h[1], str)])
@@ -562,7 +574,7 @@ PAGECSS = (BASECSS + '.grid{display:grid;grid-template-columns:repeat(auto-fill,
            '@media (prefers-color-scheme:dark){.card tr.flag td{background:#3a3417}}')
 PMSEL = '<label>Projections <select id="pm"><option value="B">50/50 blend</option><option value="S">Steamer</option><option value="O">OOPSY</option></select></label>'
 def page(fname, title, h1, sub, body, js, foot):
-    return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/icons/h-favicon.ico" sizes="any"><link rel="icon" href="/icons/h-logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icons/h-apple-touch-icon.png"><style>body:has(.cbox) .hlogo{margin-right:280px}@media(max-width:700px){body:has(.cbox) .hlogo{margin-right:0}}</style><meta name="viewport" content="width=device-width, initial-scale=1">\n'
+    return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n'
             f'<title>{title}</title><style>{PAGECSS}</style></head>\n<body><main>\n{nav(fname)}\n<h1>{h1}</h1><p class="sub">{sub}</p>\n{body}\n'
             f'<footer>{foot} Ages are 2027 season ages (age on June 30, 2027). Built {BUILT}.<p class="credit">Built with help from Claude (Anthropic).</p></footer>\n'
             '<script src="mock_draft.js"></script><script src="data.js"></script><script src="mock_calc.js"></script>\n'
@@ -578,7 +590,7 @@ document.addEventListener('change',e=>{if(e.target.id!=='possel')return;POSSEL=e
 const POSOPT=()=>'<select id="possel">'+['C','1B','2B','3B','SS','OF','DH','SP','RP'].map(p=>`<option${p===POSSEL?' selected':''}>${p}</option>`).join('')+'</select>';
 const PCOLS=[['','',p=>STAR(p.id)],['Player','l nm',p=>p.name],['Team','l',p=>p.team],['Age','',p=>p.age],['IP','',p=>p.ip],['ERA','',p=>f2(p.era)],['Avg RA9','',p=>f2(p.avg)]];
 const HSCOLS=[['Rk','',x=>x.rk],['','',x=>STAR(x.id)],['Player','l nm',x=>x.name],['Pos','l',x=>x.pos],['Org','l',x=>x.org],['Age','',x=>x.age],['5+ WAR','',x=>Math.round(x.p5)+'%']];
-const DYCOLS=[['BA','',x=>x.rk],['','',x=>STAR(x.id)],['Player','l nm',x=>x.name],['T','l',x=>x.hand[0]],['Role','l',x=>x.role],['Team','l',x=>x.team],['Age','',x=>x.age??'']];
+const DYCOLS=[['BA','',x=>x.rk],['','',x=>STAR(x.id)],['Player','l nm',x=>x.name],['T','l',x=>x.hand[0]],['Team','l',x=>x.team],['Age','',x=>x.age??'']];
 const XCOLS=[['BA','',x=>x.ba],['','',x=>STAR(x.id)],['Player','l nm',x=>x.name],['Pos','l',x=>x.pos],['Org','l',x=>x.org],['Age','',x=>x.age]];
 const card=(t,cols,rows,cls='',pk='',rc=null)=>`<div class="card ${cls}"><h3>${t}</h3><table><thead><tr>${cols.map(c=>c[3]&&pk?`<th class="${c[1]} srt${(SORT[pk]||'vorp')===c[3]?' on':''}" data-p="${pk}" data-s="${c[3]}" title="Rank this list by ${c[0]}">${c[0]}${(SORT[pk]||'vorp')===c[3]?' ▾':''}</th>`:`<th class="${c[1]}">${c[0]}</th>`).join('')}</tr></thead><tbody>`+
  (rows.length?rows.map(r=>`<tr class="${FL.has(r.id)?'flag':''}${rc&&rc(r)?' both':''}">`+cols.map(c=>`<td class="${c[1]}">${c[2](r)}</td>`).join('')+'</tr>').join(''):`<tr><td class="l empty" colspan="${cols.length}">none available</td></tr>`)+'</tbody></table></div>';
@@ -627,7 +639,7 @@ function redraw(){const H=hitters(),PI=pitchers(),X=prospects();
   const k=SORT.hpos||'vorp';posCard=card(`Top available at ${POSOPT()}`,HCOLS,H.L.filter(l=>l.pos===POSSEL&&!l.drafted&&l[k]!=null).sort((a,b)=>b[k]-a[k]).slice(0,10),'','hpos')}
  document.getElementById('dash').innerHTML=cH+dH+card('Best available overall, by WAR',OCOLS,ov.slice(0,10))+card('Top hitters available',HCOLS,top('h_all',()=>true),'','h_all')+card('Top OPS available',OCOLS2,AV.vorp.slice().sort((a,b)=>b.ops-a.ops).slice(0,10))+posCard+card('Hitters under 25',HCOLS,top('h25',l=>l.age<25),'','h25')+card('Hitters under 28',HCOLS,top('h28',l=>l.age<28),'','h28')+
   card('Hitters under 31',HCOLS,top('h31',l=>l.age<31),'','h31')+card('Top SP available',PCOLS,sp.slice(0,10))+card('SP under 30',PCOLS,sp.filter(p=>p.age<30).slice(0,10))+card('Top RP available',PCOLS,rp.slice(0,10))+
-  card('Top prospects available (Baseball America)',XCOLS,BA10,'','',inBoth)+card('Top prospects available (Houser Stats, hitters)',HSCOLS,HS10,'','',inBoth)+card('Top dynasty pitchers available (Baseball America)',DYCOLS,dynpitchers().filter(x=>!x.drafted).slice(0,10));}
+  card('Top prospects available (Baseball America)',XCOLS,BA10,'','',inBoth)+card('Top prospects available (Houser Stats, hitters)',HSCOLS,HS10,'','',inBoth)+card('Top dynasty SP available (Baseball America)',DYCOLS,dynpitchers().filter(x=>!x.drafted&&x.role!=='RP').slice(0,10));}
 function tick(){const e=document.getElementById('cdown');if(!e||isNaN(window.NEXT_MS))return;let d=Math.max(0,Math.round((window.NEXT_MS-Date.now())/1000));const D=Math.floor(d/86400),H=Math.floor(d%86400/3600),M=Math.floor(d%3600/60),S=d%60;
  const two=x=>String(x).padStart(2,'0');e.textContent=d===0?'due now':(D?D+'d ':'')+(D||H?H+'h ':'')+(D||H?two(M):M)+'m '+two(S)+'s'}
 setInterval(tick,1000);window.redraw=redraw;redraw();
@@ -638,7 +650,7 @@ dash = page('index.html', 'BL Mock Draft: Dashboard', 'BL Mock Draft: Dashboard'
             f'<div class="controls">{PMSEL}<span class="status" id="dstat"></span></div><div class="grid" id="dash"></div>\n'
             '<div id="cbox" class="cbox" hidden><div class="clab" id="clab"></div><div id="cdown" class="cdown"></div><div class="clab cnext" id="clast"></div><div class="clab" id="cnext"></div></div>\n'
             '<div class="explain"><b>Hitters</b> use the Hitters page numbers for the selected projections: VORP 20 and WAR with Steamer playing time, one row per player at the position where the chosen measure is highest. '
-            '<b>Pitchers</b> use the Pitchers page: Avg RA9-WAR (the average of RA9-WAR with playing time and full-workload RA9-WAR). <b>Prospects</b> are Baseball America&rsquo;s current Top 100 (as of Nov 30, 2026) and the Houser Stats hitter prospect ranks from <a href="https://bdlight.net/minors_prospects.html">bdlight.net</a>, ranked by chance of at least one 5+ WAR season (hitters only; Rk is the rank on that list, Age is 2027 season age). Players in the top 10 available on both lists are shaded blue. <b>Dynasty pitchers</b> are Baseball America&rsquo;s Top 200 Dynasty Pitchers for 2027 (James Anderson, Dec 9, 2026), a long-term fantasy ranking that includes prospects and relievers; Role is from the Pitchers page (blank if he isn&rsquo;t listed there). <b>Drafted by position</b> counts each drafted hitter once, at his best-VORP position. <b>Dropoffs</b> compare the best available player at each position '
+            '<b>Pitchers</b> use the Pitchers page: Avg RA9-WAR (the average of RA9-WAR with playing time and full-workload RA9-WAR). <b>Prospects</b> are Baseball America&rsquo;s current Top 100 (as of Nov 30, 2026) and the Houser Stats hitter prospect ranks from <a href="https://bdlight.net/minors_prospects.html">bdlight.net</a>, ranked by chance of at least one 5+ WAR season (hitters only; Rk is the rank on that list, Age is 2027 season age). Players in the top 10 available on both lists are shaded blue. <b>Dynasty pitchers</b> are Baseball America&rsquo;s Top 200 Dynasty Pitchers for 2027 (James Anderson, Dec 9, 2026), a long-term fantasy ranking; the panel leaves out relievers (RP on the Pitchers page), so it lists starters and pitching prospects. <b>Drafted by position</b> counts each drafted hitter once, at his best-VORP position. <b>Dropoffs</b> compare the best available player at each position '
             'with the 2nd, 3rd, and 6th best still available (hitters in VORP points, pitchers in Avg RA9-WAR); a big number means the position thins out fast. The two biggest drops among hitter positions in each column are highlighted. <b>OF:</b> because each team starts three outfielders, the OF row compares the best available outfielder with the 4th, 7th, and 16th best (three times as deep as the other positions), so its gaps line up with a single-slot position&rsquo;s. <b>Top available at a position</b> lists the best undrafted players at the position you pick (hitters by VORP or WAR at that position, including multi-position players; pitchers by Avg RA9-WAR). <b>Top OPS</b> ranks hitters by projected OPS alone (no defense, baserunning, or position), listed at their best-VORP position. <b>Best available overall</b> mixes hitters and pitchers by WAR with projected playing time: Scoresheet WAR for hitters (at the position where it&rsquo;s highest) and RA9-WAR for pitchers. A player eligible at several positions counts at each. '
             'The snake order puts team 16 at picks 16, 33, 64, 81, 112, 129, 160, 177, and so on.</div>',
             DASHJS, 'Sources: the Hitters and Pitchers pages (Steamer and OOPSY via FanGraphs), Baseball America Top 100 and Top 200 Dynasty Pitchers, Houser Stats prospect ranks (bdlight.net).')
