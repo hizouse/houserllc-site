@@ -29,20 +29,20 @@ old = pd.DataFrame([l.split('|') for l in open(f'{RAW}/bat.txt', encoding='utf-8
                    columns=['mlbam', 'name', 'team', 'sOBP', 'sSLG', 'oOBP', 'oSLG'])
 old['mlbam'] = old.mlbam.astype(int)
 NEWB = [t.split(',') for t in open(f'{RAW}/bat_dec11.txt').read().split('\n', 1)[1].split()]
+NEWB += [t.split(',') for t in open(f'{RAW}/bat_dec23.txt').read().split('\n', 1)[1].split()]   # the 108 hitters bdlight added after Dec 5
 nb = pd.DataFrame(NEWB, columns=['mlbam', 'sOBP', 'sSLG', 'oOBP', 'oSLG', 'PA'])
 for c in nb.columns: nb[c] = pd.to_numeric(nb[c], errors='coerce')
 nb['mlbam'] = nb.mlbam.astype(int)
 for c in ['sOBP', 'sSLG', 'oOBP', 'oSLG']: nb[c] = nb[c] / 1000
 _nm = pd.read_csv(f'{SITE}/tools/bdl/bdl_site_values.csv').drop_duplicates('mlbam').set_index('mlbam').Player.to_dict()
 nb = nb.merge(old[['mlbam', 'name', 'team']], on='mlbam', how='left')
-nb['name'] = nb.name.fillna(nb.mlbam.map(_nm)); nb['team'] = nb.team.fillna('')
+_t26 = pd.read_csv(f'{RAW}/bl26.tsv', sep='\t').dropna(subset=['MLBAM']).drop_duplicates('MLBAM')
+_nm2 = {int(m): re.sub(r'\(.*?\)', '', f'{a} {b}').strip() for m, a, b in zip(_t26.MLBAM, _t26.firstName.fillna(''), _t26.lastName.fillna(''))}
+nb['name'] = nb.name.fillna(nb.mlbam.map(_nm)).fillna(nb.mlbam.map(_nm2)); nb['team'] = nb.team.fillna('')
 bat = nb[['mlbam', 'name', 'team', 'sOBP', 'sSLG', 'oOBP', 'oSLG']].dropna(subset=['name']).copy()
 # Japanese signings Scoresheet added in December (not in bdlight's lines or the Dec 11 pull): FanGraphs pulled Dec 19
 NEWJ = {831664: dict(name='Teruaki Sato', team='CHC', pos='3B', age=28, rng=2.65, pa=489, sb=7, cs=3,   # 3B per Scoresheet; league-average 3B range (no MLB fielding data)
-                     sOBP=.321, sSLG=.488, oOBP=.303, oSLG=.460),
-        # Pedro Ramirez (Cubs): Steamer600 WAR 0.8, under the 1.0 cut of the Dec 5 bdlight list; range/defense/SB from bdlight's current lines (FanGraphs pulled Dec 23)
-        699393: dict(name='Pedro Ramírez', team='CHC', pos='2B', age=23, rng=4.27, err=0.002, dfa=0.012, sba=0.0038, pa=429, sb=20, cs=6,
-                     sOBP=.326, sSLG=.414, oOBP=.314, oSLG=.400)}
+                     sOBP=.321, sSLG=.488, oOBP=.303, oSLG=.460)}
 bat = pd.concat([bat[~bat.mlbam.isin(NEWJ)], pd.DataFrame([dict(mlbam=k, **{c: v[c] for c in ['name', 'team', 'sOBP', 'sSLG', 'oOBP', 'oSLG']}) for k, v in NEWJ.items()])], ignore_index=True)
 bat['k'] = bat.name.map(norm)
 # OOPSY runs below Steamer's league level (PA-weighted, 263 hitters with 350+ Steamer PA and both projections:
@@ -54,6 +54,13 @@ byid = bat.set_index('mlbam')
 
 h = open(f'{SITE}/scoresheet.html', encoding='utf-8').read()
 C, mc = grab(h, 'C'); D, md = grab(h, 'D'); IX = {c['n']: i for i, c in enumerate(C)}
+# bdlight widened its list after Dec 5 (also blend OPS above .700, or range .02+ above the position average): add those lines,
+# with their ranges/defense/SB from the current bdlight page, keeping the Dec 5 page as the template
+BDLNOW = '/home/claude/bdlight-site'
+_hn = open(f'{BDLNOW}/scoresheet.html', encoding='utf-8').read(); _NC, _ = grab(_hn, 'C'); _ND, _ = grab(_hn, 'D'); _NIX = {c['n']: i for i, c in enumerate(_NC)}
+_have = {r[IX['Player']] for r in D}; _add = [r for r in _ND if r[_NIX['Player']] not in _have]
+D += [[r[_NIX[c['n']]] if c['n'] in _NIX else None for c in C] for r in _add]
+print('hitter lines added from the current bdlight list:', len(_add))
 for _id, _j in NEWJ.items():
     _r = [None] * len(C)
     _r[IX['Rk']] = 0; _r[IX['Pos Rk']] = 0; _r[IX['Player']] = f"{_j['pos']} {_j['name']}"; _r[IX['Team']] = _j['team']; _r[IX['Age']] = _j['age']
@@ -132,7 +139,7 @@ h = h[:mc.start(1)] + json.dumps(C, ensure_ascii=False, separators=(',', ':')) +
 h = re.sub(r'<nav>.*?</nav>', lambda m: nav('hitters.html'), h, count=1, flags=re.S)
 h = rep(h, '<title>Scoresheet 2027 Rankings</title>', '<title>BL Mock Draft: Hitters</title>')
 h, _n = re.subn(r'<p class="sub">Hitters projected for 1\.0\+ WAR by Steamer600[^<]*</p>\n<p class="sub">OBP/SLG/OPS are a 50/50 blend of Steamer600 and BDL projections\.[^<]*</p>', lambda m:
-        f'<p class="sub">Hitters projected for 1.0+ WAR by Steamer600 · one line per eligible position · {len(D)} lines</p>\n'
+        f'<p class="sub">Hitters projected for 1.0+ WAR by Steamer600, a blend OPS above .700, or a Scoresheet range .02+ above the position average (bdlight.net&rsquo;s list) · one line per eligible position · {len(D)} lines</p>\n'
         '<p class="sub">OBP/SLG/OPS are a 50/50 blend of Steamer and OOPSY projections. Defensive ranges and errors are projected by Claude. '
         'WAR is a Scoresheet version of FanGraphs WAR, using Steamer playing time (the PA column). See below for more details.</p>', h, count=1); assert _n == 1
 h = rep(h, '<h1>Scoresheet 2027 Hitter Rankings</h1>', '<h1>BL Mock Draft: Hitter Rankings</h1>')
@@ -180,9 +187,9 @@ WARTXT = (f'<b>WAR</b> is a Scoresheet version of FanGraphs WAR, using Steamer p
 RL = 'Replacement levels: <span id="repl"></span>.'
 h = h[:a] + '<br>' + RL + '<br>' + WARTXT[:-4] + h[b + len(RL):]
 f0 = h.index('<footer>'); f1 = h.index('<p class="credit">')
-h = h[:f0] + ('<footer>Click a header to sort; click again to reverse. Sources: Steamer600 and OOPSY 2027 projections (FanGraphs, Dec 11), '
+h = h[:f0] + ('<footer>Click a header to sort; click again to reverse. Sources: Steamer600 and OOPSY 2027 projections (FanGraphs, Dec 11; Dec 23 for hitters added later), '
               'FanGraphs fielding and catcher data 2024&ndash;26, Scoresheet player files and 2022&ndash;26 league results; range, error, and catcher '
-              f'models fitted to Scoresheet\'s published 2026 ratings. Stolen bases are Steamer600, from the bdlight.net rankings; PA are Steamer (Dec 11). Ages are 2027 season ages (age on June 30, 2027). Built {BUILT}.') + h[f1:]
+              f'models fitted to Scoresheet\'s published 2026 ratings. Stolen bases are Steamer600, from the bdlight.net rankings; PA are Steamer (Dec 11; Dec 23 for the hitters bdlight added after Dec 5, and Dec 19 for Sato). Ages are 2027 season ages (age on June 30, 2027). Built {BUILT}.') + h[f1:]
 assert 'BDL' not in h and 'id="mlb"' not in h, [m.start() for m in re.finditer('BDL', h)][:5]
 open(f'{OUT}/hitters.html', 'w', encoding='utf-8').write(h)
 
