@@ -41,8 +41,20 @@ _nm2 = {int(m): re.sub(r'\(.*?\)', '', f'{a} {b}').strip() for m, a, b in zip(_t
 nb['name'] = nb.name.fillna(nb.mlbam.map(_nm)).fillna(nb.mlbam.map(_nm2)); nb['team'] = nb.team.fillna('')
 bat = nb[['mlbam', 'name', 'team', 'sOBP', 'sSLG', 'oOBP', 'oSLG']].dropna(subset=['name']).copy()
 # Japanese signings Scoresheet added in December (not in bdlight's lines or the Dec 11 pull): FanGraphs pulled Dec 19
-NEWJ = {831664: dict(name='Teruaki Sato', team='CHC', pos='3B', age=28, rng=2.65, pa=489, sb=7, cs=3,   # 3B per Scoresheet; league-average 3B range (no MLB fielding data)
+SH_OBP, SH_SLG = 0.0045, 0.0078   # OOPSY-to-Steamer level shift (see below)
+_A26 = {int(m): int(a) + 1 for m, a in pd.read_csv(f'{RAW}/bl26.tsv', sep='\t').dropna(subset=['MLBAM', 'age'])[['MLBAM', 'age']].values}
+NEWJ = {831664: dict(name='Teruaki Sato', team='CHC', age=28, lines=[('3B', 2.65)], pa=489, sb=7, cs=3,   # 3B per Scoresheet; league-average 3B range (no MLB fielding data)
                      sOBP=.321, sSLG=.488, oOBP=.303, oSLG=.460)}
+# .700+ Steamer600 or OOPSY OPS hitters outside bdlight's list (Dec 23): ranges from the range model; 'avg' = position average, no defense adjustment
+RAVG = {'1B': 1.85, '2B': 4.25, '3B': 2.65, 'SS': 4.75, 'OF': 2.10}
+for l in open(f'{RAW}/extra_hitters_dec23.txt', encoding='utf-8').read().strip().split('\n'):
+    if l.startswith('#'): continue
+    f = l.split('|'); n = lambda x: None if x == '' else float(x) / 1000
+    so, ss_, oo, os_ = n(f[4]), n(f[5]), n(f[6]), n(f[7])
+    if so is None: so, ss_ = oo + SH_OBP, os_ + SH_SLG      # OOPSY only: shown at Steamer's level, like the blend
+    NEWJ[int(f[0])] = dict(name=f[1], team=f[2], age=int(f[3]) if f[3] else _A26.get(int(f[0])), sOBP=so, sSLG=ss_, oOBP=oo, oSLG=os_, pa=int(f[8]) if f[8] else None,
+                           sb=int(f[9]) if f[9] else 0, cs=int(f[10]) if f[10] else 0,
+                           lines=[(x.split(':')[0], None if x.split(':')[1] == 'avg' else float(x.split(':')[1])) for x in f[11].split(',')])
 bat = pd.concat([bat[~bat.mlbam.isin(NEWJ)], pd.DataFrame([dict(mlbam=k, **{c: v[c] for c in ['name', 'team', 'sOBP', 'sSLG', 'oOBP', 'oSLG']}) for k, v in NEWJ.items()])], ignore_index=True)
 bat['k'] = bat.name.map(norm)
 # OOPSY runs below Steamer's league level (PA-weighted, 263 hitters with 350+ Steamer PA and both projections:
@@ -61,12 +73,22 @@ _hn = open(f'{BDLNOW}/scoresheet.html', encoding='utf-8').read(); _NC, _ = grab(
 _have = {r[IX['Player']] for r in D}; _add = [r for r in _ND if r[_NIX['Player']] not in _have]
 D += [[r[_NIX[c['n']]] if c['n'] in _NIX else None for c in C] for r in _add]
 print('hitter lines added from the current bdlight list:', len(_add))
+# bdlight's conversions, fitted on its lines: Def adj = 0.54 x (range - position average) (+ error adj, 0 here); SB adj from the nearest SB/CS line
+_SBT = sorted({(r[_NIX['SB']], r[_NIX['CS']], r[_NIX['SB adj']]) for r in _ND if r[_NIX['SB']] is not None})
+_sba = lambda sb, cs: min(_SBT, key=lambda t: abs(t[0] - sb) + 2 * abs(t[1] - cs))[2]
+SLOPE = {'1B': .543, '2B': .540, '3B': .529, 'SS': .560, 'OF': .538}
 for _id, _j in NEWJ.items():
-    _r = [None] * len(C)
-    _r[IX['Rk']] = 0; _r[IX['Pos Rk']] = 0; _r[IX['Player']] = f"{_j['pos']} {_j['name']}"; _r[IX['Team']] = _j['team']; _r[IX['Age']] = _j['age']
-    _r[IX['Pos']] = _j['pos']; _r[IX['Other Pos']] = ''; _r[IX['SB']] = _j['sb']; _r[IX['CS']] = _j['cs']; _r[IX['SB adj']] = _j.get('sba', 0.0); _r[IX['Proj Rng']] = _j['rng']
-    _r[IX['Err adj']] = _j.get('err', 0.0); _r[IX['Def adj']] = _j.get('dfa', 0.0); _r[IX['OBP']] = _r[IX['SLG']] = _r[IX['OPS']] = _r[IX['Adj OPS']] = _r[IX['VORP 20']] = 0.0
-    D.append(_r)
+    _ps = [p for p, _ in _j['lines']]
+    for _p, _rg in _j['lines']:
+        _r = [None] * len(C)
+        if _p in RAVG and _rg is None: _rg = RAVG[_p]
+        _r[IX['Rk']] = 0; _r[IX['Pos Rk']] = 0; _r[IX['Player']] = f"{_p} {_j['name']}"; _r[IX['Team']] = _j['team']; _r[IX['Age']] = _j['age']
+        _r[IX['Pos']] = _p; _r[IX['Other Pos']] = '/'.join(x for x in _ps if x != _p); _r[IX['SB']] = _j['sb']; _r[IX['CS']] = _j['cs']
+        _r[IX['SB adj']] = _sba(_j['sb'], _j['cs']); _r[IX['Proj Rng']] = _rg if _p in RAVG else None
+        _r[IX['Err adj']] = 0.0; _r[IX['Def adj']] = round(SLOPE[_p] * (_rg - RAVG[_p]), 3) if _p in RAVG else 0.0
+        if _p == 'C': _r[IX['C SB']] = _r[IX['C CS']] = None; _r[IX['C def']] = 0.0
+        _r[IX['OBP']] = _r[IX['SLG']] = _r[IX['OPS']] = _r[IX['Adj OPS']] = _r[IX['VORP 20']] = 0.0
+        D.append(_r)
 ph = open(f'{SITE}/projections_h.html', encoding='utf-8').read()
 PC, _ = grab(ph, 'C'); PD, _ = grab(ph, 'D'); PIX = {c['n']: i for i, c in enumerate(PC)}
 oldst = {(r[PIX['Player']], r[PIX['Team']] or ''): (r[PIX['Stmr OBP']], r[PIX['Stmr SLG']]) for r in PD}
@@ -110,7 +132,7 @@ for r in D: r.insert(SI, '')
 # SB adj and Def adj are already in OPS points (split evenly between OBP and SLG): runs = 12.55 x adj x PA / 38.
 LG_OBP, LG_SLG, TPG, RPW, REPL = .3203, .4104, 38.0, 9.4, 20.0   # Steamer PA-weighted league; RPW from Pythagenpat at 4.36 R/G
 PA = {int(r.mlbam): int(r.PA) for r in nb.itertuples() if pd.notna(r.PA)}
-PA.update({k: v['pa'] for k, v in NEWJ.items()})
+PA.update({k: v['pa'] for k, v in NEWJ.items() if v['pa']})
 IX = {c['n']: i for i, c in enumerate(C)}
 W = pd.DataFrame({'pos': [r[IX['Pos']] for r in D], 'adj': [r[IX['Adj OPS']] for r in D],
                   'bat': [600 / TPG * (14.7 * (r[IX['OBP']] - LG_OBP) + 10.4 * (r[IX['SLG']] - LG_SLG)) for r in D],

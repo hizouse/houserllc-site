@@ -1,0 +1,37 @@
+# Hitters with a .700+ Steamer600 or OOPSY OPS who aren't on bdlight's list (FanGraphs Dec 23, 2026).
+# id|name|team|age|S600 OBP|S600 SLG|OOPSY OBP|OOPSY SLG|Steamer PA|SB/600|CS/600|lines (pos:range; range model run Dec 23 in the range chat, "avg" = position average, no MLB fielding)
+666139|Josh Lowe|LAA||293|385|304|401|324|17|4|OF:2.07
+687597|Jordan Beck|COL||299|394|299|404|182|15|5|OF:2.07
+677592|Everson Pereira|STL||292|393|304|416|177|7|2|OF:2.10
+669261|Jack Suwinski|TBR||297|393|303|405|161|8|2|OF:2.09
+656555|Rhys Hoskins|||312|394|310|385|140|3|1|1B:1.82
+695720|Tommy White|ATH||297|406|289|394|108|4|1|1B:1.80,3B:2.66
+656976|Pavin Smith|CIN||321|385|319|382|99|5|2|1B:1.83
+694224|Gabriel Gonzalez|MIN||304|399|302|385|95|5|2|OF:2.10
+691277|Deyvison De Los Santos|MIA||290|413|293|419|87|11|4|1B:1.85
+668731|Akil Baddoo|PIT||305|381|313|389|87|13|4|OF:2.14
+592122|Tyler Austin|||304|420|303|415|65|4|1|1B:1.85
+682674|Victor Bericoto|SFG||295|407|284|386|56|5|2|OF:2.08
+671655|George Valera|ATH||309|413|310|390|17|5|2|OF:2.04
+666624|Christopher Morel|||300|406|300|416|24|7|3|1B:1.82,OF:2.05
+621550|Patrick Wisdom|||270|422|278|434|16|5|2|3B:2.63,1B:1.85
+642133|Rowdy Tellez|||289|396|298|416|8|4|1|1B:1.80
+678760|Eddys Leonard|NYM||286|401|296|412|9|9|3|SS:4.75
+678877|Jhonkensy Noel|||268|404|285|416|5|3|1|OF:2.05,1B:1.86
+656541|Sam Hilliard|||293|406|301|442|1|9|3|OF:2.07
+681351|Logan O'Hoppe|TEX||288|388|302|400|245|2|1|C:avg
+614177|Franmil Reyes|||306|423|301|446|1|1|0|DH:avg
+622682|Victor Reyes|||330|409|296|348|4|3|1|OF:avg
+666632|Yonathan Perlaza|||315|388|306|357|42|10|4|OF:avg
+628338|Guillermo Heredia|||311|396|281|337|1|5|2|OF:avg
+828714|Daniel Jackson|COL|22|||309|439||||C:avg
+806245|Carson Tinney|MIN|22|||321|397||||C:avg
+801854|Ben Wilmes|COL||||323|394||||OF:avg
+821327|Jake Bennett|TOR||||295|414||||1B:avg,OF:avg
+828620|Parker Coddou|COL||||321|389||||2B:avg,3B:avg
+806507|Kollin Ritchie|||||302|404||||OF:avg
+815343|Myles Bailey|CHC|21|||313|389||||1B:avg
+656371|Isan Díaz|||||306|394||||2B:avg,3B:avg
+806039|Drew Burress|ATH|22|238|286|324|405|1|12|4|OF:avg
+815824|Josiah Hartshorn|CHC|20|282|345|314|393|1|7|2|OF:avg,1B:avg
+829398|Franklin Primera|BOS|20|273|304|321|380|2|3|1|C:avg
