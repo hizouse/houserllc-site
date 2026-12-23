@@ -39,7 +39,10 @@ nb['name'] = nb.name.fillna(nb.mlbam.map(_nm)); nb['team'] = nb.team.fillna('')
 bat = nb[['mlbam', 'name', 'team', 'sOBP', 'sSLG', 'oOBP', 'oSLG']].dropna(subset=['name']).copy()
 # Japanese signings Scoresheet added in December (not in bdlight's lines or the Dec 11 pull): FanGraphs pulled Dec 19
 NEWJ = {831664: dict(name='Teruaki Sato', team='CHC', pos='3B', age=28, rng=2.65, pa=489, sb=7, cs=3,   # 3B per Scoresheet; league-average 3B range (no MLB fielding data)
-                     sOBP=.321, sSLG=.488, oOBP=.303, oSLG=.460)}
+                     sOBP=.321, sSLG=.488, oOBP=.303, oSLG=.460),
+        # Pedro Ramirez (Cubs): Steamer600 WAR 0.8, under the 1.0 cut of the Dec 5 bdlight list; range/defense/SB from bdlight's current lines (FanGraphs pulled Dec 23)
+        699393: dict(name='Pedro Ramírez', team='CHC', pos='2B', age=23, rng=4.27, err=0.002, dfa=0.012, sba=0.0038, pa=429, sb=20, cs=6,
+                     sOBP=.326, sSLG=.414, oOBP=.314, oSLG=.400)}
 bat = pd.concat([bat[~bat.mlbam.isin(NEWJ)], pd.DataFrame([dict(mlbam=k, **{c: v[c] for c in ['name', 'team', 'sOBP', 'sSLG', 'oOBP', 'oSLG']}) for k, v in NEWJ.items()])], ignore_index=True)
 bat['k'] = bat.name.map(norm)
 # OOPSY runs below Steamer's league level (PA-weighted, 263 hitters with 350+ Steamer PA and both projections:
@@ -54,8 +57,8 @@ C, mc = grab(h, 'C'); D, md = grab(h, 'D'); IX = {c['n']: i for i, c in enumerat
 for _id, _j in NEWJ.items():
     _r = [None] * len(C)
     _r[IX['Rk']] = 0; _r[IX['Pos Rk']] = 0; _r[IX['Player']] = f"{_j['pos']} {_j['name']}"; _r[IX['Team']] = _j['team']; _r[IX['Age']] = _j['age']
-    _r[IX['Pos']] = _j['pos']; _r[IX['Other Pos']] = ''; _r[IX['SB']] = _j['sb']; _r[IX['CS']] = _j['cs']; _r[IX['SB adj']] = 0.0; _r[IX['Proj Rng']] = _j['rng']
-    _r[IX['Err adj']] = 0.0; _r[IX['Def adj']] = 0.0; _r[IX['OBP']] = _r[IX['SLG']] = _r[IX['OPS']] = _r[IX['Adj OPS']] = _r[IX['VORP 20']] = 0.0
+    _r[IX['Pos']] = _j['pos']; _r[IX['Other Pos']] = ''; _r[IX['SB']] = _j['sb']; _r[IX['CS']] = _j['cs']; _r[IX['SB adj']] = _j.get('sba', 0.0); _r[IX['Proj Rng']] = _j['rng']
+    _r[IX['Err adj']] = _j.get('err', 0.0); _r[IX['Def adj']] = _j.get('dfa', 0.0); _r[IX['OBP']] = _r[IX['SLG']] = _r[IX['OPS']] = _r[IX['Adj OPS']] = _r[IX['VORP 20']] = 0.0
     D.append(_r)
 ph = open(f'{SITE}/projections_h.html', encoding='utf-8').read()
 PC, _ = grab(ph, 'C'); PD, _ = grab(ph, 'D'); PIX = {c['n']: i for i, c in enumerate(PC)}
