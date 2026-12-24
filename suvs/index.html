@@ -130,7 +130,7 @@ html.shown body>:not(#reveal){animation:rvRest .5s ease-out}
  </ul>
  <p class="then" style="--d:2.8">the best choice for you is<i>.</i><i>.</i><i>.</i></p>
  <h2 class="pick" id="rv-pick" style="--d:4.1"><span>Toyota Grand Highlander Hybrid XLE AWD</span></h2>
- <p class="sub" style="--d:4.7">About $52.9k out the door for the best-priced 2027 we found &middot; most usable space behind the 3rd row in its class &middot; 36/32 mpg &middot; captain&rsquo;s chairs available</p>
+ <p class="sub" style="--d:4.7">About $52.9k out the door for the best-priced 2027 we found &middot; most usable space behind the 3rd row in its class &middot; 36/32 mpg &middot; captain&rsquo;s chairs standard</p>
 </div></section>
 <script>
 (()=>{const r=document.getElementById('reveal'),sk=document.getElementById('rv-skip'),rp=document.getElementById('rv-replay');
@@ -146,7 +146,8 @@ sk.onclick=()=>{clearTimeout(play.t);done();rp.focus()};rp.onclick=play})();
    <p class="kick">Research as of December 14, 2026</p>
    <h1>The Grand Highlander Hybrid XLE AWD is the best fit. The best-priced 2027 we found is about $52.9k out the door.</h1>
    <p><a href="compare.html" style="color:#fff;font-weight:600">See the side-by-side chart of all 11 SUVs ›</a></p>
-   <p class="lede">It has the most usable space behind the third row of any midsize SUV tested, about 34 mpg, optional captain's chairs and SofTex seats. No AWD 2026s are left, so it's a 2027. The best-priced one we found, at a dealer discount, is under the $55k cap; most Colorado stores sell at sticker, which lands around $55k to $56k out the door. A certified 2024 or 2025 hybrid with about 30,000 miles should come in near $50k.</p>
+   <p><a href="trims.html" style="color:#fff;font-weight:600">Compare Grand Highlander and Telluride trims ›</a></p>
+   <p class="lede">It has the most usable space behind the third row of any midsize SUV tested, about 34 mpg, standard captain's chairs and SofTex seats. No AWD 2026s are left, so it's a 2027. The best-priced one we found, at a dealer discount, is under the $55k cap; most Colorado stores sell at sticker, which lands around $55k to $56k out the door. A certified 2024 or 2025 hybrid with about 30,000 miles should come in near $50k.</p>
    <div class="figs">
     <div class="fig hot"><b>~$52.9k</b><span>best 2027 XLE AWD found, out the door at 5.13% tax</span></div>
     <div class="fig"><b>14.5 ft³</b><span>measured behind 3rd row, most in its class</span></div>
@@ -187,7 +188,7 @@ sk.onclick=()=>{clearTimeout(play.t);done();rp.focus()};rp.onclick=play})();
 </header>
 
 <nav aria-label="Sections"><div class="scroll">
- <a href="compare.html"><b>Side-by-side chart ›</b></a><a href="#skis">Five plus skis</a><a href="#cargo">Cargo</a><a href="#price">Out-the-door price</a><a href="#cars">The candidates</a><a href="#big">Full-size</a><a href="#used">New vs off-lease</a><a href="#money">Financing and fuel</a><a href="#next">Next steps</a><a href="#sources">Sources</a>
+ <a href="compare.html"><b>Side-by-side chart ›</b></a><a href="trims.html"><b>Trim levels ›</b></a><a href="#skis">Five plus skis</a><a href="#cargo">Cargo</a><a href="#price">Out-the-door price</a><a href="#cars">The candidates</a><a href="#big">Full-size</a><a href="#used">New vs off-lease</a><a href="#money">Financing and fuel</a><a href="#next">Next steps</a><a href="#sources">Sources</a>
 </div></nav>
 
 <section class="band" id="skis"><div class="in two">
@@ -272,7 +273,7 @@ sk.onclick=()=>{clearTimeout(play.t);done();rp.focus()};rp.onclick=play})();
   <h2>The hybrid saves about $650 a year in gas over a V6</h2>
   <p>At 12,000 miles a year and $3.00 a gallon, both of which are my assumptions:</p>
   <div class="rows" id="fuelRows"></div>
-  <p class="guess" style="margin-top:10px">Combined AWD ratings. Grand Highlander Hybrid about 34 (from 36/32). Telluride Hybrid AWD isn't rated yet, so 32 is my estimate. Tahoe and the older Armada are approximate.</p>
+  <p class="guess" style="margin-top:10px">Combined AWD ratings. Grand Highlander Hybrid about 34 (from 36/32). Telluride Hybrid AWD is rated 31. Tahoe and the older Armada are approximate.</p>
  </div>
 </div></section>
 
@@ -435,10 +436,10 @@ drawPrice(price,'priceRows',60000);drawPrice(big,'bigRows',100000);
 
 const cands=[
  {n:'Toyota Grand Highlander Hybrid XLE AWD',t:'Best fit',top:1,p:'2027 MSRP $50.8–52.3k · best found $49.3k with fees',
-  li:['Most measured space behind the third row of any midsize SUV, and the roomiest third row (33.5 in of legroom)','36/32 mpg AWD, so around 34 combined','SofTex synthetic leather; captain\'s chairs optional on XLE','Holds value better than anything else here','Hybrid makes 245 hp. Fine for the mountains, not quick. Hybrid MAX is over budget.'],
+  li:['Most measured space behind the third row of any midsize SUV, and the roomiest third row (33.5 in of legroom)','36/32 mpg AWD, so around 34 combined','SofTex synthetic leather; captain\'s chairs standard on XLE, bench optional','Holds value better than anything else here','Hybrid makes 245 hp. Fine for the mountains, not quick. Hybrid MAX is over budget.'],
   v:'Buy a 2027 XLE AWD with captain\'s chairs if you can get it near $53k out the door.'},
  {n:'Kia Telluride Hybrid EX AWD (2027, all new)',t:'Runner-up',p:'$50.0k list, about $49k after a typical discount',
-  li:['Biggest claimed cargo (21.3 ft³) but only 11.7 ft³ measured','Hybrid rated up to 35 mpg FWD; AWD figure not out yet','SynTex synthetic leather on EX; captain\'s chairs optional','Kia dealers discount, unlike Toyota\'s right now','First model year of a new design, so expect some early bugs'],
+  li:['Biggest claimed cargo (21.3 ft³) but only 11.7 ft³ measured','Hybrid rated 31 mpg combined with AWD, 35 with FWD','SynTex synthetic leather and captain\'s chairs standard on Hybrid EX','Kia dealers discount, unlike Toyota\'s right now','First model year of a new design, so expect some early bugs'],
   v:'Worth a back-to-back drive. The gas EX AWD at $47.3k is the cheaper version.'},
  {n:'Chevrolet Traverse AWD',t:'Most room for the money',p:'LT AWD <span class="est">≈$44.8k</span> · Z71 $50.9k',
   li:['Most cargo of any midsize: 22.9 ft³ claimed, 14.2 measured','About 21 mpg combined, no hybrid','LT has cloth seats; leather is on High Country (over budget). <span class="est">Leather on Z71 or as an LT option not confirmed</span>','GM ran 2.9% financing through November, the only sub-3% rate found'],
@@ -498,7 +499,7 @@ const used=[
 ];
 document.getElementById('usedRows').innerHTML=used.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td>${r[3]}</td></tr>`).join('');
 
-const fuel=[['Grand Highlander Hybrid',34,1],['Telluride Hybrid (est.)',32],['Palisade Hybrid',29],['Ascent',22],['Pilot / Traverse / Enclave',21],['Sequoia',20],['Expedition / Navigator',18],['Tahoe / new Armada',17],['Used 2023–24 Armada',15]];
+const fuel=[['Grand Highlander Hybrid',34,1],['Telluride Hybrid',31],['Palisade Hybrid',29],['Ascent',22],['Pilot / Traverse / Enclave',21],['Sequoia',20],['Expedition / Navigator',18],['Tahoe / new Armada',17],['Used 2023–24 Armada',15]];
 const cost=m=>Math.round(12000/m*3);
 document.getElementById('fuelRows').innerHTML=fuel.map(f=>`
  <div class="row"><div class="lab">${f[0]}<small>${f[1]} mpg</small></div>
