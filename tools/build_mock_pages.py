@@ -73,6 +73,13 @@ _hn = open(f'{BDLNOW}/scoresheet.html', encoding='utf-8').read(); _NC, _ = grab(
 _have = {r[IX['Player']] for r in D}; _add = [r for r in _ND if r[_NIX['Player']] not in _have]
 D += [[r[_NIX[c['n']]] if c['n'] in _NIX else None for c in C] for r in _add]
 print('hitter lines added from the current bdlight list:', len(_add))
+# teams (and missing ages) from the current bdlight page: players who signed after Dec 5 (Jeffers, Suzuki, Bohm, ...) had a blank team
+_cur = {r[_NIX['Player']]: r for r in _ND}; _nt = 0
+for r in D:
+    c = _cur.get(r[IX['Player']])
+    if c and c[_NIX['Team']] and c[_NIX['Team']] != r[IX['Team']]: r[IX['Team']] = c[_NIX['Team']]; _nt += 1
+    if c and r[IX['Age']] is None and c[_NIX['Age']] is not None: r[IX['Age']] = c[_NIX['Age']]
+print('teams updated from the current bdlight list:', _nt)
 # bdlight's conversions, fitted on its lines: Def adj = 0.54 x (range - position average) (+ error adj, 0 here); SB adj from the nearest SB/CS line
 _SBT = sorted({(r[_NIX['SB']], r[_NIX['CS']], r[_NIX['SB adj']]) for r in _ND if r[_NIX['SB']] is not None})
 _sba = lambda sb, cs: min(_SBT, key=lambda t: abs(t[0] - sb) + 2 * abs(t[1] - cs))[2]
