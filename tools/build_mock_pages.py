@@ -80,11 +80,17 @@ for r in D:
     if c and c[_NIX['Team']] and c[_NIX['Team']] != r[IX['Team']]: r[IX['Team']] = c[_NIX['Team']]; _nt += 1
     if c and r[IX['Age']] is None and c[_NIX['Age']] is not None: r[IX['Age']] = c[_NIX['Age']]
 print('teams updated from the current bdlight list:', _nt)
+# players whose 2026 season was in KBO or NPB (FanGraphs, checked Dec 24) and who have no MLB deal: Scoresheet can't draft them
+FOREIGN = {'Austin Dean', 'Matt Davidson', 'Keston Hiura', 'Harold Castro', 'Sam Hilliard', 'Victor Reyes', 'Guillermo Heredia', 'Yonathan Perlaza',
+           'Jeong Choi', 'Euiji Yang', 'Aderlin Rodríguez', 'Franmil Reyes', 'Tyler Nevin', 'Alexander Canario', 'Bob Seymour'}
+_n0 = len(D); D[:] = [r for r in D if r[IX['Player']].split(' ', 1)[1] not in FOREIGN]
+print('foreign-league lines removed:', _n0 - len(D))
 # bdlight's conversions, fitted on its lines: Def adj = 0.54 x (range - position average) (+ error adj, 0 here); SB adj from the nearest SB/CS line
 _SBT = sorted({(r[_NIX['SB']], r[_NIX['CS']], r[_NIX['SB adj']]) for r in _ND if r[_NIX['SB']] is not None})
 _sba = lambda sb, cs: min(_SBT, key=lambda t: abs(t[0] - sb) + 2 * abs(t[1] - cs))[2]
 SLOPE = {'1B': .543, '2B': .540, '3B': .529, 'SS': .560, 'OF': .538}
 for _id, _j in NEWJ.items():
+    if _j['name'] in FOREIGN: continue
     _ps = [p for p, _ in _j['lines']]
     for _p, _rg in _j['lines']:
         _r = [None] * len(C)
