@@ -62,7 +62,7 @@ a.def:hover{background:rgba(255,255,255,.5)}
  let rows=R.slot.map(s=>s.line?row(s.slot,s.line.name,s.line.id,s.line.age,fmtV(s.line.vorp),f1(s.line.war),s.line.rng,PICKTXT(s.pick),'',oth(s.line.id,s.line.pos)):row(s.slot,'<span class="empty">&mdash;</span>',null,'','','',null,'')).join('');
  rows+=R.extra.map(e=>row('Ex '+e.line.pos,e.line.name,e.line.id,e.line.age,fmtV(e.line.vorp),f1(e.line.war),e.line.rng,PICKTXT(e.pick),'',oth(e.line.id,e.line.pos))).join('');
  const sps=R.pit.filter(e=>e.p.role==='SP'),rps=R.pit.filter(e=>e.p.role==='RP');
- const prow=(lab,e)=>e?row(lab,e.p.name,e.p.id,e.p.age,'',f2(e.p.avg),null,PICKTXT(e.pick)):row(lab,'<span class="empty">&mdash;</span>',null,'','','',null,'');
+ const prow=(lab,e)=>e?row(lab,e.p.name,e.p.id,e.p.age,'',f1(e.p.avg),null,PICKTXT(e.pick)):row(lab,'<span class="empty">&mdash;</span>',null,'','','',null,'');
  rows+=[0,1,2,3,4].map(i=>prow('SP',sps[i])).join('')+prow('RP',rps[0]);
  rows+=sps.slice(5).map(e=>prow('Ex SP',e)).join('')+rps.slice(1).map(e=>prow('Ex RP',e)).join('');
  rows+=R.other.map(e=>row(e.x?e.x.pos:'?',e.x?e.x.name:(e.pick.name||e.pick.mlbam),e.pick.mlbam,e.x?e.x.age:'','','',null,PICKTXT(e.pick))).join('');

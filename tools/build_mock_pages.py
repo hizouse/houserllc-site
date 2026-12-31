@@ -294,7 +294,7 @@ PCOL = [col('Rk', 'int', 'Rank on this page by Avg RA9-WAR', 'asc'), col('Player
         col('BB%', 'f1', 'Average of Steamer and OOPSY BB%', 'asc'), col('WAR', 'f1', 'Average of Steamer and OOPSY WAR (FIP-based)'),
         col('RA9-WAR', 'f1', 'Average of Steamer and OOPSY RA9-WAR (with playing time)'),
         col('600 RA9-WAR', 'f1', 'Full-workload RA9-WAR (200 IP for SP, 65 for RP): average of Steamer600 and OOPSY scaled to that workload', g=1),
-        col('Avg RA9-WAR', 'f2', 'Average of RA9-WAR and 600 RA9-WAR', g=1)]
+        col('Avg RA9-WAR', 'f1', 'Average of RA9-WAR and 600 RA9-WAR', g=1)]
 PDAT = [[i + 1, r.Player, r.Team, '', int(r.Age), r.Role, None if pd.isna(r.IP) else (0 if r.IP < 5 else int(r.IP)), r.ERA, r.FIP, r.WHIP, r.K, r.BB, abs(r.WAR) if abs(r.WAR) < 0.05 else r.WAR,
          abs(r.RA9) if abs(r.RA9) < 0.005 else r.RA9, r.R600, r.AVG] for i, r in X.iterrows()]
 PIN = X.mlbam.tolist()
@@ -633,7 +633,7 @@ const OCOLS2=[['','',l=>STAR(l.id)],['Player','l nm',l=>l.name],['Pos','l',l=>l.
 let POSSEL='SS';try{POSSEL=localStorage.getItem('mock_possel')||'SS'}catch(e){}
 document.addEventListener('change',e=>{if(e.target.id!=='possel')return;POSSEL=e.target.value;try{localStorage.setItem('mock_possel',POSSEL)}catch(x){}redraw()});
 const POSOPT=()=>'<select id="possel">'+['C','1B','2B','3B','SS','OF','DH','SP','RP'].map(p=>`<option${p===POSSEL?' selected':''}>${p}</option>`).join('')+'</select>';
-const PCOLS=[['','',p=>STAR(p.id)],['Player','l nm',p=>p.name],['Team','l',p=>p.team],['Age','',p=>p.age],['IP','',p=>p.ip],['ERA','',p=>f2(p.era)],['Avg RA9','',p=>f2(p.avg)]];
+const PCOLS=[['','',p=>STAR(p.id)],['Player','l nm',p=>p.name],['Team','l',p=>p.team],['Age','',p=>p.age],['IP','',p=>p.ip],['ERA','',p=>f2(p.era)],['Avg RA9','',p=>f1(p.avg)]];
 const HSCOLS=[['Rk','',x=>x.rk],['','',x=>STAR(x.id)],['Player','l nm',x=>x.name],['Pos','l',x=>x.pos],['Org','l',x=>x.org],['Age','',x=>x.age],['5+ WAR','',x=>Math.round(x.p5)+'%']];
 const DYCOLS=[['BA','',x=>x.rk],['','',x=>STAR(x.id)],['Player','l nm',x=>x.name],['T','l',x=>x.hand[0]],['Team','l',x=>x.team],['Age','',x=>x.age??'']];
 const XCOLS=[['BA','',x=>x.ba],['','',x=>STAR(x.id)],['Player','l nm',x=>x.name],['Pos','l',x=>x.pos],['Org','l',x=>x.org],['Age','',x=>x.age]];
@@ -670,7 +670,7 @@ function redraw(){const H=hitters(),PI=pitchers(),X=prospects();
   Object.values(cnt).map(v=>`<td class="big">${v}</td>`).join('')+`<td class="big">${n}</td></tr></tbody></table></div>`;
  // dropoffs: value of the best available at each position minus the 2nd, 3rd, and 6th best
  const drops=[];['C','1B','2B','3B','SS','OF'].forEach(p=>{const v=H.L.filter(l=>l.pos===p&&!l.drafted).sort((a,b)=>b.vorp-a.vorp);drops.push({p,u:'VORP',v:v.map(l=>l.vorp),n:v[0]&&v[0].name,f:fmtV,m:p==='OF'?3:1})});
- [['SP',sp],['RP',rp]].forEach(([p,a])=>drops.push({p,u:'Avg RA9',v:a.map(x=>x.avg),n:a[0]&&a[0].name,f:f2,m:1}));
+ [['SP',sp],['RP',rp]].forEach(([p,a])=>drops.push({p,u:'Avg RA9',v:a.map(x=>x.avg),n:a[0]&&a[0].name,f:f1,m:1}));
  const K_=(d,k)=>k*d.m,g=(d,k)=>d.v.length>K_(d,k)?d.f(d.v[0]-d.v[K_(d,k)]).replace('+',''):'';
  const HI={};[1,2,5].forEach(k=>{const a=drops.slice(0,6).filter(d=>d.v.length>K_(d,k)).map(d=>[d.p,d.v[0]-d.v[K_(d,k)]]).sort((x,y)=>y[1]-x[1]).slice(0,2);HI[k]=new Set(a.map(x=>x[0]))});
  const gc=(d,k)=>`<td class="gap${HI[k].has(d.p)?' hi':''}">${d.m>1?`<span class="sub">1&minus;${K_(d,k)+1}</span> `:''}${g(d,k)}</td>`;
@@ -708,7 +708,7 @@ ROSJS = r'''function teamCard(t,H,PI,X){const R=teamRoster(t,H,PI,X),OP=t===ME;
  let rows=R.slot.map(s=>s.line?row(s.slot,s.line.name,s.line.id,s.line.age,fmtV(s.line.vorp),f1(s.line.war),s.line.rng,PICKTXT(s.pick),'',oth(s.line.id,s.line.pos)):row(s.slot,'<span class="empty">&mdash;</span>',null,'','','',null,'')).join('');
  rows+=R.extra.map(e=>row('Ex '+e.line.pos,e.line.name,e.line.id,e.line.age,fmtV(e.line.vorp),f1(e.line.war),e.line.rng,PICKTXT(e.pick),'',oth(e.line.id,e.line.pos))).join('');
  const sps=R.pit.filter(e=>e.p.role==='SP'),rps=R.pit.filter(e=>e.p.role==='RP');
- const prow=(lab,e)=>e?row(lab,e.p.name,e.p.id,e.p.age,'',f2(e.p.avg),null,PICKTXT(e.pick)):row(lab,'<span class="empty">&mdash;</span>',null,'','','',null,'');
+ const prow=(lab,e)=>e?row(lab,e.p.name,e.p.id,e.p.age,'',f1(e.p.avg),null,PICKTXT(e.pick)):row(lab,'<span class="empty">&mdash;</span>',null,'','','',null,'');
  rows+=[0,1,2,3,4].map(i=>prow('SP',sps[i])).join('')+prow('RP',rps[0]);
  rows+=sps.slice(5).map(e=>prow('Ex SP',e)).join('')+rps.slice(1).map(e=>prow('Ex RP',e)).join('');
  rows+=R.other.map(e=>row(e.x?e.x.pos:'?',e.x?e.x.name:(e.pick.name||e.pick.mlbam),e.pick.mlbam,e.x?e.x.age:'','','',null,PICKTXT(e.pick))).join('');

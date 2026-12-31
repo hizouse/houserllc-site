@@ -64,7 +64,7 @@ const OCOLS2=[['','',l=>STAR(l.id)],['Player','l nm',l=>l.name],['Pos','l',l=>l.
 let POSSEL='SS';try{POSSEL=localStorage.getItem('mock_possel')||'SS'}catch(e){}
 document.addEventListener('change',e=>{if(e.target.id!=='possel')return;POSSEL=e.target.value;try{localStorage.setItem('mock_possel',POSSEL)}catch(x){}redraw()});
 const POSOPT=()=>'<select id="possel">'+['C','1B','2B','3B','SS','OF','DH','SP','RP'].map(p=>`<option${p===POSSEL?' selected':''}>${p}</option>`).join('')+'</select>';
-const PCOLS=[['','',p=>STAR(p.id)],['Player','l nm',p=>p.name],['Team','l',p=>p.team],['Age','',p=>p.age],['IP','',p=>p.ip],['ERA','',p=>f2(p.era)],['Avg RA9','',p=>f2(p.avg)]];
+const PCOLS=[['','',p=>STAR(p.id)],['Player','l nm',p=>p.name],['Team','l',p=>p.team],['Age','',p=>p.age],['IP','',p=>p.ip],['ERA','',p=>f2(p.era)],['Avg RA9','',p=>f1(p.avg)]];
 const HSCOLS=[['Rk','',x=>x.rk],['','',x=>STAR(x.id)],['Player','l nm',x=>x.name],['Pos','l',x=>x.pos],['Org','l',x=>x.org],['Age','',x=>x.age],['5+ WAR','',x=>Math.round(x.p5)+'%']];
 const DYCOLS=[['BA','',x=>x.rk],['','',x=>STAR(x.id)],['Player','l nm',x=>x.name],['T','l',x=>x.hand[0]],['Team','l',x=>x.team],['Age','',x=>x.age??'']];
 const XCOLS=[['BA','',x=>x.ba],['','',x=>STAR(x.id)],['Player','l nm',x=>x.name],['Pos','l',x=>x.pos],['Org','l',x=>x.org],['Age','',x=>x.age]];
@@ -101,7 +101,7 @@ function redraw(){const H=hitters(),PI=pitchers(),X=prospects();
   Object.values(cnt).map(v=>`<td class="big">${v}</td>`).join('')+`<td class="big">${n}</td></tr></tbody></table></div>`;
  // dropoffs: value of the best available at each position minus the 2nd, 3rd, and 6th best
  const drops=[];['C','1B','2B','3B','SS','OF'].forEach(p=>{const v=H.L.filter(l=>l.pos===p&&!l.drafted).sort((a,b)=>b.vorp-a.vorp);drops.push({p,u:'VORP',v:v.map(l=>l.vorp),n:v[0]&&v[0].name,f:fmtV,m:p==='OF'?3:1})});
- [['SP',sp],['RP',rp]].forEach(([p,a])=>drops.push({p,u:'Avg RA9',v:a.map(x=>x.avg),n:a[0]&&a[0].name,f:f2,m:1}));
+ [['SP',sp],['RP',rp]].forEach(([p,a])=>drops.push({p,u:'Avg RA9',v:a.map(x=>x.avg),n:a[0]&&a[0].name,f:f1,m:1}));
  const K_=(d,k)=>k*d.m,g=(d,k)=>d.v.length>K_(d,k)?d.f(d.v[0]-d.v[K_(d,k)]).replace('+',''):'';
  const HI={};[1,2,5].forEach(k=>{const a=drops.slice(0,6).filter(d=>d.v.length>K_(d,k)).map(d=>[d.p,d.v[0]-d.v[K_(d,k)]]).sort((x,y)=>y[1]-x[1]).slice(0,2);HI[k]=new Set(a.map(x=>x[0]))});
  const gc=(d,k)=>`<td class="gap${HI[k].has(d.p)?' hi':''}">${d.m>1?`<span class="sub">1&minus;${K_(d,k)+1}</span> `:''}${g(d,k)}</td>`;
