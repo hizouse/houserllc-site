@@ -777,3 +777,8 @@ for f in ('index.html', 'hitters.html', 'pitchers.html', 'rosters.html', 'depth.
         t = re.sub(r'(<meta charset="utf-8">)', lambda m: m.group(1) + ICONHEAD, t, count=1, flags=re.I)
     assert 'h-favicon.ico' in t and 'class="hlogo"' in t, f
     open(f'{OUT}/{f}', 'w', encoding='utf-8').write(t)
+
+# ------------------------------------------------------------------ 2026 xwOBA column on the Hitters page (tools/add_xwoba.py, data in tools/raw/xwoba_2026.txt)
+sys.path.insert(0, '/home/claude/houserllc-site/tools')
+import add_xwoba
+print('hitter lines with 2026 xwOBA:', add_xwoba.patch(f'{OUT}/hitters.html'))
