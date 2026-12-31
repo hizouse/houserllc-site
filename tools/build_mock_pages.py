@@ -701,16 +701,18 @@ dash = page('index.html', 'BL Mock Draft: Dashboard', 'BL Mock Draft: Dashboard'
             DASHJS, 'Sources: the Hitters and Pitchers pages (Steamer and OOPSY via FanGraphs), Baseball America Top 100 and Top 200 Dynasty Pitchers, Houser Stats prospect ranks (bdlight.net).')
 open(f'{OUT}/index.html', 'w', encoding='utf-8').write(dash)
 
-ROSJS = r'''function teamCard(t,H,PI,X){const R=teamRoster(t,H,PI,X);
- const row=(slot,name,id,age,v,w,rng,pk,cls='')=>`<tr class="${cls}${FL.has(id)?' flag':''}"><td class="l big">${slot}</td><td class="l nm">${id!=null?STAR(id):''}${name}</td><td>${age??''}</td><td>${v}</td><td>${w}</td><td>${rng==null?'':f2(rng)}</td><td class="l">${pk}</td></tr>`;
- let rows=R.slot.map(s=>s.line?row(s.slot,s.line.name,s.line.id,s.line.age,fmtV(s.line.vorp),f1(s.line.war),s.line.rng,PICKTXT(s.pick)):row(s.slot,'<span class="empty">&mdash;</span>',null,'','','',null,'')).join('');
- rows+=R.extra.map(e=>row('Ex '+e.line.pos,e.line.name,e.line.id,e.line.age,fmtV(e.line.vorp),f1(e.line.war),e.line.rng,PICKTXT(e.pick))).join('');
+ROSJS = r'''function teamCard(t,H,PI,X){const R=teamRoster(t,H,PI,X),OP=t===ME;
+ // our team only: the player's other eligible positions, with projected range (C and DH have none)
+ const oth=(id,pos)=>{const L=H.BY.get(id)||[];return L.filter(l=>l.pos!==pos).map(l=>l.pos+(l.rng==null?'':' '+f2(l.rng))).join(', ')};
+ const row=(slot,name,id,age,v,w,rng,pk,cls='',op='')=>`<tr class="${cls}${FL.has(id)?' flag':''}"><td class="l big">${slot}</td><td class="l nm">${id!=null?STAR(id):''}${name}</td><td>${age??''}</td><td>${v}</td><td>${w}</td><td>${rng==null?'':f2(rng)}</td>${OP?`<td class="l">${op}</td>`:''}<td class="l">${pk}</td></tr>`;
+ let rows=R.slot.map(s=>s.line?row(s.slot,s.line.name,s.line.id,s.line.age,fmtV(s.line.vorp),f1(s.line.war),s.line.rng,PICKTXT(s.pick),'',oth(s.line.id,s.line.pos)):row(s.slot,'<span class="empty">&mdash;</span>',null,'','','',null,'')).join('');
+ rows+=R.extra.map(e=>row('Ex '+e.line.pos,e.line.name,e.line.id,e.line.age,fmtV(e.line.vorp),f1(e.line.war),e.line.rng,PICKTXT(e.pick),'',oth(e.line.id,e.line.pos))).join('');
  const sps=R.pit.filter(e=>e.p.role==='SP'),rps=R.pit.filter(e=>e.p.role==='RP');
  const prow=(lab,e)=>e?row(lab,e.p.name,e.p.id,e.p.age,'',f2(e.p.avg),null,PICKTXT(e.pick)):row(lab,'<span class="empty">&mdash;</span>',null,'','','',null,'');
  rows+=[0,1,2,3,4].map(i=>prow('SP',sps[i])).join('')+prow('RP',rps[0]);
  rows+=sps.slice(5).map(e=>prow('Ex SP',e)).join('')+rps.slice(1).map(e=>prow('Ex RP',e)).join('');
  rows+=R.other.map(e=>row(e.x?e.x.pos:'?',e.x?e.x.name:(e.pick.name||e.pick.mlbam),e.pick.mlbam,e.x?e.x.age:'','','',null,PICKTXT(e.pick))).join('');
- return `<div class="card${t===ME?' wide':''}"><h3>${t}. ${OWN(t)} <span class="sub">· ${R.picks.length} pick${R.picks.length===1?'':'s'}</span></h3><table><thead><tr><th class="l">Slot</th><th class="l">Player</th><th>Age</th><th>VORP</th><th>WAR</th><th>Rng</th><th class="l">Pick</th></tr></thead><tbody>${rows}</tbody></table></div>`}
+ return `<div class="card${t===ME?' wide':''}"><h3>${t}. ${OWN(t)} <span class="sub">· ${R.picks.length} pick${R.picks.length===1?'':'s'}</span></h3><table><thead><tr><th class="l">Slot</th><th class="l">Player</th><th>Age</th><th>VORP</th><th>WAR</th><th>Rng</th>${OP?'<th class="l">Other pos (Rng)</th>':''}<th class="l">Pick</th></tr></thead><tbody>${rows}</tbody></table></div>`}
 function redraw(){const H=hitters(),PI=pitchers(),X=prospects();const order=[ME].concat(Array.from({length:NT},(_, i)=>i+1).filter(t=>t!==ME));
  document.getElementById('teams').innerHTML=order.map(t=>teamCard(t,H,PI,X)).join('');}
 document.getElementById('pm').value=PM;document.getElementById('pm').addEventListener('change',e=>{setPM(e.target.value);redraw()});
